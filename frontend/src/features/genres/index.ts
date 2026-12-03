@@ -1,1 +1,1 @@
-export { GenreList, GenreListSkeleton } from './components'
+export { GenreList, GenreListSkeleton, GenrePicker } from './components'
