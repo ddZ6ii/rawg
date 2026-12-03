@@ -7,6 +7,7 @@ export const VARIANTS = {
   B: 'Genre pill → bottom sheet',
   C: 'Inline chips, no overlay',
   D: 'Genres menu + inline filters',
+  E: 'Icon row: search · order · filters drawer',
 } as const
 
 export type VariantKey = keyof typeof VARIANTS
@@ -31,8 +32,11 @@ export function useVariant() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement
-      if (t.closest('input, textarea, [contenteditable], [role="dialog"]'))
+      const t = e.target
+      if (
+        t instanceof Element &&
+        t.closest('input, textarea, [contenteditable], [role="dialog"]')
+      )
         return
       if (e.key === 'ArrowLeft') go(-1)
       if (e.key === 'ArrowRight') go(1)

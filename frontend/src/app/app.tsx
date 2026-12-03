@@ -19,6 +19,7 @@ import {
 // PROTOTYPE (throwaway): mobile variants, branch prototype/mobile-filters
 import { PrototypeSwitcher } from './prototype-mobile-filters/prototype-switcher'
 import { useVariant } from './prototype-mobile-filters/use-variant'
+import { VariantE } from './prototype-mobile-filters/variant-e'
 import {
   VariantA,
   VariantB,
@@ -31,6 +32,7 @@ const VARIANT_COMPONENTS = {
   B: VariantB,
   C: VariantC,
   D: VariantD,
+  E: VariantE,
 }
 
 export function App() {

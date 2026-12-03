@@ -1,7 +1,6 @@
 // PROTOTYPE (throwaway): four mobile (<1024px) layouts for genres + filters.
 // Question: where do genres, platform, sort and search live on mobile?
 // Lives on branch prototype/mobile-filters only; never merge.
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { ChevronDown, Menu, SlidersHorizontal, X } from 'lucide-react'
 import { useState } from 'react'
 
@@ -21,9 +20,8 @@ import {
   GenresPanel,
   NavBar,
 } from '../components'
+import { useGenres } from './use-genres'
 import type { useGameQuery } from '@/features/games'
-import { paginatedGenresByName } from '@/features/genres/data'
-import { createGenresQueryOptions } from '@/features/genres/services'
 import { SelectPlatform } from '@/features/platforms'
 import { SearchInput } from '@/features/search'
 import { SortSelector } from '@/features/sorting'
@@ -42,18 +40,9 @@ import {
   ThemeToggle,
 } from '@/shared'
 
-type Q = ReturnType<typeof useGameQuery>
+export type Q = ReturnType<typeof useGameQuery>
 
-function useGenres() {
-  return useSuspenseQuery(
-    createGenresQueryOptions({
-      initialData: paginatedGenresByName,
-      options: { ordering: 'name' },
-    }),
-  ).data
-}
-
-function Shell({
+export function Shell({
   q,
   headerLeft,
   toolbar,
