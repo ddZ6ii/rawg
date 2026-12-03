@@ -1,1 +1,1 @@
-export { SortSelector } from './components'
+export { SortMenu, SortSelector } from './components'
