@@ -14,6 +14,7 @@ import {
   GamesHeading,
   GamesResults,
   GenresPanel,
+  MobileGamesToolbar,
   NavBar,
 } from './components'
 
@@ -28,6 +29,7 @@ export function App() {
     selectPlatform,
     selectSortOrder,
     setSearch,
+    clearFilters,
   } = useGameQuery()
 
   // A new query shows a new list: start it from the top instead of keeping
@@ -53,7 +55,17 @@ export function App() {
 
         <AppMain>
           <AppToolbar>
-            {!isMobile && (
+            {isMobile ? (
+              <MobileGamesToolbar
+                gameQuery={gameQuery}
+                isPending={isPending}
+                onSearch={setSearch}
+                onSelectGenre={selectGenre}
+                onSelectPlatform={selectPlatform}
+                onSelectSortOrder={selectSortOrder}
+                onClearFilters={clearFilters}
+              />
+            ) : (
               <GamesFilters
                 gameQuery={gameQuery}
                 isPending={isPending}
