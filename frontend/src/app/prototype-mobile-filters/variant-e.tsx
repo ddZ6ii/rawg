@@ -55,6 +55,7 @@ import {
   TooltipContent,
   TooltipTrigger,
   useDebouncedCallback,
+  useIsMobile,
 } from '@/shared'
 
 /** Tooltip on the focusable element itself, so it shows on hover AND focus. */
@@ -674,6 +675,9 @@ function FocusSearch({
 
 export function VariantF({ q }: { q: Q }) {
   const [searchFocused, setSearchFocused] = useState(false)
+  // Below 360px there is no room for labels: icons (with tooltips) only
+  const isNarrow = useIsMobile(360)
+  const showLabel = !searchFocused && !isNarrow
   return (
     <Shell
       q={q}
@@ -688,9 +692,9 @@ export function VariantF({ q }: { q: Q }) {
             <OrderByMenu
               ordering={q.gameQuery.ordering}
               onChange={q.selectSortOrder}
-              showLabel={!searchFocused}
+              showLabel={showLabel}
             />
-            <FiltersDrawer q={q} showLabel={!searchFocused} />
+            <FiltersDrawer q={q} showLabel={showLabel} />
           </div>
         </div>
       }
