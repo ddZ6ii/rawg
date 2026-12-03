@@ -10,7 +10,7 @@ const RETURN_FOCUS_WINDOW_MS = 500
 
 type CollapsibleLabelButtonProps = Omit<
   React.ComponentProps<typeof Button>,
-  'children' | 'size'
+  'size'
 > & {
   /** Icon shown at all times. */
   icon: React.ReactNode
@@ -24,6 +24,8 @@ type CollapsibleLabelButtonProps = Omit<
   name?: string
   /** Whether the label is visible. When hidden, a tooltip shows `name`. */
   showLabel: boolean
+  /** Extra decoration rendered after the label, e.g. a count badge. */
+  children?: React.ReactNode
 }
 
 /**
@@ -40,6 +42,7 @@ function CollapsibleLabelButton({
   name = label,
   showLabel,
   className,
+  children,
   ...props
 }: CollapsibleLabelButtonProps) {
   const [isTooltipOpen, setIsTooltipOpen] = useState(false)
@@ -71,6 +74,7 @@ function CollapsibleLabelButton({
         <Button
           variant="outline"
           aria-label={name}
+          data-show-label={showLabel}
           className={cn('gap-0 px-2.5', className)}
           {...props}
         >
@@ -86,6 +90,7 @@ function CollapsibleLabelButton({
           >
             {label}
           </span>
+          {children}
         </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom">{name}</TooltipContent>
