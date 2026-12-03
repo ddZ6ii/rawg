@@ -39,5 +39,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/tests/setup.ts',
+    // Node ≥25 ships a global localStorage that replaces jsdom's (undefined without --localstorage-file)
+    execArgv: ['--no-experimental-webstorage'],
   },
 })
