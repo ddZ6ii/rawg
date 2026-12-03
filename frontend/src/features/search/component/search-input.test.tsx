@@ -100,6 +100,24 @@ describe('SearchInput', () => {
     expect(onSearch).toHaveBeenCalledExactlyOnceWith(search)
   })
 
+  it('shows the "Search" label by default', () => {
+    renderSearchInput()
+
+    expect(screen.getByText('Search')).toBeVisible()
+    expect(screen.getByText('Search')).not.toHaveClass('sr-only')
+  })
+
+  it('keeps the input named "Search" when the label is hidden', () => {
+    render(<SearchInput hideLabel onSearch={vi.fn()} />, {
+      wrapper: RenderWithProvider,
+    })
+
+    expect(screen.getByText('Search')).toHaveClass('sr-only')
+    expect(
+      screen.getByRole('searchbox', { name: 'Search' }),
+    ).toBeInTheDocument()
+  })
+
   it('shows no spinner by default', () => {
     renderSearchInput()
 

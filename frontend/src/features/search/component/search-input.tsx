@@ -5,6 +5,7 @@ import { GAMES_SEARCH_MAX_LENGTH, GamesSearchSchema } from '@rawg/shared'
 
 import { getCharCounter, normalizeSearch } from '@/features/search/utilities'
 import {
+  cn,
   Field,
   FieldError,
   FieldLabel,
@@ -20,9 +21,12 @@ const DEBOUNCE_DELAY_MS = 350
 
 function SearchInput({
   isPending = false,
+  hideLabel = false,
   onSearch,
 }: {
   isPending?: boolean
+  /** Hide the "Search" label visually; it still names the input. */
+  hideLabel?: boolean
   onSearch: (value: string | null) => void
 }) {
   const counterId = useId()
@@ -63,7 +67,10 @@ function SearchInput({
     <Field className="gap-0.5" data-invalid={error !== null}>
       <FieldLabel
         htmlFor={inputId}
-        className="text-muted-foreground text-xs whitespace-nowrap"
+        className={cn(
+          'text-muted-foreground text-xs whitespace-nowrap',
+          hideLabel && 'sr-only',
+        )}
       >
         Search
       </FieldLabel>
@@ -80,7 +87,7 @@ function SearchInput({
           type="search"
           enterKeyHint="search"
           placeholder="Search games..."
-          className="[&::-webkit-search-cancel-button]:appearance-none"
+          className="min-w-0 [&::-webkit-search-cancel-button]:appearance-none"
           value={inputValue}
           aria-invalid={error !== null}
           aria-describedby={
