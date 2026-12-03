@@ -16,6 +16,7 @@ Reference for how `semantic-release`, conventional commits tooling, and the rele
 - [🪝 Husky Hooks](#husky-hooks)
   - [.husky/commit-msg](#huskycommit-msg)
   - [.husky/pre-push](#huskypre-push)
+  - [.husky/pre-commit](#huskypre-commit)
 - [🎬 GitHub Actions](#github-actions)
   - [Folder structure](#folder-structure)
   - [Shared](#shared)
@@ -223,7 +224,7 @@ CHANGELOG.md
 
 ## <a id="husky-hooks"></a>🪝 Husky Hooks
 
-> ℹ️ **Already installed in this repo.** `.husky/commit-msg` and `.husky/pre-push` below are the real, already-present files (not steps to run) — `pnpm install` already registers them via `package.json`'s `prepare: "husky"` script. The steps below are kept as a reference for how they were originally set up.
+> ℹ️ **Already installed in this repo.** `.husky/commit-msg`, `.husky/pre-push` and `.husky/pre-commit` below are the real, already-present files (not steps to run) — `pnpm install` already registers them via `package.json`'s `prepare: "husky"` script. The steps below are kept as a reference for how they were originally set up.
 
 Initialize husky (creates `.husky/` directory):
 
@@ -244,12 +245,24 @@ pnpm exec commitlint --edit "$1"
 
 ### `.husky/pre-push`
 
-Validates all commits being pushed. Catches commits made with `--no-verify`. For new branches, only validates commits since diverging from `main` or `dev` — pre-existing non-conventional commits are skipped
+Validates all commits being pushed. Catches commits made with `--no-verify`. For new branches, only validates commits since diverging from `main` or `dev` — pre-existing non-conventional commits are skipped. When run by an AI agent (Claude Code sets `CLAUDECODE=1`), it also rejects pushes to `dev`/`main` and runs the test suite
 
 ```sh
 #!/usr/bin/env sh
 
 while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
+  # Agents only (Claude Code sets CLAUDECODE=1 in its shell): never push to
+  # the staging/production branches. Git reports the real target ref, so this
+  # holds however the push command is phrased.
+  if [ -n "$CLAUDECODE" ]; then
+    case "$remote_ref" in
+      refs/heads/main | refs/heads/dev)
+        echo "Blocked: agents must not push to ${remote_ref#refs/heads/}. Push a feature branch and open a PR against dev." >&2
+        exit 1
+        ;;
+    esac
+  fi
+
   # Skip branch deletions
   [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
 
@@ -271,11 +284,33 @@ while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
     from="$remote_sha"
   fi
 
+  # Nothing new to validate (e.g. a new branch pushed with no new commits)
+  [ "$from" = "$local_sha" ] && continue
+
   pnpm exec commitlint --from "$from" --to "$local_sha" || exit 1
 done
+
+# Agents only (Claude Code sets CLAUDECODE=1 in its shell): run the test suite
+# before anything leaves the machine. @rawg/shared is built first, as in CI.
+if [ -n "$CLAUDECODE" ]; then
+  pnpm --filter @rawg/shared run build && pnpm run test || exit 1
+fi
 ```
 
 > ⚠️ **Anchor the merge-base on `$local_sha`, not `HEAD`.** An earlier version of this snippet anchored both `git merge-base` calls to `HEAD` and used a `||` fallback between `main` and `dev`. Both are bugs: `HEAD` diverges from `$local_sha` whenever you push a branch you're not currently on (`git push origin other-branch`, `git push --all`), and commitlint silently exits `0` on an empty/invalid range — so the hook's entire purpose (catching `--no-verify` bypasses) fails open with no warning. The `||` fallback is also dead code once `origin/main` and the pushed branch share a root commit (always true here), so it never actually falls back to `dev` even when that's the correct divergence point. The version above fixes both: it anchors to `$local_sha` and picks whichever of `main`/`dev` is the nearer merge-base.
+
+### `.husky/pre-commit`
+
+Formats, lints and typechecks the staged changes only, for everyone. Requires the `lint-staged` dev dependency; rules live in `lint-staged.config.js` (prettier auto-fix, eslint auto-fix with zero warnings, and a typecheck of each workspace package touched, since `tsc` can't check single files against a tsconfig)
+
+```sh
+#!/usr/bin/env sh
+# Everyone (humans and agents): format, lint and typecheck the staged changes.
+# Unstaged edits and untracked files are hidden while checking, so exactly
+# what gets committed is checked. Config: lint-staged.config.js.
+# Tests run on pre-push (agents only).
+pnpm exec lint-staged --concurrent false --hide-all
+```
 
 ---
 

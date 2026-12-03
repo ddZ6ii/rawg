@@ -1,6 +1,18 @@
 #!/usr/bin/env sh
 
 while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
+  # Agents only (Claude Code sets CLAUDECODE=1 in its shell): never push to
+  # the staging/production branches. Git reports the real target ref, so this
+  # holds however the push command is phrased.
+  if [ -n "$CLAUDECODE" ]; then
+    case "$remote_ref" in
+      refs/heads/main | refs/heads/dev)
+        echo "Blocked: agents must not push to ${remote_ref#refs/heads/}. Push a feature branch and open a PR against dev." >&2
+        exit 1
+        ;;
+    esac
+  fi
+
   # Skip branch deletions
   [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
 
@@ -22,5 +34,14 @@ while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
     from="$remote_sha"
   fi
 
+  # Nothing new to validate (e.g. a new branch pushed with no new commits)
+  [ "$from" = "$local_sha" ] && continue
+
   pnpm exec commitlint --from "$from" --to "$local_sha" || exit 1
 done
+
+# Agents only (Claude Code sets CLAUDECODE=1 in its shell): run the test suite
+# before anything leaves the machine. @rawg/shared is built first, as in CI.
+if [ -n "$CLAUDECODE" ]; then
+  pnpm --filter @rawg/shared run build && pnpm run test || exit 1
+fi

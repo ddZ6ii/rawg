@@ -7,3 +7,5 @@ screenshots
 .vscode
 pnpm-lock.yaml
 CHANGELOG.md
+# Personal, git-ignored Claude Code settings
+.claude/settings.local.json
