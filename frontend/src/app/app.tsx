@@ -16,9 +16,26 @@ import {
   GenresPanel,
   NavBar,
 } from './components'
+// PROTOTYPE (throwaway): mobile variants, branch prototype/mobile-filters
+import { PrototypeSwitcher } from './prototype-mobile-filters/prototype-switcher'
+import { useVariant } from './prototype-mobile-filters/use-variant'
+import {
+  VariantA,
+  VariantB,
+  VariantC,
+  VariantD,
+} from './prototype-mobile-filters/variants'
+
+const VARIANT_COMPONENTS = {
+  A: VariantA,
+  B: VariantB,
+  C: VariantC,
+  D: VariantD,
+}
 
 export function App() {
   const isMobile = useIsMobile()
+  const proto = useVariant()
 
   const {
     gameQuery,
@@ -34,6 +51,25 @@ export function App() {
   // the previous list's scroll position. Runs once the results have rendered.
   useScrollToTopOnChange(deferredGameQuery)
 
+  const q = {
+    gameQuery,
+    deferredGameQuery,
+    isPending,
+    selectGenre,
+    selectPlatform,
+    selectSortOrder,
+    setSearch,
+  }
+  if (isMobile) {
+    const Variant = VARIANT_COMPONENTS[proto.variant]
+    return (
+      <>
+        <Variant q={q} />
+        <PrototypeSwitcher {...proto} />
+      </>
+    )
+  }
+
   return (
     <AppLayout>
       <AppHeader>
@@ -42,26 +78,22 @@ export function App() {
       </AppHeader>
 
       <AppBody>
-        {!isMobile && (
-          <AppSidebar>
-            <GenresPanel
-              selectedGenre={gameQuery.genre}
-              onSelectGenre={selectGenre}
-            />
-          </AppSidebar>
-        )}
+        <AppSidebar>
+          <GenresPanel
+            selectedGenre={gameQuery.genre}
+            onSelectGenre={selectGenre}
+          />
+        </AppSidebar>
 
         <AppMain>
           <AppToolbar>
-            {!isMobile && (
-              <GamesFilters
-                gameQuery={gameQuery}
-                isPending={isPending}
-                onSearch={setSearch}
-                onSelectPlatform={selectPlatform}
-                onSelectSortOrder={selectSortOrder}
-              />
-            )}
+            <GamesFilters
+              gameQuery={gameQuery}
+              isPending={isPending}
+              onSearch={setSearch}
+              onSelectPlatform={selectPlatform}
+              onSelectSortOrder={selectSortOrder}
+            />
 
             <GamesHeading gameQuery={deferredGameQuery} />
           </AppToolbar>
