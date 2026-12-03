@@ -4,6 +4,7 @@ import { memo } from 'react'
 import type { Genre } from '@rawg/shared'
 
 import { GenreItem, GenreItemSkeleton } from './genre-item'
+import { paginatedGenresByName } from '@/features/genres/data'
 import { createGenresQueryOptions } from '@/features/genres/services'
 
 function GenreListContainer({ children }: React.PropsWithChildren) {
@@ -18,7 +19,10 @@ const GenreList = memo(function GenreList({
   onSelectGenre: (nextGenre: Genre) => void
 }) {
   const { data: genres } = useSuspenseQuery(
-    createGenresQueryOptions({ options: { ordering: 'name' } }),
+    createGenresQueryOptions({
+      initialData: paginatedGenresByName,
+      options: { ordering: 'name' },
+    }),
   )
 
   if (genres.length === 0) {
