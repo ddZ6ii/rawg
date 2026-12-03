@@ -8,6 +8,7 @@ import type { Genre } from '@rawg/shared'
 import { createGenresQueryOptions } from '@/features/genres/services'
 import { createGenre, RenderWithProvider } from '@/tests/utilities'
 
+import { paginatedGenresByName } from '@/features/genres/data'
 import { GenreList, GenreListSkeleton } from './genre-list'
 
 vi.mock('@/features/genres/services', () => ({
@@ -71,6 +72,15 @@ describe('GenreList', () => {
     await user.click(await screen.findByText('Indie'))
 
     expect(onSelectGenre).toHaveBeenCalledWith(indie)
+  })
+
+  it('seeds the name-ordered query with the static snapshot', () => {
+    mockGenres([action])
+    renderGenreList()
+    expect(createGenresQueryOptions).toHaveBeenCalledWith({
+      initialData: paginatedGenresByName,
+      options: { ordering: 'name' },
+    })
   })
 })
 
