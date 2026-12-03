@@ -601,3 +601,99 @@ export function VariantE({ q }: { q: Q }) {
     />
   )
 }
+
+/* ------------------------------------------------------------------ */
+/* F: search always visible. Focusing it collapses the Order by and   */
+/*    Filters labels to icons so the field grows; blur restores them. */
+/* ------------------------------------------------------------------ */
+function FocusSearch({
+  isPending,
+  onSearch,
+  onFocusChange,
+}: {
+  isPending: boolean
+  onSearch: (v: string | null) => void
+  onFocusChange: (focused: boolean) => void
+}) {
+  const [value, setValue] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
+  const debounced = useDebouncedCallback(onSearch, 350)
+
+  return (
+    <div
+      className="min-w-0 flex-1"
+      onFocus={() => {
+        onFocusChange(true)
+      }}
+      onBlur={(e) => {
+        // Moving focus between the input and its clear button keeps it open
+        if (e.currentTarget.contains(e.relatedTarget)) return
+        onFocusChange(false)
+      }}
+    >
+      <InputGroup>
+        <InputGroupAddon>
+          {isPending ? <Spinner /> : <Search />}
+        </InputGroupAddon>
+        <InputGroupInput
+          ref={inputRef}
+          type="search"
+          aria-label="Search games"
+          placeholder="Search games…"
+          maxLength={GAMES_SEARCH_MAX_LENGTH}
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value)
+            debounced(normalizeSearch(e.target.value) || null)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') inputRef.current?.blur()
+          }}
+          className="min-w-0 [&::-webkit-search-cancel-button]:appearance-none"
+        />
+        {value !== '' && (
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              size="icon-xs"
+              aria-label="Clear search"
+              onClick={() => {
+                setValue('')
+                debounced.cancel()
+                onSearch(null)
+                inputRef.current?.focus()
+              }}
+            >
+              <X />
+            </InputGroupButton>
+          </InputGroupAddon>
+        )}
+      </InputGroup>
+    </div>
+  )
+}
+
+export function VariantF({ q }: { q: Q }) {
+  const [searchFocused, setSearchFocused] = useState(false)
+  return (
+    <Shell
+      q={q}
+      toolbar={
+        <div className="flex items-center gap-2">
+          <FocusSearch
+            isPending={q.isPending}
+            onSearch={q.setSearch}
+            onFocusChange={setSearchFocused}
+          />
+          <div className="flex shrink-0 gap-2">
+            <OrderByMenu
+              ordering={q.gameQuery.ordering}
+              onChange={q.selectSortOrder}
+              showLabel={!searchFocused}
+            />
+            <FiltersDrawer q={q} showLabel={!searchFocused} />
+          </div>
+        </div>
+      }
+    />
+  )
+}
