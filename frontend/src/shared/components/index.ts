@@ -1,3 +1,4 @@
+export { CollapsibleLabelButton } from './collapsible-label-button'
 export { RootErrorFallback } from './root-error-fallback'
 export { SuspenseQueryBoundary } from './suspense-query-boundary'
 export { ThemeToggle } from './theme-toggle'
