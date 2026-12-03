@@ -177,4 +177,38 @@ describe('useGameQuery', () => {
     expect(result.current.deferredGameQuery).toBe(result.current.gameQuery)
     expect(result.current.isPending).toBe(false)
   })
+
+  describe('clearFilters', () => {
+    it('resets genre and platform but keeps search and ordering', () => {
+      const { result } = renderHook(() => useGameQuery())
+
+      act(() => {
+        result.current.selectGenre(action)
+        result.current.selectPlatform(pc)
+        result.current.setSearch('zelda')
+        result.current.selectSortOrder('name')
+      })
+      act(() => {
+        result.current.clearFilters()
+      })
+
+      expect(result.current.gameQuery).toEqual({
+        genre: null,
+        platform: null,
+        search: 'zelda',
+        ordering: 'name',
+      })
+    })
+
+    it('keeps the same query when no filter is active', () => {
+      const { result } = renderHook(() => useGameQuery())
+      const before = result.current.gameQuery
+
+      act(() => {
+        result.current.clearFilters()
+      })
+
+      expect(result.current.gameQuery).toBe(before)
+    })
+  })
 })
