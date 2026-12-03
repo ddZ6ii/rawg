@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
     "build:docker": "npx tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",

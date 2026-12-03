@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+# Everyone (humans and agents): format, lint and typecheck the staged changes.
+# Unstaged edits and untracked files are hidden while checking, so exactly
+# what gets committed is checked. Config: lint-staged.config.js.
+# Tests run on pre-push (agents only).
+pnpm exec lint-staged --concurrent false --hide-all

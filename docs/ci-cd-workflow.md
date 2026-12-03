@@ -178,6 +178,12 @@ Two git hooks enforce conventional commits:
 - **`commit-msg`** — validates each message at commit time
 - **`pre-push`** — validates all commits being pushed (catches `--no-verify` bypasses)
 
+### Other local git hooks
+
+- **`pre-commit`** (everyone) — runs [lint-staged](../lint-staged.config.js) on the staged changes only: prettier (auto-fix), eslint (auto-fix, zero warnings), and a typecheck of each workspace package touched. Unstaged edits and untracked files are hidden while it runs, so exactly what gets committed is checked. CI's `code-quality` job still checks the whole repo
+- **`pre-push`, AI agents only** — when run from Claude Code (`CLAUDECODE` is set), also rejects pushes to `dev`/`main` and runs the full test suite (after building `@rawg/shared`). Human pushes are unaffected
+- **Bypass guard, AI agents only** — a Claude Code `PreToolUse` hook (`.claude/hooks/block-hook-bypass.sh`) rejects shell commands that would skip these hooks (`--no-verify` and its abbreviations, `git commit -n`, `core.hooksPath`, `HUSKY=0`, `GIT_CONFIG_*`, unsetting `CLAUDECODE`). It reads command text, so it stops mistakes rather than determined evasion; the GitHub rulesets on `dev`/`main` remain the real barrier
+
 For new branches, only commits since the divergence point from `main` or `dev` are validated — pre-existing non-conventional commits from before enforcement was set up are skipped
 
 ## <a id="detailed-workflows"></a>🔎 Detailed Workflows
