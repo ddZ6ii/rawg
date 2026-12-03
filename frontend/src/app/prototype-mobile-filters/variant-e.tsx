@@ -34,6 +34,7 @@ import {
   Drawer,
   DrawerContent,
   DrawerDescription,
+  DrawerFooter,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
@@ -45,6 +46,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   getCroppedImage,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
   Spinner,
   Tooltip,
   TooltipContent,
@@ -55,13 +60,15 @@ import {
 /** Tooltip on the focusable element itself, so it shows on hover AND focus. */
 function Tip({
   label,
+  disabled = false,
   children,
 }: {
   label: string
+  disabled?: boolean
   children: React.ReactElement
 }) {
   return (
-    <Tooltip delayDuration={300}>
+    <Tooltip delayDuration={300} {...(disabled && { open: false })}>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
       <TooltipContent side="bottom">{label}</TooltipContent>
     </Tooltip>
@@ -102,35 +109,42 @@ function CollapsibleSearch({
       : 'Search games'
 
   return (
-    <div className={cn('flex min-w-0 items-center', expanded && 'flex-1')}>
-      <Tip label={label}>
-        <Button
-          ref={toggleRef}
-          variant="ghost"
-          size="icon"
-          aria-label={label}
-          aria-expanded={expanded}
-          aria-controls="proto-search-input"
-          onClick={toggle}
-          className={cn(
-            'relative shrink-0',
-            hasText && 'text-primary bg-primary/10 hover:text-primary',
-          )}
-        >
-          {isPending ? <Spinner /> : <Search />}
-          {hasText && !expanded && (
-            <span className="bg-primary absolute top-1.5 right-1.5 size-2 rounded-full" />
-          )}
-        </Button>
-      </Tip>
-
-      <div
+    // Animate the wrapper's flex-grow: collapsed it is exactly the button.
+    <div
+      className={cn(
+        'min-w-9 basis-9 transition-[flex-grow] duration-300 ease-out motion-reduce:transition-none',
+        expanded ? 'grow' : 'grow-0',
+      )}
+    >
+      <InputGroup
         className={cn(
-          'relative min-w-0 overflow-hidden transition-[flex-grow,opacity] duration-200',
-          expanded ? 'flex-1 opacity-100' : 'w-0 flex-none opacity-0',
+          'overflow-hidden',
+          hasText && !expanded && 'border-primary',
         )}
       >
-        <input
+        <InputGroupAddon className="ml-0 pl-px has-[>button]:ml-0">
+          <Tip label={label} disabled={expanded}>
+            <InputGroupButton
+              ref={toggleRef}
+              size="icon-sm"
+              aria-label={label}
+              aria-expanded={expanded}
+              aria-controls="proto-search-input"
+              onClick={toggle}
+              className={cn(
+                'relative',
+                hasText && 'text-primary hover:text-primary',
+              )}
+            >
+              {isPending ? <Spinner /> : <Search />}
+              {hasText && !expanded && (
+                <span className="bg-primary absolute top-1 right-1 size-1.5 rounded-full" />
+              )}
+            </InputGroupButton>
+          </Tip>
+        </InputGroupAddon>
+
+        <InputGroupInput
           ref={inputRef}
           id="proto-search-input"
           type="search"
@@ -138,6 +152,7 @@ function CollapsibleSearch({
           placeholder="Search games…"
           maxLength={GAMES_SEARCH_MAX_LENGTH}
           tabIndex={expanded ? 0 : -1}
+          aria-hidden={!expanded}
           value={value}
           onChange={(e) => {
             setValue(e.target.value)
@@ -154,25 +169,51 @@ function CollapsibleSearch({
             if (e.relatedTarget === toggleRef.current) return
             if (value.trim() === '') setExpanded(false)
           }}
-          className="border-input bg-background focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 pr-8 text-sm outline-none focus-visible:ring-[3px] [&::-webkit-search-cancel-button]:appearance-none"
+          className={cn(
+            'min-w-0 pl-0 transition-opacity duration-300 motion-reduce:transition-none [&::-webkit-search-cancel-button]:appearance-none',
+            !expanded && 'opacity-0',
+          )}
         />
+
         {hasText && expanded && (
-          <button
-            type="button"
-            aria-label="Clear search"
-            className="text-muted-foreground absolute top-1/2 right-2 -translate-y-1/2"
-            onClick={() => {
-              setValue('')
-              debounced.cancel()
-              onSearch(null)
-              inputRef.current?.focus()
-            }}
-          >
-            <X className="size-4" />
-          </button>
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              size="icon-xs"
+              aria-label="Clear search"
+              onClick={() => {
+                setValue('')
+                debounced.cancel()
+                onSearch(null)
+                inputRef.current?.focus()
+              }}
+            >
+              <X />
+            </InputGroupButton>
+          </InputGroupAddon>
         )}
-      </div>
+      </InputGroup>
     </div>
+  )
+}
+
+/* ---------------- labelled button that shrinks to an icon ---------------- */
+function CollapsibleLabel({
+  show,
+  children,
+}: {
+  show: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <span
+      aria-hidden={!show}
+      className={cn(
+        'overflow-hidden whitespace-nowrap transition-[max-width,opacity,margin] duration-300 ease-out motion-reduce:transition-none',
+        show ? 'ml-1.5 max-w-24 opacity-100' : 'ml-0 max-w-0 opacity-0',
+      )}
+    >
+      {children}
+    </span>
   )
 }
 
@@ -189,25 +230,28 @@ const ORDER_OPTIONS = [
 function OrderByMenu({
   ordering,
   onChange,
+  showLabel,
 }: {
   ordering: GamesSortOrders | null
   onChange: (o: GamesSortOrders | null) => void
+  showLabel: boolean
 }) {
   const current = ORDER_OPTIONS.find((o) => o.value === ordering)
   const label = `Order by: ${current?.label ?? 'Relevance'}`
   return (
     <DropdownMenu>
-      <Tip label={label}>
+      <Tip label={label} disabled={showLabel}>
         <DropdownMenuTrigger asChild>
           <Button
-            variant="ghost"
-            size="icon"
+            variant="outline"
             aria-label={label}
             className={cn(
-              ordering && 'text-primary bg-primary/10 hover:text-primary',
+              'gap-0 px-2.5',
+              ordering && 'text-primary border-primary hover:text-primary',
             )}
           >
             <ArrowUpDown />
+            <CollapsibleLabel show={showLabel}>Order by</CollapsibleLabel>
           </Button>
         </DropdownMenuTrigger>
       </Tip>
@@ -403,23 +447,27 @@ function FilterRow({
   )
 }
 
-function FiltersDrawer({ q }: { q: Q }) {
+function FiltersDrawer({ q, showLabel }: { q: Q; showLabel: boolean }) {
   const { gameQuery } = q
+  const [open, setOpen] = useState(false)
   const [sub, setSub] = useState<'platform' | 'genre' | null>(null)
   const count = [gameQuery.genre, gameQuery.platform].filter(Boolean).length
   const label = count ? `Filters, ${String(count)} active` : 'Filters'
 
   return (
-    <Drawer>
-      <Tip label={label}>
+    <Drawer open={open} onOpenChange={setOpen}>
+      <Tip label={label} disabled={showLabel}>
         <DrawerTrigger asChild>
           <Button
-            variant="ghost"
-            size="icon"
+            variant="outline"
             aria-label={label}
-            className="relative"
+            className={cn(
+              'relative gap-0 px-2.5',
+              count > 0 && 'border-primary',
+            )}
           >
             <SlidersHorizontal />
+            <CollapsibleLabel show={showLabel}>Filters</CollapsibleLabel>
             {count > 0 && (
               <Badge
                 aria-hidden
@@ -438,7 +486,7 @@ function FiltersDrawer({ q }: { q: Q }) {
             Filter games by platform or genre
           </DrawerDescription>
         </DrawerHeader>
-        <div className="flex flex-col gap-2 px-4 pb-8">
+        <div className="flex flex-col gap-2 px-4">
           <FilterRow
             label="Platform"
             value={gameQuery.platform?.name ?? null}
@@ -454,6 +502,31 @@ function FiltersDrawer({ q }: { q: Q }) {
             }}
           />
         </div>
+
+        <DrawerFooter className="flex-row pb-8">
+          {/* Clears genre + platform only: search has its own clear button
+              and order-by always has exactly one value. */}
+          <Button
+            variant="outline"
+            className="flex-1"
+            disabled={count === 0}
+            onClick={() => {
+              q.selectPlatform(null)
+              // PROTOTYPE: selectGenre toggles; real code needs clearFilters()
+              if (gameQuery.genre) q.selectGenre(gameQuery.genre)
+            }}
+          >
+            Clear filters
+          </Button>
+          <Button
+            className="flex-1"
+            onClick={() => {
+              setOpen(false)
+            }}
+          >
+            Done
+          </Button>
+        </DrawerFooter>
 
         <SnapDrawer
           open={sub === 'platform'}
@@ -508,18 +581,21 @@ export function VariantE({ q }: { q: Q }) {
     <Shell
       q={q}
       toolbar={
-        <div className="flex items-center justify-end gap-1">
+        <div className="flex items-center gap-2">
           <CollapsibleSearch
             isPending={q.isPending}
             onSearch={q.setSearch}
             expanded={searchOpen}
             setExpanded={setSearchOpen}
           />
-          <OrderByMenu
-            ordering={q.gameQuery.ordering}
-            onChange={q.selectSortOrder}
-          />
-          <FiltersDrawer q={q} />
+          <div className="ml-auto flex shrink-0 gap-2">
+            <OrderByMenu
+              ordering={q.gameQuery.ordering}
+              onChange={q.selectSortOrder}
+              showLabel={!searchOpen}
+            />
+            <FiltersDrawer q={q} showLabel={!searchOpen} />
+          </div>
         </div>
       }
     />

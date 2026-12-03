@@ -7,7 +7,7 @@ export const VARIANTS = {
   B: 'Genre pill → bottom sheet',
   C: 'Inline chips, no overlay',
   D: 'Genres menu + inline filters',
-  E: 'Icon row: search · order · filters drawer',
+  E: 'Search · Order by · Filters row',
 } as const
 
 export type VariantKey = keyof typeof VARIANTS
