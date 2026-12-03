@@ -677,7 +677,9 @@ export function VariantF({ q }: { q: Q }) {
   const [searchFocused, setSearchFocused] = useState(false)
   // Below 360px there is no room for labels: icons (with tooltips) only
   const isNarrow = useIsMobile(360)
-  const showLabel = !searchFocused && !isNarrow
+  // Tablets (768px+) have room: labels stay even while search is focused
+  const isTablet = !useIsMobile(768)
+  const showLabel = !isNarrow && (isTablet || !searchFocused)
   return (
     <Shell
       q={q}
