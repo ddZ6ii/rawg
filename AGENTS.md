@@ -32,6 +32,8 @@ Packages: `frontend`, `backend`, `@rawg/shared`.
 - Backend is ESM: relative imports end in `.js`.
 - Add shadcn/ui components with the shadcn CLI; don't hand-write them.
 - Tests sit next to the code as `*.test.ts(x)` (Vitest; jsdom for the frontend).
+- Named exports; default exports only where a tool requires one (config files). A file with one export declares it inline (`export function Foo`, `export const Foo = memo(...)`); a file with several ends with a single `export { a, b }` list.
+- Imports form four groups separated by blank lines, in this order: external packages, workspace packages (`@rawg/*`), alias (`@/`), relative (`./`, `../`). Within each group, sort by module path, and sort names inside braces, alphabetically.
 
 ## Dependencies
 
