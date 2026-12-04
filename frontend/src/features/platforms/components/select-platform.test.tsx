@@ -81,7 +81,7 @@ describe('SelectPlatform', () => {
     expect(onSelectPlatform).toHaveBeenCalledWith(null)
   })
 
-  it('does not offer "All Platforms" as an option when nothing is selected', async () => {
+  it('offers "All Platforms" as an option when nothing is selected', async () => {
     mockPlatforms([pc, playstation])
     const user = userEvent.setup()
     renderSelectPlatform(null)
@@ -89,8 +89,8 @@ describe('SelectPlatform', () => {
     await user.click(await screen.findByRole('combobox'))
 
     expect(
-      screen.queryByRole('option', { name: 'All Platforms' }),
-    ).not.toBeInTheDocument()
+      screen.getByRole('option', { name: 'All Platforms' }),
+    ).toBeInTheDocument()
   })
 
   it('renders nothing when there are no platforms', async () => {
