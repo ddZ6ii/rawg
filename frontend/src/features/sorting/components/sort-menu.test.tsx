@@ -29,7 +29,7 @@ describe('SortMenu', () => {
     renderSortMenu('name')
 
     expect(
-      screen.getByRole('button', { name: 'Order by: Name' }),
+      screen.getByRole('button', { name: 'Order By: Name' }),
     ).toBeInTheDocument()
   })
 
@@ -37,7 +37,7 @@ describe('SortMenu', () => {
     renderSortMenu(null)
 
     expect(
-      screen.getByRole('button', { name: 'Order by: Relevance' }),
+      screen.getByRole('button', { name: 'Order By: Relevance' }),
     ).toBeInTheDocument()
   })
 

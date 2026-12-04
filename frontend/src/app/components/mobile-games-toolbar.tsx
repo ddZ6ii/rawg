@@ -1,11 +1,9 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import type { GamesSortOrders, Genre, Platform } from '@rawg/shared'
 
 import { FiltersDrawer } from './filters-drawer'
 import type { GameQuery } from '@/features/games'
-import { createPlatformsQueryOptions } from '@/features/platforms'
 import { SearchInput } from '@/features/search'
 import { SortMenu } from '@/features/sorting'
 import { useIsMobile } from '@/shared'
@@ -43,18 +41,9 @@ export function MobileGamesToolbar({
   const isTablet = !useIsMobile(TABLET_BREAKPOINT)
   const showLabel = !isNarrow && (isTablet || !isSearchFocused)
 
-  // The platform list is only shown inside a drawer: load it upfront so the
-  // drawer opens without a spinner (desktop loads it with its select)
-  const queryClient = useQueryClient()
-  useEffect(() => {
-    // Errors are swallowed: the drawer's own boundary shows and retries them
-    queryClient
-      .query(createPlatformsQueryOptions({ options: { ordering: 'name' } }))
-      .catch(() => undefined)
-  }, [queryClient])
-
   return (
-    <div className="flex items-start gap-2">
+    // Padding top to stops the focus ring from being clipped
+    <div className="flex items-start gap-2 pt-1">
       <div
         className="min-w-0 flex-1"
         onFocus={() => {
@@ -69,17 +58,18 @@ export function MobileGamesToolbar({
         <SearchInput hideLabel isPending={isPending} onSearch={onSearch} />
       </div>
 
-      <SortMenu
-        sortOrder={gameQuery.ordering}
-        onSelectSortOrder={onSelectSortOrder}
-        showLabel={showLabel}
-      />
       <FiltersDrawer
         gameQuery={gameQuery}
         showLabel={showLabel}
         onSelectGenre={onSelectGenre}
         onSelectPlatform={onSelectPlatform}
         onClearFilters={onClearFilters}
+      />
+
+      <SortMenu
+        sortOrder={gameQuery.ordering}
+        onSelectSortOrder={onSelectSortOrder}
+        showLabel={showLabel}
       />
     </div>
   )

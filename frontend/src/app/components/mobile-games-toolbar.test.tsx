@@ -172,7 +172,7 @@ describe('MobileGamesToolbar', () => {
       ).toHaveTextContent('PC')
       expect(
         within(drawer).getByRole('button', { name: /genre/i }),
-      ).toHaveTextContent('Any')
+      ).toHaveTextContent('All Genres')
     })
 
     it('clear only via an enabled "Clear filters" button', async () => {

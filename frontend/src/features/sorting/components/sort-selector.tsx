@@ -34,7 +34,7 @@ const SortSelector = memo(function SortSelector({
         htmlFor={triggerId}
         className="text-muted-foreground text-xs whitespace-nowrap"
       >
-        Order by
+        Order By
       </FieldLabel>
 
       <Select

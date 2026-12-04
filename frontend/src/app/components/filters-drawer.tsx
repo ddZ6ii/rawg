@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 
@@ -5,7 +6,10 @@ import type { Genre, Platform } from '@rawg/shared'
 
 import type { GameQuery } from '@/features/games'
 import { GenrePicker } from '@/features/genres'
-import { PlatformPicker } from '@/features/platforms'
+import {
+  createPlatformsQueryOptions,
+  PlatformPicker,
+} from '@/features/platforms'
 import {
   Badge,
   Button,
@@ -40,28 +44,23 @@ function FilterRow({
   onClick,
 }: {
   label: string
-  value: string | null
+  value: string
   onClick: () => void
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
       onClick={onClick}
-      className="hover:bg-accent focus-visible:ring-ring/50 flex w-full items-center justify-between rounded-lg border p-4 text-left outline-none focus-visible:ring-[3px]"
+      size={null} // cva skips size classes
+      className="hover:bg-accent h-auto w-full justify-between rounded-lg p-4 text-left text-base font-normal whitespace-normal shadow-none"
     >
       <span className="flex flex-col">
         <span className="font-medium">{label}</span>
-        <span
-          className={cn(
-            'text-sm',
-            value ? 'text-foreground' : 'text-muted-foreground',
-          )}
-        >
-          {value ?? 'Any'}
-        </span>
+        <span className="text-muted-foreground text-sm">{value}</span>
       </span>
       <ChevronRight aria-hidden className="text-muted-foreground size-5" />
-    </button>
+    </Button>
   )
 }
 
@@ -104,11 +103,11 @@ function PickerDrawer({
             {description}
           </DrawerDescription>
         </DrawerHeader>
-        {/* Scroll only at full height: below it, dragging resizes the drawer */}
+        {/* Scroll only at full height. Below it, a swipe resizes the drawer instead of fighting a scroll */}
         <div
           className={cn(
             'flex-1 px-4 pb-8',
-            isFullHeight ? 'overflow-y-auto' : 'overflow-hidden',
+            isFullHeight ? 'scrollbar-none overflow-y-auto' : 'overflow-hidden',
           )}
         >
           <SuspenseQueryBoundary
@@ -151,15 +150,30 @@ export function FiltersDrawer({
   onSelectPlatform: (platform: Platform | null) => void
   onClearFilters: () => void
 }) {
+  const queryClient = useQueryClient()
   const [isOpen, setIsOpen] = useState(false)
   const [picker, setPicker] = useState<Picker | null>(null)
+
   const count = countActiveFilters(gameQuery)
+
   const closePicker = () => {
     setPicker(null)
   }
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    setIsOpen(nextOpen)
+    if (nextOpen) {
+      // The platform list is only shown inside the nested drawer: load it upfront so the
+      // drawer opens without a spinner (desktop loads it with its select)
+      void queryClient
+        .query(createPlatformsQueryOptions({ options: { ordering: 'name' } }))
+        // Errors are swallowed: the drawer's own boundary shows and retries them
+        .catch(() => undefined)
+    }
+  }
+
   return (
-    <Drawer open={isOpen} onOpenChange={setIsOpen}>
+    <Drawer open={isOpen} onOpenChange={handleOpenChange}>
       <DrawerTrigger asChild>
         <CollapsibleLabelButton
           label="Filters"
@@ -189,14 +203,14 @@ export function FiltersDrawer({
         <div className="flex flex-col gap-2 px-4">
           <FilterRow
             label="Platform"
-            value={gameQuery.platform?.name ?? null}
+            value={gameQuery.platform?.name ?? 'All Platforms'}
             onClick={() => {
               setPicker('platform')
             }}
           />
           <FilterRow
             label="Genre"
-            value={gameQuery.genre?.name ?? null}
+            value={gameQuery.genre?.name ?? 'All Genres'}
             onClick={() => {
               setPicker('genre')
             }}

@@ -33,20 +33,20 @@ const SortMenu = memo(function SortMenu({
   showLabel: boolean
 }) {
   const current = getOption(sortOrder)
-
+  const label = 'Order By'
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <CollapsibleLabelButton
           Icon={ArrowUpDown}
-          label="Order by"
-          name={`Order by: ${current.label}`}
+          label={label}
+          name={`${label}: ${current.label}`}
           showLabel={showLabel}
         />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel>Order by</DropdownMenuLabel>
+        <DropdownMenuLabel>Order By</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuRadioGroup
           value={current.value}
