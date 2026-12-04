@@ -39,22 +39,22 @@ function renderPlatformPicker(selectedPlatform: Platform | null = null) {
 }
 
 describe('PlatformPicker', () => {
-  it('lists "All platforms" first, then each platform', async () => {
+  it('lists "All Platforms" first, then each platform', async () => {
     mockPlatforms([pc, sega])
     renderPlatformPicker()
 
     await screen.findByRole('button', { name: 'PC' })
     expect(
       screen.getAllByRole('button').map((button) => button.textContent),
-    ).toEqual(['All platforms', 'PC', 'SEGA'])
+    ).toEqual(['All Platforms', 'PC', 'SEGA'])
   })
 
-  it('marks "All platforms" as pressed when nothing is selected', async () => {
+  it('marks "All Platforms" as pressed when nothing is selected', async () => {
     mockPlatforms([pc])
     renderPlatformPicker(null)
 
     expect(
-      await screen.findByRole('button', { name: 'All platforms' }),
+      await screen.findByRole('button', { name: 'All Platforms' }),
     ).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -67,7 +67,7 @@ describe('PlatformPicker', () => {
       'true',
     )
     expect(
-      screen.getByRole('button', { name: 'All platforms' }),
+      screen.getByRole('button', { name: 'All Platforms' }),
     ).toHaveAttribute('aria-pressed', 'false')
   })
 
@@ -77,7 +77,7 @@ describe('PlatformPicker', () => {
     const { onSelectPlatform } = renderPlatformPicker(pc)
 
     await user.click(await screen.findByRole('button', { name: 'PC' }))
-    await user.click(screen.getByRole('button', { name: 'All platforms' }))
+    await user.click(screen.getByRole('button', { name: 'All Platforms' }))
 
     expect(onSelectPlatform).toHaveBeenNthCalledWith(1, pc)
     expect(onSelectPlatform).toHaveBeenNthCalledWith(2, null)

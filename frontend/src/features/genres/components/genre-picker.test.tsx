@@ -36,14 +36,23 @@ function renderGenrePicker(selectedGenre: Genre | null = null) {
 }
 
 describe('GenrePicker', () => {
-  it('renders a tile per genre', async () => {
+  it('lists "All Genres" first, then a tile per genre', async () => {
     mockGenres([action, indie])
     renderGenrePicker()
 
+    await screen.findByRole('button', { name: 'Action' })
     expect(
-      await screen.findByRole('button', { name: 'Action' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Indie' })).toBeInTheDocument()
+      screen.getAllByRole('button').map((button) => button.textContent),
+    ).toEqual(['All Genres', 'Action', 'Indie'])
+  })
+
+  it('marks "All Genres" as pressed when nothing is selected', async () => {
+    mockGenres([action])
+    renderGenrePicker(null)
+
+    expect(
+      await screen.findByRole('button', { name: 'All Genres' }),
+    ).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('marks the selected genre as pressed', async () => {
@@ -57,6 +66,10 @@ describe('GenrePicker', () => {
       'aria-pressed',
       'false',
     )
+    expect(screen.getByRole('button', { name: 'All Genres' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
   })
 
   it('calls onSelectGenre with the clicked genre', async () => {
@@ -67,6 +80,16 @@ describe('GenrePicker', () => {
     await user.click(await screen.findByRole('button', { name: 'Indie' }))
 
     expect(onSelectGenre).toHaveBeenCalledWith(indie)
+  })
+
+  it('calls onSelectGenre with null for "All Genres"', async () => {
+    const user = userEvent.setup()
+    mockGenres([action, indie])
+    const { onSelectGenre } = renderGenrePicker(indie)
+
+    await user.click(await screen.findByRole('button', { name: 'All Genres' }))
+
+    expect(onSelectGenre).toHaveBeenCalledWith(null)
   })
 
   it('shows a message when there are no genres', async () => {

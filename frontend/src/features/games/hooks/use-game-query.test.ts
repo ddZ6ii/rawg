@@ -59,6 +59,19 @@ describe('useGameQuery', () => {
 
       expect(result.current.gameQuery.genre).toBeNull()
     })
+
+    it('clears the genre when given null', () => {
+      const { result } = renderHook(() => useGameQuery())
+
+      act(() => {
+        result.current.selectGenre(action)
+      })
+      act(() => {
+        result.current.selectGenre(null)
+      })
+
+      expect(result.current.gameQuery.genre).toBeNull()
+    })
   })
 
   it('sets the platform', () => {

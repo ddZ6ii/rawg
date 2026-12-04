@@ -27,10 +27,10 @@ function useGameQuery() {
   const [gameQuery, setGameQuery] = useState<GameQuery>(EMPTY_GAME_QUERY)
   const deferredGameQuery = useDeferredValue(gameQuery)
 
-  const selectGenre = useCallback((genre: Genre) => {
+  const selectGenre = useCallback((genre: Genre | null) => {
     setGameQuery((prev) => ({
       ...prev,
-      genre: genre.id === prev.genre?.id ? null : genre,
+      genre: genre && genre.id !== prev.genre?.id ? genre : null,
     }))
   }, [])
 

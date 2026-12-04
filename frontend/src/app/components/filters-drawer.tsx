@@ -147,7 +147,7 @@ export function FiltersDrawer({
 }: {
   gameQuery: GameQuery
   showLabel: boolean
-  onSelectGenre: (genre: Genre) => void
+  onSelectGenre: (genre: Genre | null) => void
   onSelectPlatform: (platform: Platform | null) => void
   onClearFilters: () => void
 }) {

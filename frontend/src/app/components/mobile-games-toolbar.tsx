@@ -33,7 +33,7 @@ export function MobileGamesToolbar({
   gameQuery: GameQuery
   isPending: boolean
   onSearch: (search: string | null) => void
-  onSelectGenre: (genre: Genre) => void
+  onSelectGenre: (genre: Genre | null) => void
   onSelectPlatform: (platform: Platform | null) => void
   onSelectSortOrder: (ordering: GamesSortOrders | null) => void
   onClearFilters: () => void
