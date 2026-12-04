@@ -23,6 +23,8 @@ export function PickerTile({
   label: string
   onClick: () => void
 }) {
+  const hasImage = Boolean(imageUrl)
+
   return (
     <Button
       type="button"
@@ -32,10 +34,11 @@ export function PickerTile({
       size={null} // cva skips size classes
       className={cn(
         'relative aspect-video w-full overflow-hidden rounded-lg ring-2 ring-transparent',
+        !hasImage && 'bg-muted hover:bg-border/70',
         isSelected && 'ring-brand',
       )}
     >
-      {imageUrl ? (
+      {hasImage ? (
         <img
           src={imageUrl}
           alt=""
@@ -48,9 +51,21 @@ export function PickerTile({
         />
       )}
 
-      <span className="absolute inset-0 bg-linear-to-t from-black/80 to-black/10" />
+      <span
+        className={cn(
+          'absolute inset-0',
+          hasImage
+            ? 'bg-linear-to-t from-black/80 to-black/10'
+            : 'dark:bg-linear-to-t dark:from-black/80 dark:to-black/10',
+        )}
+      />
 
-      <span className="absolute inset-x-0 bottom-1 block truncate px-2 text-center text-sm font-semibold text-white">
+      <span
+        className={cn(
+          'absolute inset-x-0 bottom-1 block truncate px-2 text-center text-sm font-semibold',
+          hasImage ? 'text-white' : 'text-foreground dark:text-white',
+        )}
+      >
         {label}
       </span>
 
