@@ -162,8 +162,8 @@ export function FiltersDrawer({
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <DrawerTrigger asChild>
         <CollapsibleLabelButton
-          icon={<SlidersHorizontal />}
           label="Filters"
+          Icon={SlidersHorizontal}
           name={count > 0 ? `Filters, ${String(count)} active` : 'Filters'}
           showLabel={showLabel}
         >

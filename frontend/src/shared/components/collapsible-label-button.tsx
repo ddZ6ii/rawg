@@ -13,7 +13,7 @@ type CollapsibleLabelButtonProps = Omit<
   'size'
 > & {
   /** Icon shown at all times. */
-  icon: React.ReactNode
+  Icon: React.ComponentType<{ className?: string }>
   /** Visible text; collapses away when `showLabel` is false. */
   label: string
   /**
@@ -37,7 +37,7 @@ type CollapsibleLabelButtonProps = Omit<
  * to know when its popup closes.
  */
 function CollapsibleLabelButton({
-  icon,
+  Icon,
   label,
   name = label,
   showLabel,
@@ -72,13 +72,14 @@ function CollapsibleLabelButton({
     >
       <TooltipTrigger asChild>
         <Button
+          type="button"
           variant="outline"
           aria-label={name}
           data-show-label={showLabel}
           className={cn('gap-0 px-2.5', className)}
           {...props}
         >
-          {icon}
+          <Icon aria-hidden />
           <span
             aria-hidden
             className={cn(

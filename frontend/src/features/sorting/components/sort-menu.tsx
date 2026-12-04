@@ -38,7 +38,7 @@ const SortMenu = memo(function SortMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <CollapsibleLabelButton
-          icon={<ArrowUpDown />}
+          Icon={ArrowUpDown}
           label="Order by"
           name={`Order by: ${current.label}`}
           showLabel={showLabel}

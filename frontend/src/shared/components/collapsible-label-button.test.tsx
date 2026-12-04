@@ -10,9 +10,9 @@ function renderButton(
   props: Partial<React.ComponentProps<typeof CollapsibleLabelButton>> = {},
 ) {
   const allProps = {
-    icon: <ArrowUpDown />,
-    label: 'Order by',
-    name: 'Order by: Relevance',
+    Icon: ArrowUpDown,
+    label: 'Order By',
+    name: 'Order By: Relevance',
     showLabel: true,
     ...props,
   }
@@ -36,9 +36,9 @@ describe('CollapsibleLabelButton', () => {
     renderButton()
 
     expect(
-      screen.getByRole('button', { name: 'Order by: Relevance' }),
+      screen.getByRole('button', { name: 'Order By: Relevance' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Order by')).toBeInTheDocument()
+    expect(screen.getByText('Order By')).toBeInTheDocument()
   })
 
   it('shows no tooltip on focus while the label is visible', () => {
@@ -59,7 +59,7 @@ describe('CollapsibleLabelButton', () => {
     })
 
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      'Order by: Relevance',
+      'Order By: Relevance',
     )
   })
 
