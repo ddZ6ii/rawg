@@ -10,7 +10,6 @@ import {
 import type { IconType } from 'react-icons/lib'
 import { MdPhoneIphone, MdSmartphone } from 'react-icons/md'
 
-/** Icon per parent platform slug. Platforms missing here have no icon. */
 const PLATFORM_ICONS: Readonly<Record<string, IconType>> = {
   android: FaAndroid,
   linux: FaLinux,
@@ -24,9 +23,6 @@ const PLATFORM_ICONS: Readonly<Record<string, IconType>> = {
   xbox: FaXbox,
 }
 
-/** Returns the icon for a parent platform slug, or `undefined` if none. */
-function getPlatformIcon(slug: string): IconType | undefined {
+export function getPlatformIcon(slug: string): IconType | undefined {
   return PLATFORM_ICONS[slug]
 }
-
-export { getPlatformIcon }

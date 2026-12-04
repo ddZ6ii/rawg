@@ -2,23 +2,18 @@ import { useState } from 'react'
 
 import type { GamesSortOrders, Genre, Platform } from '@rawg/shared'
 
-import { FiltersDrawer } from './filters-drawer'
 import type { GameQuery } from '@/features/games'
 import { SearchInput } from '@/features/search'
 import { SortMenu } from '@/features/sorting'
 import { useIsMobile } from '@/shared'
+
+import { FiltersDrawer } from './filters-drawer'
 
 // Below this width the buttons are always icon-only
 const NARROW_BREAKPOINT = 360
 // From this width (tablets) the labels stay even while searching
 const TABLET_BREAKPOINT = 768
 
-/**
- * Mobile replacement for the genre sidebar and `GamesFilters`: one row with
- * the search field, an "Order by" menu and a "Filters" drawer. On phones the
- * button labels collapse to icons while the search field has focus, giving
- * it room.
- */
 export function MobileGamesToolbar({
   gameQuery,
   isPending,

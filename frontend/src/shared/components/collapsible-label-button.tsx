@@ -36,7 +36,7 @@ type CollapsibleLabelButtonProps = Omit<
  * Can be the child of a Radix `*Trigger asChild`: it reads `aria-expanded`
  * to know when its popup closes.
  */
-function CollapsibleLabelButton({
+export function CollapsibleLabelButton({
   Icon,
   label,
   name = label,
@@ -98,5 +98,3 @@ function CollapsibleLabelButton({
     </Tooltip>
   )
 }
-
-export { CollapsibleLabelButton }

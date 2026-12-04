@@ -19,11 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared'
 
-/**
- * Compact "Order by" button opening a single-choice menu of sort orders.
- * Used in the mobile toolbar; `SortSelector` is the desktop equivalent.
- */
-const SortMenu = memo(function SortMenu({
+export const SortMenu = memo(function SortMenu({
   sortOrder,
   onSelectSortOrder,
   showLabel,
@@ -68,5 +64,3 @@ const SortMenu = memo(function SortMenu({
     </DropdownMenu>
   )
 })
-
-export { SortMenu }

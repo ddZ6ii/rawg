@@ -17,6 +17,8 @@ import {
   useDebouncedCallback,
 } from '@/shared'
 
+// Wait after the last keystroke before emitting, so typing doesn't fire a
+// request per character
 const DEBOUNCE_DELAY_MS = 350
 
 function SearchInput({
@@ -25,7 +27,6 @@ function SearchInput({
   onSearch,
 }: {
   isPending?: boolean
-  /** Hide the "Search" label visually; it still names the input. */
   hideLabel?: boolean
   onSearch: (value: string | null) => void
 }) {

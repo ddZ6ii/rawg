@@ -132,11 +132,6 @@ function PickerDrawer({
   )
 }
 
-/**
- * "Filters" button with an active-filter count, opening a "Filter By"
- * drawer. Each filter opens a nested picker drawer; picking a value returns
- * to "Filter By" so another filter can be set.
- */
 export function FiltersDrawer({
   gameQuery,
   showLabel,
