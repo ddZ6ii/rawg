@@ -179,7 +179,7 @@ export function FiltersDrawer({
           {count > 0 && (
             <Badge
               aria-hidden
-              className="ml-1.5 h-4 min-w-4 rounded-full px-1 text-[10px] tabular-nums"
+              className="bg-brand text-brand-foreground ml-1.5 h-4 min-w-4 rounded-full px-1 text-[10px] tabular-nums"
             >
               {count}
             </Badge>

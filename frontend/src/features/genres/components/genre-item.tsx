@@ -47,7 +47,7 @@ function GenreItem({
       isSelected={isSelected}
       className={cn(
         isSelected &&
-          'bg-accent dark:bg-popover/40 text-foreground dark:shadow-muted-foreground/25 dark:ring-foreground/10 drop-shadow-sm dark:shadow-[0_4px_12px_-2px] dark:ring dark:drop-shadow-none',
+          'bg-accent dark:bg-popover/40 text-foreground ring-brand dark:shadow-muted-foreground/25 ring-1 drop-shadow-sm dark:shadow-[0_4px_12px_-2px] dark:drop-shadow-none',
       )}
     >
       {genre.image_background ? (

@@ -32,7 +32,7 @@ export function PickerTile({
       size={null} // cva skips size classes
       className={cn(
         'relative aspect-video w-full overflow-hidden rounded-lg ring-2 ring-transparent',
-        isSelected && 'ring-primary',
+        isSelected && 'ring-brand',
       )}
     >
       {imageUrl ? (
@@ -57,7 +57,7 @@ export function PickerTile({
       {isSelected && (
         <Check
           aria-hidden
-          className="bg-primary text-primary-foreground absolute top-2 right-2 size-5 rounded-full p-0.5"
+          className="bg-brand text-brand-foreground absolute top-2 right-2 size-5 rounded-full p-0.5"
         />
       )}
     </Button>
