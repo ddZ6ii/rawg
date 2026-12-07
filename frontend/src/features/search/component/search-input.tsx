@@ -121,7 +121,15 @@ function SearchInput({
               )}
             </span>
 
-            <InputGroupButton size="icon-xs" onClick={handleClear}>
+            <InputGroupButton
+              size="icon-xs"
+              // Keep focus in the input: a press would blur it first (touch
+              // Safari never focuses the button), closing the keyboard
+              onMouseDown={(event) => {
+                event.preventDefault()
+              }}
+              onClick={handleClear}
+            >
               <XIcon />
               <span className="sr-only">Clear search</span>
             </InputGroupButton>
