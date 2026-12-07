@@ -4,6 +4,7 @@ import { memo, useId } from 'react'
 import type { Platform } from '@rawg/shared'
 
 import { createPlatformsQueryOptions } from '@/features/platforms/services'
+import { ALL_PLATFORMS_LABEL } from '@/features/platforms/utilities'
 import {
   Field,
   FieldLabel,
@@ -17,8 +18,10 @@ import {
   Spinner,
 } from '@/shared'
 
-const NO_SELECTION = 'All Platforms'
-const NO_SELECTION_VALUE = 'all'
+const NO_SELECTION = {
+  name: ALL_PLATFORMS_LABEL,
+  value: 'all',
+} as const
 
 const SelectPlatform = memo(function SelectPlatform({
   selectedPlatform,
@@ -47,11 +50,11 @@ const SelectPlatform = memo(function SelectPlatform({
 
       <Select
         value={
-          selectedPlatform ? String(selectedPlatform.id) : NO_SELECTION_VALUE
+          selectedPlatform ? String(selectedPlatform.id) : NO_SELECTION.value
         }
         onValueChange={(nextValue) => {
           const nextPlatform =
-            nextValue === NO_SELECTION_VALUE
+            nextValue === NO_SELECTION.value
               ? null
               : platforms.find((platform) => nextValue === String(platform.id))
           if (nextPlatform === undefined) {
@@ -62,21 +65,19 @@ const SelectPlatform = memo(function SelectPlatform({
       >
         <SelectTrigger
           id={triggerId}
-          className="min-w-48 justify-between px-2 capitalize md:w-fit md:px-3 [&>svg:last-of-type]:hidden md:[&>svg:last-of-type]:block"
+          className="min-w-48 justify-between px-2 capitalize data-[size=default]:h-10 md:w-fit md:px-3 [&>svg:last-of-type]:hidden md:[&>svg:last-of-type]:block"
         >
           <SelectValue className="hidden capitalize md:block">
-            {selectedPlatform?.name ?? NO_SELECTION}
+            {selectedPlatform?.name ?? NO_SELECTION.name}
           </SelectValue>
         </SelectTrigger>
 
         <SelectContent position="popper" align="end" className="capitalize">
           <SelectGroup>
             <SelectLabel>Platforms</SelectLabel>
-            {selectedPlatform !== null && (
-              <SelectItem value={NO_SELECTION_VALUE} className="border-b">
-                {NO_SELECTION}
-              </SelectItem>
-            )}
+            <SelectItem value={NO_SELECTION.value} className="border-b">
+              {NO_SELECTION.name}
+            </SelectItem>
             {platforms.map((platform) => (
               <SelectItem key={platform.id} value={String(platform.id)}>
                 {platform.name}
@@ -103,7 +104,7 @@ function SelectPlatformSkeleton() {
       <Select defaultValue="Loading platforms..." disabled>
         <SelectTrigger
           id={triggerId}
-          className="min-w-48 justify-between px-2 md:w-fit md:px-3 [&>svg:last-of-type]:hidden md:[&>svg:last-of-type]:block"
+          className="min-w-48 justify-between px-2 data-[size=default]:h-10 md:w-fit md:px-3 [&>svg:last-of-type]:hidden md:[&>svg:last-of-type]:block"
         >
           <div className="flex items-center gap-2">
             <Spinner className="size-4" />

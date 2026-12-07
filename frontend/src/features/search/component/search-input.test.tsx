@@ -100,6 +100,24 @@ describe('SearchInput', () => {
     expect(onSearch).toHaveBeenCalledExactlyOnceWith(search)
   })
 
+  it('shows the "Search" label by default', () => {
+    renderSearchInput()
+
+    expect(screen.getByText('Search')).toBeVisible()
+    expect(screen.getByText('Search')).not.toHaveClass('sr-only')
+  })
+
+  it('keeps the input named "Search" when the label is hidden', () => {
+    render(<SearchInput hideLabel onSearch={vi.fn()} />, {
+      wrapper: RenderWithProvider,
+    })
+
+    expect(screen.getByText('Search')).toHaveClass('sr-only')
+    expect(
+      screen.getByRole('searchbox', { name: 'Search' }),
+    ).toBeInTheDocument()
+  })
+
   it('shows no spinner by default', () => {
     renderSearchInput()
 
@@ -132,6 +150,20 @@ describe('SearchInput', () => {
     expect(input).toHaveValue('')
     expect(input).toHaveFocus()
     expect(onSearch).toHaveBeenCalledExactlyOnceWith(null)
+  })
+
+  // Touch Safari doesn't focus a tapped button: without this, the input
+  // would blur (closing the keyboard) before the clear refocuses it
+  it('keeps the input focused while the clear button is pressed', async () => {
+    const user = userEvent.setup()
+    const { input } = renderSearchInput()
+    const handleBlur = vi.fn()
+    input.addEventListener('blur', handleBlur)
+
+    await user.type(input, 'zelda')
+    await user.click(screen.getByRole('button', { name: 'Clear search' }))
+
+    expect(handleBlur).not.toHaveBeenCalled()
   })
 
   it('drops a pending typed term on clear', () => {
