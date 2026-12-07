@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
 const mq = (breakpoint: number) =>
   `screen and (max-width: ${String(breakpoint - 1)}px)`
@@ -11,20 +11,19 @@ const mq = (breakpoint: number) =>
  * @returns `true` when the viewport width is below the breakpoint.
  */
 export function useIsMobile(breakpoint = 1024) {
-  const [isMobile, setIsMobile] = useState(
-    () => window.matchMedia(mq(breakpoint)).matches,
+  const mql = useMemo(() => window.matchMedia(mq(breakpoint)), [breakpoint])
+
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      mql.addEventListener('change', onStoreChange)
+      return () => {
+        mql.removeEventListener('change', onStoreChange)
+      }
+    },
+    [mql],
   )
 
-  useEffect(() => {
-    const mql = window.matchMedia(mq(breakpoint))
-    const onChange = () => {
-      setIsMobile(mql.matches)
-    }
-    mql.addEventListener('change', onChange)
-    return () => {
-      mql.removeEventListener('change', onChange)
-    }
-  }, [breakpoint])
+  const getSnapshot = useCallback(() => mql.matches, [mql])
 
-  return isMobile
+  return useSyncExternalStore(subscribe, getSnapshot)
 }
