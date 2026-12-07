@@ -168,6 +168,27 @@ describe('MobileGamesToolbar', () => {
   })
 
   describe('filters', () => {
+    it('move focus into each drawer as it opens', async () => {
+      const user = userEvent.setup()
+      renderToolbar()
+
+      filtersButton().focus()
+      await user.keyboard('{Enter}')
+      const drawer = await screen.findByRole('dialog', { name: 'Filter By' })
+      await waitFor(() => {
+        expect(
+          within(drawer).getByRole('button', { name: /^platform/i }),
+        ).toHaveFocus()
+      })
+
+      await user.keyboard('{Enter}')
+      await waitFor(() => {
+        expect(
+          screen.getByRole('button', { name: 'All Platforms' }),
+        ).toHaveFocus()
+      })
+    })
+
     it('name the button with the active filter count', () => {
       renderToolbar({ genre: action, platform: pc, search: 'zelda' })
 

@@ -87,6 +87,10 @@ function PickerDrawer({
 
   return (
     <DrawerNested
+      // vaul leaves focus on the trigger by default; move it in, as a dialog
+      // should. Not the DOM autoFocus attribute the rule targets
+      // eslint-disable-next-line jsx-a11y/no-autofocus
+      autoFocus
       open={open}
       onOpenChange={(nextOpen) => {
         if (nextOpen) return
@@ -169,7 +173,13 @@ export function FiltersDrawer({
   }
 
   return (
-    <Drawer open={isOpen} onOpenChange={handleOpenChange}>
+    <Drawer
+      // Same as the picker drawers: move focus into the drawer on open
+      // eslint-disable-next-line jsx-a11y/no-autofocus
+      autoFocus
+      open={isOpen}
+      onOpenChange={handleOpenChange}
+    >
       <DrawerTrigger asChild>
         <CollapsibleLabelButton
           label="Filters"
