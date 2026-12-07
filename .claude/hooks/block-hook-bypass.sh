@@ -19,7 +19,7 @@ nohd=$(awk '
   inhd { if ($0 ~ "^[ \t]*" term "$") inhd = 0; next }
   {
     print
-    if (match($0, /<<-?[ \t]*["\047]?[A-Za-z_][A-Za-z0-9_]*/) && $0 !~ /(^|[^A-Za-z])(ba|z)?sh([ \t]|$)/) {
+    if (match($0, /<<-?[ \t]*["\047]?[A-Za-z_][A-Za-z0-9_]*/) && $0 !~ /(^|[ \t|;&\/])(ba|z)?sh([ \t]|$)/) {
       term = substr($0, RSTART, RLENGTH); sub(/^<<-?[ \t]*["\047]?/, "", term); inhd = 1
     }
   }' <<<"$cmd")

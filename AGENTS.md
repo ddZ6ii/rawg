@@ -46,6 +46,7 @@ Packages: `frontend`, `backend`, `@rawg/shared`.
 - `dev` is staging, `main` is production. Branch off `dev` with a prefix: `feat/ fix/ chore/ ci/ docs/ refactor/ perf/ test/ style/ build/`.
 - Conventional Commits (commitlint enforces them). PRs target `dev` and are squash-merged.
 - Never push to `dev` or `main`. Never bypass git hooks (`--no-verify`).
+- Never merge pull requests (`gh pr merge`, the merge API): open the PR and leave the merge to a human. A `PreToolUse` hook blocks it.
 - Pre-commit (everyone) formats, lints and typechecks staged changes via `lint-staged.config.js`. Pre-push (agents only) runs the test suite. Fix failures; don't skip them.
 
 ## Docs
