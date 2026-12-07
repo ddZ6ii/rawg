@@ -55,6 +55,16 @@ describe('CollapsibleLabelButton', () => {
       )
     })
 
+    it('is not described by its tooltip, which repeats its name', async () => {
+      const user = userEvent.setup()
+      renderButton({ showLabel: false })
+
+      await user.tab()
+      await screen.findByRole('tooltip')
+
+      expect(screen.getByRole('button')).not.toHaveAttribute('aria-describedby')
+    })
+
     it('shows no tooltip while the label is visible', async () => {
       const user = userEvent.setup()
       renderButton({ showLabel: true })

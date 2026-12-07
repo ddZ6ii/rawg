@@ -7,7 +7,12 @@ import { Button, Tooltip, TooltipContent, TooltipTrigger } from './ui'
 
 type CollapsibleLabelButtonProps = Omit<
   React.ComponentProps<typeof Button>,
-  'size' | 'onFocus' | 'onBlur' | 'onPointerEnter' | 'onPointerLeave'
+  | 'size'
+  | 'aria-describedby'
+  | 'onFocus'
+  | 'onBlur'
+  | 'onPointerEnter'
+  | 'onPointerLeave'
 > & {
   /** Icon shown at all times. */
   Icon: React.ComponentType<{ className?: string }>
@@ -53,6 +58,8 @@ export function CollapsibleLabelButton({
           data-show-label={showLabel}
           className={cn('gap-0 px-2.5', className)}
           {...props}
+          // The tooltip repeats the accessible name: drop Radix's description link
+          aria-describedby={undefined}
           onFocus={() => {
             setHasKeyboardFocus(isKeyboardInput())
           }}
