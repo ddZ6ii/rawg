@@ -6,6 +6,7 @@ import type { Genre } from '@rawg/shared'
 
 import { paginatedGenresByName } from '@/features/genres/data'
 import { createGenresQueryOptions } from '@/features/genres/services'
+import { ALL_GENRES_LABEL } from '@/features/genres/utilities'
 import { getCroppedImage, PickerGrid, PickerTile } from '@/shared'
 
 export function GenrePicker({
@@ -30,7 +31,7 @@ export function GenrePicker({
     <PickerGrid label="Genres">
       <li>
         <PickerTile
-          label="All Genres"
+          label={ALL_GENRES_LABEL}
           Icon={Layers}
           isSelected={selectedGenre === null}
           onClick={() => {

@@ -4,4 +4,4 @@ export {
   SelectPlatformSkeleton,
 } from './components'
 export { createPlatformsQueryOptions } from './services'
-export { getPlatformIcon } from './utilities'
+export { ALL_PLATFORMS_LABEL, getPlatformIcon } from './utilities'

@@ -4,6 +4,7 @@ import { memo, useId } from 'react'
 import type { Platform } from '@rawg/shared'
 
 import { createPlatformsQueryOptions } from '@/features/platforms/services'
+import { ALL_PLATFORMS_LABEL } from '@/features/platforms/utilities'
 import {
   Field,
   FieldLabel,
@@ -18,7 +19,7 @@ import {
 } from '@/shared'
 
 const NO_SELECTION = {
-  name: 'All Platforms',
+  name: ALL_PLATFORMS_LABEL,
   value: 'all',
 } as const
 

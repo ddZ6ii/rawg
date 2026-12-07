@@ -5,8 +5,9 @@ import { useState } from 'react'
 import type { Genre, Platform } from '@rawg/shared'
 
 import type { GameQuery } from '@/features/games'
-import { GenrePicker } from '@/features/genres'
+import { ALL_GENRES_LABEL, GenrePicker } from '@/features/genres'
 import {
+  ALL_PLATFORMS_LABEL,
   createPlatformsQueryOptions,
   PlatformPicker,
 } from '@/features/platforms'
@@ -198,14 +199,14 @@ export function FiltersDrawer({
         <div className="flex flex-col gap-2 px-4">
           <FilterRow
             label="Platform"
-            value={gameQuery.platform?.name ?? 'All Platforms'}
+            value={gameQuery.platform?.name ?? ALL_PLATFORMS_LABEL}
             onClick={() => {
               setPicker('platform')
             }}
           />
           <FilterRow
             label="Genre"
-            value={gameQuery.genre?.name ?? 'All Genres'}
+            value={gameQuery.genre?.name ?? ALL_GENRES_LABEL}
             onClick={() => {
               setPicker('genre')
             }}

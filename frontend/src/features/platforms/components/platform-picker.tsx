@@ -4,7 +4,10 @@ import { Gamepad2, Layers } from 'lucide-react'
 import type { Platform } from '@rawg/shared'
 
 import { createPlatformsQueryOptions } from '@/features/platforms/services'
-import { getPlatformIcon } from '@/features/platforms/utilities'
+import {
+  ALL_PLATFORMS_LABEL,
+  getPlatformIcon,
+} from '@/features/platforms/utilities'
 import { PickerGrid, PickerTile } from '@/shared'
 
 export function PlatformPicker({
@@ -26,7 +29,7 @@ export function PlatformPicker({
     <PickerGrid label="Platforms">
       <li>
         <PickerTile
-          label="All Platforms"
+          label={ALL_PLATFORMS_LABEL}
           Icon={Layers}
           isSelected={selectedPlatform === null}
           onClick={() => {
