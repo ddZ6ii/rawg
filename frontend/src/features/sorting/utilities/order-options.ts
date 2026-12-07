@@ -24,4 +24,9 @@ function getOption(sortOrder: GamesSortOrders | null) {
   )
 }
 
-export { DEFAULT_SELECTION, getOption, ORDER_OPTIONS }
+/** Sort order for a picked option value; the default option means none. */
+function toSortOrder(value: string): GamesSortOrders | null {
+  return value === DEFAULT_SELECTION.value ? null : (value as GamesSortOrders)
+}
+
+export { getOption, ORDER_OPTIONS, toSortOrder }

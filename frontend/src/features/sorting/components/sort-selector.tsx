@@ -3,9 +3,9 @@ import { memo, useId } from 'react'
 import type { GamesSortOrders } from '@rawg/shared'
 
 import {
-  DEFAULT_SELECTION,
   getOption,
   ORDER_OPTIONS,
+  toSortOrder,
 } from '@/features/sorting/utilities'
 import {
   Field,
@@ -40,11 +40,7 @@ export const SortSelector = memo(function SortSelector({
       <Select
         value={getOption(sortOrder).value}
         onValueChange={(nextValue) => {
-          const nextOrderBy =
-            nextValue === DEFAULT_SELECTION.value
-              ? null
-              : (nextValue as GamesSortOrders)
-          onSelectSortOrder(nextOrderBy)
+          onSelectSortOrder(toSortOrder(nextValue))
         }}
       >
         <SelectTrigger

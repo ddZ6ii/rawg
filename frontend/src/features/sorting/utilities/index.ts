@@ -1,1 +1,1 @@
-export { DEFAULT_SELECTION, getOption, ORDER_OPTIONS } from './order-options'
+export { getOption, ORDER_OPTIONS, toSortOrder } from './order-options'

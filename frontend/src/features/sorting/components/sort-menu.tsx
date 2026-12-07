@@ -4,9 +4,9 @@ import { memo } from 'react'
 import type { GamesSortOrders } from '@rawg/shared'
 
 import {
-  DEFAULT_SELECTION,
   getOption,
   ORDER_OPTIONS,
+  toSortOrder,
 } from '@/features/sorting/utilities'
 import {
   CollapsibleLabelButton,
@@ -47,11 +47,7 @@ export const SortMenu = memo(function SortMenu({
         <DropdownMenuRadioGroup
           value={current.value}
           onValueChange={(nextValue) => {
-            onSelectSortOrder(
-              nextValue === DEFAULT_SELECTION.value
-                ? null
-                : (nextValue as GamesSortOrders),
-            )
+            onSelectSortOrder(toSortOrder(nextValue))
           }}
         >
           {ORDER_OPTIONS.map((option) => (
