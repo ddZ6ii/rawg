@@ -32,6 +32,10 @@ import {
 // Picker drawers open at about half height and can be dragged to full
 const SNAP_POINTS: (number | string)[] = [0.55, 1]
 
+// vaul always slides its drawers and injects its CSS after ours, hence `!`
+const REDUCED_MOTION =
+  'motion-reduce:animate-none! motion-reduce:transition-none!'
+
 type Picker = 'platform' | 'genre'
 
 /** Number of active filters: genre and platform only (see GLOSSARY.md). */
@@ -109,7 +113,12 @@ function PickerDrawer({
         <FilterRow label={title} value={value} />
       </DrawerTrigger>
 
-      <DrawerContent className="h-[96dvh] data-[vaul-drawer-direction=bottom]:max-h-[96dvh]">
+      <DrawerContent
+        className={cn(
+          'h-[96dvh] data-[vaul-drawer-direction=bottom]:max-h-[96dvh]',
+          REDUCED_MOTION,
+        )}
+      >
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
           <DrawerDescription className="sr-only">
@@ -206,7 +215,7 @@ export function FiltersDrawer({
         </CollapsibleLabelButton>
       </DrawerTrigger>
 
-      <DrawerContent>
+      <DrawerContent className={REDUCED_MOTION}>
         <DrawerHeader>
           <DrawerTitle>Filter By</DrawerTitle>
           <DrawerDescription className="sr-only">
