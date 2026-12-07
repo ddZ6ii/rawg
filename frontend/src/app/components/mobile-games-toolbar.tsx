@@ -33,8 +33,8 @@ export function MobileGamesToolbar({
 }) {
   const [isSearchFocused, setIsSearchFocused] = useState(false)
   const isNarrow = useIsMobile(NARROW_BREAKPOINT)
-  const isTablet = !useIsMobile(TABLET_BREAKPOINT)
-  const showLabel = !isNarrow && (isTablet || !isSearchFocused)
+  const isBelowTablet = useIsMobile(TABLET_BREAKPOINT)
+  const showLabel = !isNarrow && (!isBelowTablet || !isSearchFocused)
 
   return (
     // Padding top stops the focus ring from being clipped
