@@ -42,17 +42,16 @@ function countActiveFilters(gameQuery: GameQuery) {
 function FilterRow({
   label,
   value,
-  onClick,
-}: {
+  ...props
+}: Omit<React.ComponentProps<typeof Button>, 'children'> & {
   label: string
   value: string
-  onClick: () => void
 }) {
   return (
     <Button
       type="button"
       variant="outline"
-      onClick={onClick}
+      {...props}
       size={null} // cva skips size classes
       className="hover:bg-accent h-auto w-full justify-between rounded-lg p-4 text-left text-base font-normal whitespace-normal shadow-none"
     >
@@ -65,17 +64,22 @@ function FilterRow({
   )
 }
 
+/** Nested drawer opened by its own "Filter By" row. */
 function PickerDrawer({
   open,
-  onClose,
+  onOpenChange,
   title,
+  value,
   description,
   errorMessage,
   children,
 }: {
   open: boolean
-  onClose: () => void
+  onOpenChange: (open: boolean) => void
+  /** Row label and drawer title. */
   title: string
+  /** Current value shown on the row. */
+  value: string
   description: string
   errorMessage: string
   children: React.ReactNode
@@ -93,14 +97,18 @@ function PickerDrawer({
       autoFocus
       open={open}
       onOpenChange={(nextOpen) => {
-        if (nextOpen) return
-        onClose()
-        setSnapPoint(SNAP_POINTS[0] ?? null)
+        onOpenChange(nextOpen)
+        if (!nextOpen) setSnapPoint(SNAP_POINTS[0] ?? null)
       }}
       snapPoints={SNAP_POINTS}
       activeSnapPoint={snapPoint}
       setActiveSnapPoint={setSnapPoint}
     >
+      {/* A real trigger: closing the drawer returns focus to it */}
+      <DrawerTrigger asChild>
+        <FilterRow label={title} value={value} />
+      </DrawerTrigger>
+
       <DrawerContent className="h-[96dvh] data-[vaul-drawer-direction=bottom]:max-h-[96dvh]">
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
@@ -207,20 +215,44 @@ export function FiltersDrawer({
         </DrawerHeader>
 
         <div className="flex flex-col gap-2 px-4">
-          <FilterRow
-            label="Platform"
+          <PickerDrawer
+            open={picker === 'platform'}
+            onOpenChange={(nextOpen) => {
+              setPicker(nextOpen ? 'platform' : null)
+            }}
+            title="Platform"
             value={gameQuery.platform?.name ?? ALL_PLATFORMS_LABEL}
-            onClick={() => {
-              setPicker('platform')
+            description="Filter games by platform"
+            errorMessage="Couldn't load platforms."
+          >
+            <PlatformPicker
+              selectedPlatform={gameQuery.platform}
+              onSelectPlatform={(platform) => {
+                onSelectPlatform(platform)
+                closePicker()
+              }}
+            />
+          </PickerDrawer>
+
+          <PickerDrawer
+            open={picker === 'genre'}
+            onOpenChange={(nextOpen) => {
+              setPicker(nextOpen ? 'genre' : null)
             }}
-          />
-          <FilterRow
-            label="Genre"
+            title="Genre"
             value={gameQuery.genre?.name ?? ALL_GENRES_LABEL}
-            onClick={() => {
-              setPicker('genre')
-            }}
-          />
+            description="Filter games by genre"
+            errorMessage="Couldn't load genres."
+          >
+            <GenrePicker
+              selectedGenre={gameQuery.genre}
+              onSelectGenre={(genre) => {
+                // Selecting the current genre again would clear it (see useGameQuery)
+                if (genre?.id !== gameQuery.genre?.id) onSelectGenre(genre)
+                closePicker()
+              }}
+            />
+          </PickerDrawer>
         </div>
 
         <DrawerFooter className="flex-row pb-8">
@@ -241,39 +273,6 @@ export function FiltersDrawer({
             Done
           </Button>
         </DrawerFooter>
-
-        <PickerDrawer
-          open={picker === 'platform'}
-          onClose={closePicker}
-          title="Platform"
-          description="Filter games by platform"
-          errorMessage="Couldn't load platforms."
-        >
-          <PlatformPicker
-            selectedPlatform={gameQuery.platform}
-            onSelectPlatform={(platform) => {
-              onSelectPlatform(platform)
-              closePicker()
-            }}
-          />
-        </PickerDrawer>
-
-        <PickerDrawer
-          open={picker === 'genre'}
-          onClose={closePicker}
-          title="Genre"
-          description="Filter games by genre"
-          errorMessage="Couldn't load genres."
-        >
-          <GenrePicker
-            selectedGenre={gameQuery.genre}
-            onSelectGenre={(genre) => {
-              // Selecting the current genre again would clear it (see useGameQuery)
-              if (genre?.id !== gameQuery.genre?.id) onSelectGenre(genre)
-              closePicker()
-            }}
-          />
-        </PickerDrawer>
       </DrawerContent>
     </Drawer>
   )

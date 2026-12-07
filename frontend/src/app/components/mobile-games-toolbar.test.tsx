@@ -200,7 +200,7 @@ describe('MobileGamesToolbar', () => {
   })
 
   describe('filters', () => {
-    it('move focus into each drawer as it opens', async () => {
+    it('move focus into each drawer as it opens and back as it closes', async () => {
       const user = userEvent.setup()
       renderToolbar()
 
@@ -217,6 +217,12 @@ describe('MobileGamesToolbar', () => {
       await waitFor(() => {
         expect(
           screen.getByRole('button', { name: 'All Platforms' }),
+        ).toHaveFocus()
+      })
+      await user.keyboard('{Escape}')
+      await waitFor(() => {
+        expect(
+          within(drawer).getByRole('button', { name: /^platform/i }),
         ).toHaveFocus()
       })
     })
