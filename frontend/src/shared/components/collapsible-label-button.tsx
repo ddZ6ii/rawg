@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
+import { useLastInput } from '@/shared/hooks'
 import { cn } from '@/shared/lib'
-import { isKeyboardInput } from '@/shared/utilities'
 
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from './ui'
 
@@ -39,6 +39,7 @@ export function CollapsibleLabelButton({
   children,
   ...props
 }: CollapsibleLabelButtonProps) {
+  const isKeyboardInput = useLastInput()
   const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
 
