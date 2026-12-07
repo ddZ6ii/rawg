@@ -165,6 +165,38 @@ describe('MobileGamesToolbar', () => {
       await new Promise((resolve) => setTimeout(resolve, 400))
       expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
     })
+
+    it('stay hidden when focus returns after closing the filters by touch', async () => {
+      setViewportWidth(320)
+      const user = userEvent.setup()
+      renderToolbar()
+
+      await user.pointer({ keys: '[TouchA]', target: filtersButton() })
+      await user.pointer({
+        keys: '[TouchA]',
+        target: await screen.findByRole('button', { name: 'Done' }),
+      })
+
+      await waitFor(() => {
+        expect(filtersButton()).toHaveFocus()
+      })
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    it('show when focus returns after closing the filters with the keyboard', async () => {
+      setViewportWidth(320)
+      const user = userEvent.setup()
+      renderToolbar()
+
+      await user.pointer({ keys: '[TouchA]', target: filtersButton() })
+      await screen.findByRole('dialog', { name: 'Filter By' })
+      await user.keyboard('{Escape}')
+
+      await waitFor(() => {
+        expect(filtersButton()).toHaveFocus()
+      })
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('Filters')
+    })
   })
 
   describe('filters', () => {
@@ -187,6 +219,30 @@ describe('MobileGamesToolbar', () => {
           screen.getByRole('button', { name: 'All Platforms' }),
         ).toHaveFocus()
       })
+    })
+
+    it('load the platform list as soon as the drawer opens', async () => {
+      const queryFn = vi.fn(() => Promise.resolve([pc] as Platform[]))
+      vi.mocked(createPlatformsQueryOptions).mockReturnValue(
+        queryOptions({
+          queryKey: ['platforms', 'prefetch-test'],
+          queryFn,
+        }) as unknown as ReturnType<typeof createPlatformsQueryOptions>,
+      )
+      const user = userEvent.setup()
+      renderToolbar()
+
+      await user.click(filtersButton())
+
+      await waitFor(() => {
+        expect(queryFn).toHaveBeenCalledOnce()
+      })
+      expect(createPlatformsQueryOptions).toHaveBeenCalledWith({
+        options: { ordering: 'name' },
+      })
+      expect(
+        screen.queryByRole('dialog', { name: 'Platform' }),
+      ).not.toBeInTheDocument()
     })
 
     it('name the button with the active filter count', () => {
