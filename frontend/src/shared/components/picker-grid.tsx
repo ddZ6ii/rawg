@@ -5,7 +5,7 @@ export function PickerGrid({
   return (
     <ul
       aria-label={label}
-      className="grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-2 py-0.5 sm:grid-cols-3"
+      className="grid grid-cols-2 gap-2 py-1.5 sm:grid-cols-3"
     >
       {children}
     </ul>

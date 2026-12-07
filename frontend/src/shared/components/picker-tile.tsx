@@ -34,6 +34,8 @@ export function PickerTile({
       size={null} // cva skips size classes
       className={cn(
         'relative aspect-video w-full overflow-hidden rounded-lg ring-2 ring-transparent',
+        // Solid, offset focus ring: stands out from the selected ring (WCAG 1.4.11)
+        'focus-visible:ring-brand focus-visible:ring-offset-background focus-visible:ring-offset-2',
         !hasImage && 'bg-muted hover:bg-border/70',
         isSelected && 'ring-brand',
       )}
