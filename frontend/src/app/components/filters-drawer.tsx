@@ -258,7 +258,8 @@ export function FiltersDrawer({
           <GenrePicker
             selectedGenre={gameQuery.genre}
             onSelectGenre={(genre) => {
-              onSelectGenre(genre)
+              // Selecting the current genre again would clear it (see useGameQuery)
+              if (genre?.id !== gameQuery.genre?.id) onSelectGenre(genre)
               closePicker()
             }}
           />

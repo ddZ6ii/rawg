@@ -255,5 +255,22 @@ describe('MobileGamesToolbar', () => {
         screen.getByRole('dialog', { name: 'Filter By' }),
       ).toBeInTheDocument()
     })
+
+    // The desktop genre list toggles; "All Genres" is the way to clear here
+    it('keep the genre when its selected tile is picked again', async () => {
+      const user = userEvent.setup()
+      const { onSelectGenre } = renderToolbar({ genre: action })
+
+      await user.click(filtersButton())
+      await user.click(await screen.findByRole('button', { name: /^genre/i }))
+      await user.click(await screen.findByRole('button', { name: 'Action' }))
+
+      expect(onSelectGenre).not.toHaveBeenCalled()
+      await waitFor(() => {
+        expect(
+          screen.queryByRole('dialog', { name: 'Genre' }),
+        ).not.toBeInTheDocument()
+      })
+    })
   })
 })
