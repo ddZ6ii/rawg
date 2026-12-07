@@ -45,7 +45,7 @@ export const SortSelector = memo(function SortSelector({
       >
         <SelectTrigger
           id={triggerId}
-          className="min-w-36 justify-between px-2 capitalize [&>svg:last-of-type]:hidden md:[&>svg:last-of-type]:block"
+          className="min-w-36 justify-between px-2 capitalize data-[size=default]:h-10 [&>svg:last-of-type]:hidden md:[&>svg:last-of-type]:block"
         >
           <SelectValue className="hidden capitalize md:block">
             {getOption(sortOrder).label}

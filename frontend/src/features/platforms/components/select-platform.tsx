@@ -65,7 +65,7 @@ const SelectPlatform = memo(function SelectPlatform({
       >
         <SelectTrigger
           id={triggerId}
-          className="min-w-48 justify-between px-2 capitalize md:w-fit md:px-3 [&>svg:last-of-type]:hidden md:[&>svg:last-of-type]:block"
+          className="min-w-48 justify-between px-2 capitalize data-[size=default]:h-10 md:w-fit md:px-3 [&>svg:last-of-type]:hidden md:[&>svg:last-of-type]:block"
         >
           <SelectValue className="hidden capitalize md:block">
             {selectedPlatform?.name ?? NO_SELECTION.name}
@@ -104,7 +104,7 @@ function SelectPlatformSkeleton() {
       <Select defaultValue="Loading platforms..." disabled>
         <SelectTrigger
           id={triggerId}
-          className="min-w-48 justify-between px-2 md:w-fit md:px-3 [&>svg:last-of-type]:hidden md:[&>svg:last-of-type]:block"
+          className="min-w-48 justify-between px-2 data-[size=default]:h-10 md:w-fit md:px-3 [&>svg:last-of-type]:hidden md:[&>svg:last-of-type]:block"
         >
           <div className="flex items-center gap-2">
             <Spinner className="size-4" />

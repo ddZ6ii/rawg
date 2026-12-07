@@ -56,7 +56,7 @@ export function CollapsibleLabelButton({
           variant="outline"
           aria-label={name}
           data-show-label={showLabel}
-          className={cn('gap-0 px-2.5', className)}
+          className={cn('h-10 gap-0 px-2.5', className)}
           {...props}
           // The tooltip repeats the accessible name: drop Radix's description link
           aria-describedby={undefined}

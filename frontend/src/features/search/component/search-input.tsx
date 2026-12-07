@@ -76,7 +76,7 @@ function SearchInput({
         Search
       </FieldLabel>
 
-      <InputGroup>
+      <InputGroup className="h-10">
         <InputGroupAddon>
           {isPending ? <Spinner /> : <SearchIcon />}
         </InputGroupAddon>
