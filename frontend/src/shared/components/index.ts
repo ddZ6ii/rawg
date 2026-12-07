@@ -1,4 +1,5 @@
 export { CollapsibleLabelButton } from './collapsible-label-button'
+export { DrawerNested } from './drawer-nested'
 export { PickerGrid } from './picker-grid'
 export { PickerTile } from './picker-tile'
 export { RootErrorFallback } from './root-error-fallback'
