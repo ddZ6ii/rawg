@@ -1,16 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { cn } from '@/shared/lib'
+import { isKeyboardInput } from '@/shared/utilities'
 
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from './ui'
 
-// Focus returns to a menu/dialog trigger right after the popup closes:
-// tooltip requests within this window are that focus return, not the user
-const RETURN_FOCUS_WINDOW_MS = 500
-
 type CollapsibleLabelButtonProps = Omit<
   React.ComponentProps<typeof Button>,
-  'size'
+  'size' | 'onFocus' | 'onBlur' | 'onPointerEnter' | 'onPointerLeave'
 > & {
   /** Icon shown at all times. */
   Icon: React.ComponentType<{ className?: string }>
@@ -22,7 +19,7 @@ type CollapsibleLabelButtonProps = Omit<
    * `label`.
    */
   name?: string
-  /** Whether the label is visible. When hidden, a tooltip shows `name`. */
+  /** Whether the label is visible. When hidden, a tooltip can show `name`. */
   showLabel: boolean
   /** Extra decoration rendered after the label, e.g. a count badge. */
   children?: React.ReactNode
@@ -30,11 +27,8 @@ type CollapsibleLabelButtonProps = Omit<
 
 /**
  * Button with an icon and a text label that can collapse to icon-only
- * (animated). While collapsed, a tooltip shows on hover and focus, except
- * when focus is only returning from a menu or dialog this button opened.
- *
- * Can be the child of a Radix `*Trigger asChild`: it reads `aria-expanded`
- * to know when its popup closes.
+ * (animated). While collapsed, a tooltip shows `name` on keyboard focus or
+ * mouse hover; never on touch or pointer focus.
  */
 export function CollapsibleLabelButton({
   Icon,
@@ -45,31 +39,11 @@ export function CollapsibleLabelButton({
   children,
   ...props
 }: CollapsibleLabelButtonProps) {
-  const [isTooltipOpen, setIsTooltipOpen] = useState(false)
-  const closedAtRef = useRef(0)
-  const isExpanded = props['aria-expanded'] === true
-
-  // Record when the popup closes. A layout effect runs before Radix moves
-  // focus back to the trigger, so the tooltip request that follows is caught.
-  const wasExpandedRef = useRef(isExpanded)
-  useLayoutEffect(() => {
-    if (wasExpandedRef.current && !isExpanded) closedAtRef.current = Date.now()
-    wasExpandedRef.current = isExpanded
-  }, [isExpanded])
-
-  const handleTooltipOpenChange = (open: boolean) => {
-    if (open && Date.now() - closedAtRef.current < RETURN_FOCUS_WINDOW_MS) {
-      return
-    }
-    setIsTooltipOpen(open)
-  }
+  const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false)
+  const [isHovered, setIsHovered] = useState(false)
 
   return (
-    <Tooltip
-      open={!showLabel && !isExpanded && isTooltipOpen}
-      onOpenChange={handleTooltipOpenChange}
-      delayDuration={300}
-    >
+    <Tooltip open={!showLabel && (hasKeyboardFocus || isHovered)}>
       <TooltipTrigger asChild>
         <Button
           type="button"
@@ -78,6 +52,18 @@ export function CollapsibleLabelButton({
           data-show-label={showLabel}
           className={cn('gap-0 px-2.5', className)}
           {...props}
+          onFocus={() => {
+            setHasKeyboardFocus(isKeyboardInput())
+          }}
+          onBlur={() => {
+            setHasKeyboardFocus(false)
+          }}
+          onPointerEnter={(event) => {
+            if (event.pointerType === 'mouse') setIsHovered(true)
+          }}
+          onPointerLeave={() => {
+            setIsHovered(false)
+          }}
         >
           <Icon aria-hidden />
           <span

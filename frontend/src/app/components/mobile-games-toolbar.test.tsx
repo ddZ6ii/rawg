@@ -147,6 +147,26 @@ describe('MobileGamesToolbar', () => {
     })
   })
 
+  describe('tooltips', () => {
+    it('stay hidden when focus moves from a button to the search field', async () => {
+      setViewportWidth(390)
+      renderToolbar()
+
+      for (const button of [orderByButton, filtersButton]) {
+        act(() => {
+          button().focus()
+        })
+        act(() => {
+          searchbox().focus()
+        })
+      }
+
+      expectLabels(false)
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+  })
+
   describe('filters', () => {
     it('name the button with the active filter count', () => {
       renderToolbar({ genre: action, platform: pc, search: 'zelda' })

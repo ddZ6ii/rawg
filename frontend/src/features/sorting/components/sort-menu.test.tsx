@@ -77,18 +77,37 @@ describe('SortMenu', () => {
     expect(onSelectSortOrder).toHaveBeenCalledWith(null)
   })
 
-  it('shows no tooltip when focus returns after closing the menu', async () => {
+  it('shows no tooltip when focus returns after picking an option by touch', async () => {
     const user = userEvent.setup()
     renderSortMenu(null, false)
     const trigger = screen.getByRole('button', { name: /order by/i })
 
-    await user.click(trigger)
+    await user.pointer({ keys: '[TouchA]', target: trigger })
+    await user.pointer({
+      keys: '[TouchA]',
+      target: await screen.findByRole('menuitemradio', { name: /name/i }),
+    })
+
+    await waitFor(() => {
+      expect(trigger).toHaveFocus()
+    })
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
+
+  it('shows a tooltip when focus returns after closing the menu with the keyboard', async () => {
+    const user = userEvent.setup()
+    renderSortMenu(null, false)
+    const trigger = screen.getByRole('button', { name: /order by/i })
+
+    await user.pointer({ keys: '[TouchA]', target: trigger })
     await screen.findByRole('menu')
     await user.keyboard('{Escape}')
 
     await waitFor(() => {
       expect(trigger).toHaveFocus()
     })
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Order By: Relevance',
+    )
   })
 })

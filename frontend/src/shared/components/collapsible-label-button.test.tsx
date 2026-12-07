@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { ArrowUpDown } from 'lucide-react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -29,7 +30,7 @@ function renderButton(
 
 describe('CollapsibleLabelButton', () => {
   afterEach(() => {
-    vi.useRealTimers()
+    vi.restoreAllMocks()
   })
 
   it('is named by `name`, which starts with the visible label', () => {
@@ -41,63 +42,92 @@ describe('CollapsibleLabelButton', () => {
     expect(screen.getByText('Order By')).toBeInTheDocument()
   })
 
-  it('shows no tooltip on focus while the label is visible', () => {
-    renderButton({ showLabel: true })
+  describe('on keyboard focus', () => {
+    it('shows a tooltip while icon-only', async () => {
+      const user = userEvent.setup()
+      renderButton({ showLabel: false })
 
-    act(() => {
-      screen.getByRole('button').focus()
+      await user.tab()
+
+      expect(screen.getByRole('button')).toHaveFocus()
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(
+        'Order By: Relevance',
+      )
     })
 
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    it('shows no tooltip while the label is visible', async () => {
+      const user = userEvent.setup()
+      renderButton({ showLabel: true })
+
+      await user.tab()
+
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    it('shows no tooltip when the label collapses after the button lost focus', async () => {
+      const user = userEvent.setup()
+      const { rerenderWith } = renderButton({ showLabel: true })
+
+      await user.tab()
+      await user.tab()
+      rerenderWith({ showLabel: false })
+
+      expect(screen.getByRole('button')).not.toHaveFocus()
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
   })
 
-  it('shows a tooltip on focus while icon-only', async () => {
-    renderButton({ showLabel: false })
+  describe('on pointer focus', () => {
+    it('shows no tooltip when focus follows a pointer press', async () => {
+      const user = userEvent.setup()
+      renderButton({ showLabel: false })
+      const button = screen.getByRole('button')
 
-    act(() => {
-      screen.getByRole('button').focus()
+      // Focus moved by code after a press elsewhere, e.g. a menu item
+      // returning focus to its trigger
+      await user.pointer({ keys: '[MouseLeft]', target: document.body })
+      act(() => {
+        button.focus()
+      })
+
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
     })
 
-    expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      'Order By: Relevance',
-    )
+    it('shows no tooltip on a touch tap', async () => {
+      const user = userEvent.setup()
+      renderButton({ showLabel: false })
+
+      await user.pointer({
+        keys: '[TouchA]',
+        target: screen.getByRole('button'),
+      })
+
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
   })
 
-  it('skips the tooltip when focus returns right after its popup closes', () => {
-    vi.useFakeTimers()
-    const { rerenderWith } = renderButton({
-      showLabel: false,
-      'aria-expanded': true,
+  describe('on mouse hover', () => {
+    it('shows a tooltip while icon-only, until the mouse leaves', async () => {
+      const user = userEvent.setup()
+      renderButton({ showLabel: false })
+      const button = screen.getByRole('button')
+
+      await user.hover(button)
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(
+        'Order By: Relevance',
+      )
+
+      await user.unhover(button)
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
     })
 
-    rerenderWith({ 'aria-expanded': false })
-    act(() => {
-      screen.getByRole('button').focus()
-    })
+    it('shows no tooltip while the label is visible', async () => {
+      const user = userEvent.setup()
+      renderButton({ showLabel: true })
 
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
-  })
+      await user.hover(screen.getByRole('button'))
 
-  it('shows the tooltip again on a later focus', async () => {
-    const { rerenderWith } = renderButton({
-      showLabel: false,
-      'aria-expanded': true,
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
     })
-    rerenderWith({ 'aria-expanded': false })
-    const button = screen.getByRole('button')
-    act(() => {
-      button.focus()
-    })
-    act(() => {
-      button.blur()
-    })
-
-    vi.useFakeTimers({ now: Date.now() + 1000 })
-    act(() => {
-      button.focus()
-    })
-    vi.useRealTimers()
-
-    expect(await screen.findByRole('tooltip')).toBeInTheDocument()
   })
 })
