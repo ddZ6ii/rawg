@@ -37,7 +37,7 @@ export function MobileGamesToolbar({
   const showLabel = !isNarrow && (isTablet || !isSearchFocused)
 
   return (
-    // Padding top to stops the focus ring from being clipped
+    // Padding top stops the focus ring from being clipped
     <div className="flex items-start gap-2 pt-1">
       <div
         className="min-w-0 flex-1"

@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from '@/shared'
 
-const SortSelector = memo(function SortSelector({
+export const SortSelector = memo(function SortSelector({
   sortOrder,
   onSelectSortOrder,
 }: {
@@ -70,5 +70,3 @@ const SortSelector = memo(function SortSelector({
     </Field>
   )
 })
-
-export { SortSelector }
