@@ -8,14 +8,14 @@ import {
   type GamesParams,
 } from '@rawg/shared'
 
-import { createHttpService } from '@/shared'
+import { API_ENDPOINTS, createHttpService } from '@/shared'
 
 const GAME_KEYS = {
   // Query keys
   all: ['games'] as const,
 }
 
-const gameService = createHttpService('/games')
+const gameService = createHttpService(API_ENDPOINTS.games)
 
 /**
  * Unlike other services, `select` receives the full paginated response (not

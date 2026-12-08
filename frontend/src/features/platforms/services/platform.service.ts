@@ -8,14 +8,14 @@ import {
   type PlatformsParams,
 } from '@rawg/shared'
 
-import { createHttpService } from '@/shared'
+import { API_ENDPOINTS, createHttpService } from '@/shared'
 
 const PLATFORM_KEYS = {
   // Query keys
   all: ['platforms'] as const,
 }
 
-const platformService = createHttpService('/platforms')
+const platformService = createHttpService(API_ENDPOINTS.platforms)
 
 function createPlatformsQueryOptions<TData = Platform[]>({
   options = {},

@@ -1,14 +1,12 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, expect, vi } from 'vitest'
 
-// jsdom doesn't implement ResizeObserver — mock it so Radix UI components
-// (e.g. Select, Popover) don't throw when measuring content
-window.ResizeObserver = class ResizeObserver {
-  observe = vi.fn()
-  unobserve = vi.fn()
-  disconnect = vi.fn()
-}
+import { server } from '@/tests/msw/server'
+
+// ---------------------------------------------------------------------------
+// Browser APIs missing from jsdom
+// ---------------------------------------------------------------------------
 
 // jsdom doesn't implement window.matchMedia — mock it so UI libraries don't throw
 Object.defineProperty(window, 'matchMedia', {
@@ -39,8 +37,70 @@ Object.defineProperty(CSSStyleDeclaration.prototype, 'mozTransform', {
   get: () => 'none',
 })
 
-// runs a clean after each test case (e.g. clearing jsdom)
-afterEach(() => {
+// jsdom doesn't implement ResizeObserver — mock it so Radix UI components
+// (e.g. Select, Popover) don't throw when measuring content
+window.ResizeObserver = class ResizeObserver {
+  observe = vi.fn()
+  unobserve = vi.fn()
+  disconnect = vi.fn()
+}
+
+// ---------------------------------------------------------------------------
+// API mocking (MSW)
+// ---------------------------------------------------------------------------
+
+// MSW's 'error' strategy only errors the request, and the app catches failed
+// requests (query error state, error boundaries), so the test would still
+// pass. Record each unhandled request and fail the test in afterEach instead.
+// A request can fire after its test ended (e.g. a late refetch) and then fails
+// the next test, so each record names the test that was running when it fired.
+const unhandledRequests: Promise<string>[] = []
+
+// Throw if any unhandled request was recorded since the last check.
+async function assertNoUnhandledRequests() {
+  const messages = await Promise.all(unhandledRequests.splice(0))
+  if (messages.length > 0) {
+    throw new Error(`Unhandled request(s):\n${messages.join('\n')}`)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Test lifecycle
+// ---------------------------------------------------------------------------
+
+beforeAll(() => {
+  server.listen({
+    onUnhandledFrame({ frame, defaults }) {
+      const testName = expect.getState().currentTestName ?? 'unknown test'
+      unhandledRequests.push(
+        frame
+          .getUnhandledMessage()
+          .then((message) => `${message}\n  (fired during: ${testName})`),
+      )
+      defaults.error()
+    },
+  })
+})
+
+// Isolate each test: unmount rendered trees, clear mock calls, drop per-test
+// MSW overrides (server.use) and every `server.events` listener (so a test can
+// count requests without cleaning up, but a listener can't outlive its test),
+// then fail the test if it made an unhandled request.
+afterEach(async () => {
   cleanup()
   vi.clearAllMocks()
+  server.resetHandlers()
+  server.events.removeAllListeners()
+
+  await assertNoUnhandledRequests()
+})
+
+// A request fired after the file's last test (e.g. a late refetch) has no next
+// afterEach to report it: check once more before closing the server.
+afterAll(async () => {
+  try {
+    await assertNoUnhandledRequests()
+  } finally {
+    server.close()
+  }
 })

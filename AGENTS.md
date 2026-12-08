@@ -21,6 +21,7 @@ Packages: `frontend`, `backend`, `@rawg/shared`.
 - `frontend/src/features/<name>/`: `games`, `genres`, `platforms`, `search`, `sorting`. Each has `components/ hooks/ services/ types/ utilities/` and an `index.ts` barrel
 - `frontend/src/shared/`: cross-feature `components/` (shadcn in `components/ui/`), `hooks/`, `providers/`, `contexts/`, `schemas/`, `services/`, `utilities/`
 - `frontend/src/tests/`: test setup and helpers (`render-with-provider`, fixtures)
+- `frontend/src/tests/msw/`: MSW API mocks. `handlers.ts` holds the API paths (built from `shared/services/api-endpoints.ts`), a `paginated()` resolver and the default fixture-based handlers (no Vitest, Node or alias imports, so other runners can reuse them); `server.ts` is the Node server started in the test setup. Override a handler per test with `server.use(http.get(API_PATHS.games, paginated([...])))`; an unhandled request fails the test. After each test the setup resets overrides and removes every `server.events` listener, so register listeners per test, never once for a whole file
 - `backend/src/`: `index.ts` (Express app), `routes/` (one file per RAWG resource), `middlewares/`, `lib/`, `utilities/`
 - `packages/shared/src/`: shared code, built to `dist/`
 - `docs/`: CI/CD, branching, audits, release. Read only when the task is about them. `docs/agents/`: config for agent skills (issue tracker, triage labels, domain docs)
@@ -28,7 +29,7 @@ Packages: `frontend`, `backend`, `@rawg/shared`.
 ## Conventions
 
 - The frontend never calls RAWG directly: `/api/*` goes through the Vite proxy (nginx gateway in prod) to the backend.
-- Frontend import alias `@/` maps to `frontend/src`. Import a feature through its `index.ts`.
+- Frontend import alias `@/` maps to `frontend/src`. Import another feature through its `index.ts`; inside a feature, import its own folders through their barrels (`@/features/games/hooks`), not the feature's `index.ts`.
 - Backend is ESM: relative imports end in `.js`.
 - Add shadcn/ui components with the shadcn CLI; don't hand-write them.
 - Tests sit next to the code as `*.test.ts(x)` (Vitest; jsdom for the frontend).

@@ -9,14 +9,14 @@ import {
   type GenresParams,
 } from '@rawg/shared'
 
-import { createHttpService } from '@/shared'
+import { API_ENDPOINTS, createHttpService } from '@/shared'
 
 const GENRE_KEYS = {
   // Query keys
   all: ['genres'] as const,
 }
 
-const genreService = createHttpService('/genres')
+const genreService = createHttpService(API_ENDPOINTS.genres)
 
 function createGenresQueryOptions<TData = Genre[]>({
   initialData,
