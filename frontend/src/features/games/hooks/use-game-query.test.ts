@@ -47,17 +47,30 @@ describe('useGameQuery', () => {
       expect(result.current.gameQuery.genre).toBe(rpg)
     })
 
-    it('clears the genre when the selected one is chosen again', () => {
+    it('keeps the same query when the selected genre is chosen again', () => {
       const { result } = renderHook(() => useGameQuery())
 
       act(() => {
         result.current.selectGenre(action)
       })
+      const before = result.current.gameQuery
+
       act(() => {
         result.current.selectGenre({ ...action })
       })
 
-      expect(result.current.gameQuery.genre).toBeNull()
+      expect(result.current.gameQuery).toBe(before)
+    })
+
+    it('keeps the same query when given null and no genre is selected', () => {
+      const { result } = renderHook(() => useGameQuery())
+      const before = result.current.gameQuery
+
+      act(() => {
+        result.current.selectGenre(null)
+      })
+
+      expect(result.current.gameQuery).toBe(before)
     })
 
     it('clears the genre when given null', () => {

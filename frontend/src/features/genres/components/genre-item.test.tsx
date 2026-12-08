@@ -1,48 +1,61 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Layers } from 'lucide-react'
 import { describe, expect, it, vi } from 'vitest'
-
-import { createGenre } from '@/tests/utilities'
 
 import { GenreItem, GenreItemSkeleton } from './genre-item'
 
-const action = createGenre({
-  id: 1,
-  name: 'Action',
-  image_background: 'https://example.com/action.jpg',
-})
-
-const indie = createGenre({ id: 2, name: 'Indie' })
-
 describe('GenreItem', () => {
-  it('renders the genre name and image when image_background is set', () => {
-    render(<GenreItem genre={action} isSelected={false} onClick={vi.fn()} />)
+  it('renders the label and the image when imageUrl is set', () => {
+    render(
+      <GenreItem
+        label="Action"
+        imageUrl="https://example.com/action.jpg"
+        isSelected={false}
+        onClick={vi.fn()}
+      />,
+    )
 
-    expect(screen.getByText('Action')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Action' })).toBeInTheDocument()
+    const button = screen.getByRole('button', { name: 'Action' })
+    expect(button.querySelector('img')).toBeInTheDocument()
   })
 
-  it('renders a fallback icon when image_background is null', () => {
-    render(<GenreItem genre={indie} isSelected={false} onClick={vi.fn()} />)
+  it('renders the fallback icon instead of an image when imageUrl is not set', () => {
+    render(<GenreItem label="Indie" isSelected={false} onClick={vi.fn()} />)
 
-    expect(screen.getByText('Indie')).toBeInTheDocument()
-    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    const button = screen.getByRole('button', { name: 'Indie' })
+    expect(button.querySelector('img')).not.toBeInTheDocument()
+    expect(button.querySelector('svg')).toBeInTheDocument()
   })
 
-  it('marks itself as selected via the test-id attribute', () => {
-    render(<GenreItem genre={action} isSelected={true} onClick={vi.fn()} />)
+  it('renders the given icon', () => {
+    render(
+      <GenreItem
+        label="All Genres"
+        Icon={Layers}
+        isSelected={false}
+        onClick={vi.fn()}
+      />,
+    )
 
-    expect(screen.getByTestId('genre-item')).toHaveAttribute(
-      'data-selected',
+    const button = screen.getByRole('button', { name: 'All Genres' })
+    expect(button.querySelector('svg.lucide-layers')).toBeInTheDocument()
+  })
+
+  it('is pressed when selected', () => {
+    render(<GenreItem label="Action" isSelected={true} onClick={vi.fn()} />)
+
+    expect(screen.getByRole('button', { name: 'Action' })).toHaveAttribute(
+      'aria-pressed',
       'true',
     )
   })
 
-  it('does not mark itself as selected when not selected', () => {
-    render(<GenreItem genre={action} isSelected={false} onClick={vi.fn()} />)
+  it('is not pressed when not selected', () => {
+    render(<GenreItem label="Action" isSelected={false} onClick={vi.fn()} />)
 
-    expect(screen.getByTestId('genre-item')).toHaveAttribute(
-      'data-selected',
+    expect(screen.getByRole('button', { name: 'Action' })).toHaveAttribute(
+      'aria-pressed',
       'false',
     )
   })
@@ -50,18 +63,18 @@ describe('GenreItem', () => {
   it('calls onClick when clicked', async () => {
     const onClick = vi.fn()
     const user = userEvent.setup()
-    render(<GenreItem genre={action} isSelected={false} onClick={onClick} />)
+    render(<GenreItem label="Action" isSelected={false} onClick={onClick} />)
 
-    await user.click(screen.getByTestId('genre-item'))
+    await user.click(screen.getByRole('button', { name: 'Action' }))
 
     expect(onClick).toHaveBeenCalledOnce()
   })
 })
 
 describe('GenreItemSkeleton', () => {
-  it('renders without a genre name', () => {
+  it('renders no button', () => {
     render(<GenreItemSkeleton />)
 
-    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })

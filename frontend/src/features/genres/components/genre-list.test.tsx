@@ -5,10 +5,11 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { Genre } from '@rawg/shared'
 
+import { paginatedGenresByName } from '@/features/genres/data'
 import { createGenresQueryOptions } from '@/features/genres/services'
+import { ALL_GENRES_LABEL } from '@/features/genres/utilities'
 import { createGenre, RenderWithProvider } from '@/tests/utilities'
 
-import { paginatedGenresByName } from '@/features/genres/data'
 import { GenreList, GenreListSkeleton } from './genre-list'
 
 vi.mock('@/features/genres/services', () => ({
@@ -37,13 +38,14 @@ function renderGenreList(selectedGenre: Genre | null = null) {
 }
 
 describe('GenreList', () => {
-  it('renders a list item for each genre', async () => {
+  it('renders "All Genres" first, then a list item for each genre', async () => {
     mockGenres([action, indie])
     renderGenreList()
 
-    expect(await screen.findByText('Action')).toBeInTheDocument()
-    expect(await screen.findByText('Indie')).toBeInTheDocument()
-    expect(screen.getAllByTestId('genre-item')).toHaveLength(2)
+    await screen.findByRole('button', { name: 'Action' })
+    expect(
+      screen.getAllByRole('button').map((button) => button.textContent),
+    ).toEqual([ALL_GENRES_LABEL, 'Action', 'Indie'])
   })
 
   it('shows "No genres found." when there are none', async () => {
@@ -53,15 +55,24 @@ describe('GenreList', () => {
     expect(await screen.findByText('No genres found.')).toBeInTheDocument()
   })
 
-  it('marks the selected genre', async () => {
+  it('presses only "All Genres" when no genre is selected', async () => {
+    mockGenres([action, indie])
+    renderGenreList()
+
+    await screen.findByRole('button', { name: 'Action' })
+    expect(screen.getAllByRole('button', { pressed: true })).toEqual([
+      screen.getByRole('button', { name: ALL_GENRES_LABEL }),
+    ])
+  })
+
+  it('presses only the selected genre', async () => {
     mockGenres([action, indie])
     renderGenreList(indie)
 
-    const items = await screen.findAllByTestId('genre-item')
-    expect(
-      screen.getByText('Indie').closest('[data-testid="genre-item"]'),
-    ).toHaveAttribute('data-selected', 'true')
-    expect(items).toHaveLength(2)
+    await screen.findByRole('button', { name: 'Indie' })
+    expect(screen.getAllByRole('button', { pressed: true })).toEqual([
+      screen.getByRole('button', { name: 'Indie' }),
+    ])
   })
 
   it('calls onSelectGenre with the clicked genre', async () => {
@@ -69,9 +80,33 @@ describe('GenreList', () => {
     const user = userEvent.setup()
     const { onSelectGenre } = renderGenreList()
 
-    await user.click(await screen.findByText('Indie'))
+    await user.click(await screen.findByRole('button', { name: 'Indie' }))
 
-    expect(onSelectGenre).toHaveBeenCalledWith(indie)
+    expect(onSelectGenre).toHaveBeenCalledExactlyOnceWith(indie)
+  })
+
+  it('calls onSelectGenre with null when "All Genres" is clicked', async () => {
+    mockGenres([action, indie])
+    const user = userEvent.setup()
+    const { onSelectGenre } = renderGenreList(indie)
+
+    await user.click(
+      await screen.findByRole('button', { name: ALL_GENRES_LABEL }),
+    )
+
+    expect(onSelectGenre).toHaveBeenCalledExactlyOnceWith(null)
+  })
+
+  it('reports the selected genre again when it is clicked, and keeps it pressed', async () => {
+    mockGenres([action, indie])
+    const user = userEvent.setup()
+    const { onSelectGenre } = renderGenreList(indie)
+
+    const indieButton = await screen.findByRole('button', { name: 'Indie' })
+    await user.click(indieButton)
+
+    expect(onSelectGenre).toHaveBeenCalledExactlyOnceWith(indie)
+    expect(indieButton).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('seeds the name-ordered query with the static snapshot', () => {
@@ -85,10 +120,12 @@ describe('GenreList', () => {
 })
 
 describe('GenreListSkeleton', () => {
-  it('renders the default number of skeleton items', () => {
+  it('renders one skeleton item per genre plus "All Genres" by default', () => {
     render(<GenreListSkeleton />)
 
-    expect(document.querySelectorAll('li')).toHaveLength(19)
+    expect(document.querySelectorAll('li')).toHaveLength(
+      paginatedGenresByName.count + 1,
+    )
   })
 
   it('renders a custom number of skeleton items', () => {
