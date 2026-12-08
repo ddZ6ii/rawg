@@ -20,23 +20,22 @@ const EMPTY_GAME_QUERY: Readonly<GameQuery> = Object.freeze({
  * - `deferredGameQuery`: lags behind `gameQuery` while the matching data
  *   loads, for the grid and title so they keep showing previous results.
  * - `isPending`: `true` while `deferredGameQuery` hasn't caught up.
- * - Stable setters for each filter. Selecting the current genre again clears
- *   it.
+ * - Stable setters for each filter. Selecting a genre always sets it;
+ *   `null` clears it.
  * - `clearFilters` resets genre and platform, keeping search and ordering.
  */
 function useGameQuery() {
   const [gameQuery, setGameQuery] = useState<GameQuery>(EMPTY_GAME_QUERY)
   const deferredGameQuery = useDeferredValue(gameQuery)
 
-  const selectGenre = useCallback((genre: Genre | null) => {
-    setGameQuery((prev) => ({
-      ...prev,
-      genre: genre && genre.id !== prev.genre?.id ? genre : null,
-    }))
-  }, [])
-
   // Setters return `prev` when nothing changes, so re-selecting the current
   // value doesn't produce a new query (no transition, no scroll to top)
+  const selectGenre = useCallback((genre: Genre | null) => {
+    setGameQuery((prev) =>
+      genre?.id === prev.genre?.id ? prev : { ...prev, genre },
+    )
+  }, [])
+
   const selectPlatform = useCallback((platform: Platform | null) => {
     setGameQuery((prev) =>
       platform?.id === prev.platform?.id ? prev : { ...prev, platform },

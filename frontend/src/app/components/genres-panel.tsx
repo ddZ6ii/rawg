@@ -8,7 +8,7 @@ export function GenresPanel({
   onSelectGenre,
 }: {
   selectedGenre: Genre | null
-  onSelectGenre: (genre: Genre) => void
+  onSelectGenre: (genre: Genre | null) => void
 }) {
   return (
     <>

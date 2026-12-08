@@ -1,11 +1,14 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { Layers } from 'lucide-react'
 import { memo } from 'react'
 
 import type { Genre } from '@rawg/shared'
 
-import { GenreItem, GenreItemSkeleton } from './genre-item'
 import { paginatedGenresByName } from '@/features/genres/data'
 import { createGenresQueryOptions } from '@/features/genres/services'
+import { ALL_GENRES_LABEL } from '@/features/genres/utilities'
+
+import { GenreItem, GenreItemSkeleton } from './genre-item'
 
 function GenreListContainer({ children }: React.PropsWithChildren) {
   return <ul className="sticky top-4 space-y-4 rounded-md p-2">{children}</ul>
@@ -16,7 +19,7 @@ const GenreList = memo(function GenreList({
   onSelectGenre,
 }: {
   selectedGenre: Genre | null
-  onSelectGenre: (nextGenre: Genre) => void
+  onSelectGenre: (nextGenre: Genre | null) => void
 }) {
   const { data: genres } = useSuspenseQuery(
     createGenresQueryOptions({
@@ -31,10 +34,20 @@ const GenreList = memo(function GenreList({
 
   return (
     <GenreListContainer>
+      <GenreItem
+        label={ALL_GENRES_LABEL}
+        Icon={Layers}
+        isSelected={selectedGenre === null}
+        onClick={() => {
+          onSelectGenre(null)
+        }}
+      />
+
       {genres.map((genre) => (
         <GenreItem
           key={genre.id}
-          genre={genre}
+          label={genre.name}
+          imageUrl={genre.image_background ?? undefined}
           isSelected={selectedGenre?.id === genre.id}
           onClick={() => {
             onSelectGenre(genre)
@@ -45,7 +58,14 @@ const GenreList = memo(function GenreList({
   )
 })
 
-function GenreListSkeleton({ length = 19 }: { length?: number }) {
+// One row per genre, plus the leading "All Genres" item
+const DEFAULT_SKELETON_LENGTH = paginatedGenresByName.count + 1
+
+function GenreListSkeleton({
+  length = DEFAULT_SKELETON_LENGTH,
+}: {
+  length?: number
+}) {
   return (
     <GenreListContainer>
       {Array.from({ length }).map((_, index) => (
