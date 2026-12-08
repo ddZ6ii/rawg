@@ -1,0 +1,36 @@
+import type { QueryClient } from '@tanstack/react-query'
+import { createRouter, type RouterHistory } from '@tanstack/react-router'
+
+import {
+  DefaultErrorComponent,
+  DefaultNotFoundComponent,
+} from '@/routes/-components'
+import { routeTree } from '@/routeTree.gen'
+
+// Register the router instance for type safety
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: ReturnType<typeof createAppRouter>
+  }
+}
+
+export function createAppRouter({
+  history,
+  queryClient,
+}: {
+  queryClient: QueryClient
+  history?: RouterHistory
+}) {
+  return createRouter({
+    routeTree,
+    context: { queryClient },
+    history,
+    defaultErrorComponent: DefaultErrorComponent,
+    defaultNotFoundComponent: DefaultNotFoundComponent,
+    defaultPreload: false,
+    // TanStack Query owns the cache: with 0, every preload runs the loader
+    // and Query decides whether the data is fresh enough to skip a fetch
+    defaultPreloadStaleTime: 0,
+    scrollRestoration: false,
+  })
+}

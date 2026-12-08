@@ -1,5 +1,7 @@
-import { type GameQuery, GameGrid, GameGridSkeleton } from '@/features/games'
+import type { GameQuery } from '@/features/games/types'
 import { cn, SuspenseQueryBoundary, WidgetErrorFallback } from '@/shared'
+
+import { GameGrid, GameGridSkeleton } from './game-grid'
 
 export function GamesResults({
   gameQuery,

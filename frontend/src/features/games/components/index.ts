@@ -1,3 +1,7 @@
 export { GameCard, GameCardSkeleton } from './game-card'
 export { GameGrid, GameGridSkeleton } from './game-grid'
+export { GamesFilters } from './games-filters'
+export { GamesHeading } from './games-heading'
+export { GamesResults } from './games-results'
 export { GamesResultsCount, GamesResultsSkeleton } from './games-results-count'
+export { MobileGamesToolbar } from './mobile-games-toolbar'

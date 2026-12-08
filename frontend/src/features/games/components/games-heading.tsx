@@ -1,9 +1,7 @@
-import {
-  type GameQuery,
-  GamesResultsCount,
-  GamesResultsSkeleton,
-} from '@/features/games'
+import type { GameQuery } from '@/features/games/types'
 import { getPageTitle, SuspenseQueryBoundary, TruncatedTooltip } from '@/shared'
+
+import { GamesResultsCount, GamesResultsSkeleton } from './games-results-count'
 
 const renderNothing = () => null
 

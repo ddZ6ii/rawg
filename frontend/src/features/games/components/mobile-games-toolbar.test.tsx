@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Genre, Platform } from '@rawg/shared'
 
-import type { GameQuery } from '@/features/games'
+import type { GameQuery } from '@/features/games/types'
 import { createGenresQueryOptions } from '@/features/genres/services'
 import { createPlatformsQueryOptions } from '@/features/platforms/services'
 import {

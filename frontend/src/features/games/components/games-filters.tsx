@@ -1,6 +1,6 @@
 import type { GamesSortOrders, Platform } from '@rawg/shared'
 
-import type { GameQuery } from '@/features/games'
+import type { GameQuery } from '@/features/games/types'
 import { SelectPlatform, SelectPlatformSkeleton } from '@/features/platforms'
 import { SearchInput } from '@/features/search'
 import { SortSelector } from '@/features/sorting'

@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import type { Genre, Platform } from '@rawg/shared'
 
-import type { GameQuery } from '@/features/games'
+import type { GameQuery } from '@/features/games/types'
 import { ALL_GENRES_LABEL, GenrePicker } from '@/features/genres'
 import {
   ALL_PLATFORMS_LABEL,

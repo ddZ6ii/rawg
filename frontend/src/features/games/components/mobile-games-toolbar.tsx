@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import type { GamesSortOrders, Genre, Platform } from '@rawg/shared'
 
-import type { GameQuery } from '@/features/games'
+import type { GameQuery } from '@/features/games/types'
 import { SearchInput } from '@/features/search'
 import { SortMenu } from '@/features/sorting'
 import { useIsMobile } from '@/shared'

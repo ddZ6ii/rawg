@@ -14,7 +14,10 @@ function selectGames(response: GamesPaginatedResponse) {
 
 function GameGridContainer({ children }: React.PropsWithChildren) {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(350px,100%),1fr))] gap-2 md:gap-6">
+    <ul
+      aria-label="Games"
+      className="grid grid-cols-[repeat(auto-fill,minmax(min(350px,100%),1fr))] gap-2 md:gap-6"
+    >
       {children}
     </ul>
   )

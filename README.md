@@ -14,6 +14,7 @@ A React 19 + TypeScript frontend, scaffolded with Vite and shadcn/ui, backed by 
 | [Express](https://expressjs.com)                      | 5       | Backend RAWG API proxy             |
 | [tsx](https://tsx.is)                                 | 4       | TypeScript execution (backend dev) |
 | [lru-cache](https://github.com/isaacs/node-lru-cache) | 11      | Backend response caching           |
+| [TanStack Router](https://tanstack.com/router)        | 1       | File-based client-side routing     |
 | [Vitest](https://vitest.dev)                          | 4       | Unit testing                       |
 | [MSW](https://mswjs.io)                               | 3       | API mocking in tests               |
 

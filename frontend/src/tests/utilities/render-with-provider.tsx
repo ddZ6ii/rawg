@@ -1,18 +1,16 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Suspense } from 'react'
+import { Suspense, useState } from 'react'
 
-import { TooltipProvider } from '@/shared'
+import { AppProviders } from '@/shared'
+
+import { createTestQueryClient } from './create-test-query-client'
 
 export function RenderWithProvider({ children }: React.PropsWithChildren) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
+  // Create the client once and keep it (preserves the cache between re-renders)
+  const [queryClient] = useState(createTestQueryClient)
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Suspense fallback={null}>{children}</Suspense>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <AppProviders queryClient={queryClient}>
+      <Suspense fallback={null}>{children}</Suspense>
+    </AppProviders>
   )
 }

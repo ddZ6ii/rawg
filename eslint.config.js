@@ -22,7 +22,7 @@ const { dependencies: frontendDependencies } = JSON.parse(
 const reactVersion = frontendDependencies.react.replace(/^[\^~]/, '')
 
 export default defineConfig([
-  globalIgnores(['**/dist', '**/coverage']),
+  globalIgnores(['**/dist', '**/coverage', 'frontend/src/routeTree.gen.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
