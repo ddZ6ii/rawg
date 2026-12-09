@@ -22,7 +22,7 @@ const gameService = createHttpService(API_ENDPOINTS.games)
  * just `results`) so consumers can read `count`. Components sharing the same
  * `options` share one cached request, each selecting its own slice.
  */
-function createGamesQueryOptions<TData = GamesPaginatedResponse>({
+export function createGamesQueryOptions<TData = GamesPaginatedResponse>({
   options = {},
   select,
 }: {
@@ -48,5 +48,3 @@ function createGamesQueryOptions<TData = GamesPaginatedResponse>({
     select: (response) => (select ? select(response) : response) as TData,
   })
 }
-
-export { createGamesQueryOptions }

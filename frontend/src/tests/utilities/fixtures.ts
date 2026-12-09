@@ -20,6 +20,7 @@ function createGenre(overrides: Partial<Genre> = {}): Genre {
     id: 1,
     name: 'Genre',
     image_background: null,
+    slug: 'genre',
     ...overrides,
   }
 }

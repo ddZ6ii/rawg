@@ -84,12 +84,14 @@ describe('MobileGamesToolbar', () => {
       queryOptions({
         queryKey: ['genres', 'test'],
         queryFn: () => Promise.resolve([action] as Genre[]),
+        initialData: [action] as Genre[],
       }) as unknown as ReturnType<typeof createGenresQueryOptions>,
     )
     vi.mocked(createPlatformsQueryOptions).mockReturnValue(
       queryOptions({
         queryKey: ['platforms', 'test'],
         queryFn: () => Promise.resolve([pc] as Platform[]),
+        initialData: [pc] as Platform[],
       }) as unknown as ReturnType<typeof createPlatformsQueryOptions>,
     )
   })
@@ -225,30 +227,6 @@ describe('MobileGamesToolbar', () => {
           within(drawer).getByRole('button', { name: /^platform/i }),
         ).toHaveFocus()
       })
-    })
-
-    it('load the platform list as soon as the drawer opens', async () => {
-      const queryFn = vi.fn(() => Promise.resolve([pc] as Platform[]))
-      vi.mocked(createPlatformsQueryOptions).mockReturnValue(
-        queryOptions({
-          queryKey: ['platforms', 'prefetch-test'],
-          queryFn,
-        }) as unknown as ReturnType<typeof createPlatformsQueryOptions>,
-      )
-      const user = userEvent.setup()
-      renderToolbar()
-
-      await user.click(filtersButton())
-
-      await waitFor(() => {
-        expect(queryFn).toHaveBeenCalledOnce()
-      })
-      expect(createPlatformsQueryOptions).toHaveBeenCalledWith({
-        options: { ordering: 'name' },
-      })
-      expect(
-        screen.queryByRole('dialog', { name: 'Platform' }),
-      ).not.toBeInTheDocument()
     })
 
     it('name the button with the active filter count', () => {

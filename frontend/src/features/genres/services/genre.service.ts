@@ -9,7 +9,7 @@ import {
   type GenresParams,
 } from '@rawg/shared'
 
-import { API_ENDPOINTS, createHttpService } from '@/shared'
+import { API_ENDPOINTS, createHttpService, withStaticSnapshot } from '@/shared'
 
 const GENRE_KEYS = {
   // Query keys
@@ -18,7 +18,7 @@ const GENRE_KEYS = {
 
 const genreService = createHttpService(API_ENDPOINTS.genres)
 
-function createGenresQueryOptions<TData = Genre[]>({
+export function createGenresQueryOptions<TData = Genre[]>({
   initialData,
   options = {},
   select,
@@ -45,12 +45,6 @@ function createGenresQueryOptions<TData = Genre[]>({
     queryFn: ({ signal }) => genreService.getAll(GenreSchema, signal, params),
     select: (response) =>
       (select ? select(response.results) : response.results) as TData,
-    ...(initialData && {
-      initialData,
-      initialDataUpdatedAt: 0, // treat the snapshot as stale immediately
-      staleTime: 1000 * 60 * 60 * 24, // override global Infinity: refetch once, then fresh 24h
-    }),
+    ...withStaticSnapshot(initialData),
   })
 }
-
-export { createGenresQueryOptions }

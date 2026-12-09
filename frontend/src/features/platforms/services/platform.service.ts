@@ -5,10 +5,11 @@ import {
   PlatformSchema,
   PlatformsParamsSchema,
   type Platform,
+  type PlatformsPaginatedResponse,
   type PlatformsParams,
 } from '@rawg/shared'
 
-import { API_ENDPOINTS, createHttpService } from '@/shared'
+import { API_ENDPOINTS, createHttpService, withStaticSnapshot } from '@/shared'
 
 const PLATFORM_KEYS = {
   // Query keys
@@ -17,10 +18,12 @@ const PLATFORM_KEYS = {
 
 const platformService = createHttpService(API_ENDPOINTS.platforms)
 
-function createPlatformsQueryOptions<TData = Platform[]>({
+export function createPlatformsQueryOptions<TData = Platform[]>({
+  initialData,
   options = {},
   select,
 }: {
+  initialData?: PlatformsPaginatedResponse
   options?: PlatformsParams
   select?: (platforms: Platform[]) => TData
 } = {}) {
@@ -43,7 +46,6 @@ function createPlatformsQueryOptions<TData = Platform[]>({
       platformService.getAll(PlatformSchema, signal, params),
     select: (response) =>
       (select ? select(response.results) : response.results) as TData,
+    ...withStaticSnapshot(initialData),
   })
 }
-
-export { createPlatformsQueryOptions }
