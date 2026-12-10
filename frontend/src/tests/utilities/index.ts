@@ -8,3 +8,6 @@ export {
 export { RenderWithProvider } from './render-with-provider'
 export { renderHookWithRouter } from './render-hook-with-router'
 export { renderWithRouter } from './render-with-router'
+export { setViewportWidth } from './set-viewport-width'
+export { settle } from './settle'
+export { trackGamesRequests } from './track-games-requests'
