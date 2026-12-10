@@ -31,6 +31,9 @@ export function createAppRouter({
     // TanStack Query owns the cache: with 0, every preload runs the loader
     // and Query decides whether the data is fresh enough to skip a fetch
     defaultPreloadStaleTime: 0,
+    // No restoring of saved positions on Back/Forward. The router still resets
+    // the scroll to the top on every navigation (`resetScroll`, on by
+    // default), and the app relies on it: a new Game query starts at the top
     scrollRestoration: false,
   })
 }

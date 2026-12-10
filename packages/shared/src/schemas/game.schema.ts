@@ -30,33 +30,38 @@ const GameSchema = z.object({
 
 const GamesSortOrdersSchema = z.literal(GAMES_SORT_ORDERS_WITH_DIRECTION)
 
-const GAMES_SEARCH_MAX_LENGTH = 100
+const GAMES_SEARCH_TERM_MAX_LENGTH = 100
 
-const GamesSearchSchema = z
+const GamesSearchTermSchema = z
   .string()
   .check(
     z.maxLength(
-      GAMES_SEARCH_MAX_LENGTH,
-      `Search must be ${String(GAMES_SEARCH_MAX_LENGTH)} characters or fewer`,
+      GAMES_SEARCH_TERM_MAX_LENGTH,
+      `Search must be ${String(GAMES_SEARCH_TERM_MAX_LENGTH)} characters or fewer`,
     ),
   )
 
 const GamesParamsSchema = z.object({
   genres: z.optional(z.string()),
   parent_platforms: z.optional(z.string()),
-  search: z.optional(GamesSearchSchema),
+  search: z.optional(GamesSearchTermSchema),
   ordering: z.optional(GamesSortOrdersSchema),
 })
 
 type Game = z.infer<typeof GameSchema>
 type GamesSortOrders = z.infer<typeof GamesSortOrdersSchema>
 type GamesPaginatedResponse = PaginatedResponse<typeof GameSchema>
+/**
+ * The Game query as `/games` request params, in RAWG's own keys: Genre and
+ * Platform as ids, unset values absent. The frontend builds it from its
+ * `GameQuery` with `toGamesParams`.
+ */
 type GamesParams = z.infer<typeof GamesParamsSchema>
 
 export {
-  GAMES_SEARCH_MAX_LENGTH,
+  GAMES_SEARCH_TERM_MAX_LENGTH,
   GAMES_SORT_ORDERS,
-  GamesSearchSchema,
+  GamesSearchTermSchema,
   GamesSortOrdersSchema,
   GamesParamsSchema,
   GameSchema,

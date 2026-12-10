@@ -2,7 +2,9 @@
  * Static snapshot of GET /api/genres?ordering=name
  * (local backend → RAWG /genres), fetched 2026-12-09.
  * Trimmed to GenreSchema fields. Seeds the genre queries as initialData;
- * refreshed in the background (see withStaticSnapshot).
+ * refreshed in the background (see withStaticSnapshot). Also the list `?genre=`
+ * slugs are checked against: refreshing it is how a new RAWG genre becomes
+ * valid in URLs (see docs/adr/0001-game-query-in-the-url.md).
  */
 import type { Genre, GenresPaginatedResponse } from '@rawg/shared'
 

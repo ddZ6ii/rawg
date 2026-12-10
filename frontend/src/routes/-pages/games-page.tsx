@@ -7,7 +7,7 @@ import {
 } from '@/features/games'
 import { GenresPanel } from '@/features/genres'
 import { AppBody, AppMain, AppSidebar, AppToolbar } from '@/routes/-components'
-import { useIsMobile, useScrollToTopOnChange } from '@/shared'
+import { useIsMobile } from '@/shared'
 
 export function GamesPage() {
   const isMobile = useIsMobile()
@@ -22,10 +22,6 @@ export function GamesPage() {
     setSearch,
     clearFilters,
   } = useGameQuery()
-
-  // A new query shows a new list: start it from the top instead of keeping
-  // the previous list's scroll position. Runs once the results have rendered.
-  useScrollToTopOnChange(deferredGameQuery)
 
   return (
     <AppBody>

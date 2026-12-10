@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw/http'
 import { describe, expect, it, onTestFinished } from 'vitest'
 
-import { EMPTY_GAME_QUERY } from '@/features/games/hooks'
+import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import { API_PATHS, paginated } from '@/tests/msw/handlers'
 import { server } from '@/tests/msw/server'
 import { createGame, RenderWithProvider } from '@/tests/utilities'

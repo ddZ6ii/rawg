@@ -1,7 +1,10 @@
 import { SearchIcon, XIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 
-import { GAMES_SEARCH_MAX_LENGTH, GamesSearchSchema } from '@rawg/shared'
+import {
+  GAMES_SEARCH_TERM_MAX_LENGTH,
+  GamesSearchTermSchema,
+} from '@rawg/shared'
 
 import { getCharCounter, normalizeSearch } from '@/features/search/utilities'
 import {
@@ -45,7 +48,7 @@ function SearchInput({
     setInputValue(nextValue) // instant UI, untouched so the caret stays put
     const nextSearch = normalizeSearch(nextValue)
 
-    const result = GamesSearchSchema.safeParse(nextSearch)
+    const result = GamesSearchTermSchema.safeParse(nextSearch)
     if (!result.success) {
       setError(result.error.issues[0]?.message ?? 'Invalid search')
       debouncedSearch.cancel() // never emit an invalid term
@@ -112,7 +115,7 @@ function SearchInput({
               {counter.visible && (
                 <>
                   <span aria-hidden="true">
-                    {`${String(counter.length)}/${String(GAMES_SEARCH_MAX_LENGTH)}`}
+                    {`${String(counter.length)}/${String(GAMES_SEARCH_TERM_MAX_LENGTH)}`}
                   </span>
                   <span className="sr-only">
                     {`${String(counter.remaining)} ${counter.remaining === 1 ? 'character' : 'characters'} left`}

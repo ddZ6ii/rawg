@@ -1,15 +1,18 @@
-import { useCallback, useDeferredValue, useState } from 'react'
+import { getRouteApi, useRouter } from '@tanstack/react-router'
+import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 
 import type { GamesSortOrders, Genre, Platform } from '@rawg/shared'
 
 import type { GameQuery } from '@/features/games/types'
+import { EMPTY_GAME_QUERY, toGameQuery } from '@/features/games/utilities'
 
-const EMPTY_GAME_QUERY: Readonly<GameQuery> = Object.freeze({
-  genre: null,
-  platform: null,
-  search: null,
-  ordering: null,
-})
+// Typed against the registered router without importing the route file, which
+// would create a circular import (the route renders the page that uses this hook)
+const gamesRoute = getRouteApi('/')
+
+const { genre: _, ...EMPTY_LOCAL_GAME_QUERY } = EMPTY_GAME_QUERY
+
+type LocalGameQuery = Omit<GameQuery, 'genre'>
 
 /**
  * Owns the games filter state (genre, platform, search, ordering).
@@ -24,58 +27,77 @@ const EMPTY_GAME_QUERY: Readonly<GameQuery> = Object.freeze({
  *   `null` clears it.
  * - `clearFilters` resets genre and platform, keeping search and ordering.
  */
-function useGameQuery() {
-  const [gameQuery, setGameQuery] = useState<GameQuery>(EMPTY_GAME_QUERY)
+export function useGameQuery() {
+  const navigate = gamesRoute.useNavigate()
+  const router = useRouter()
+  const search = gamesRoute.useSearch()
+
+  // TODO: platform, search and ordering still live in local state. Move them
+  // to URL search params like `genre`, then remove this state.
+  const [local, setLocal] = useState<LocalGameQuery>(EMPTY_LOCAL_GAME_QUERY)
+
+  const { genre } = toGameQuery(search)
+  const gameQuery = useMemo<GameQuery>(
+    () => ({ ...local, genre }),
+    [local, genre],
+  )
+
   const deferredGameQuery = useDeferredValue(gameQuery)
+
+  const isPending = gameQuery !== deferredGameQuery
+
+  const selectGenre = useCallback(
+    (genre: Genre | null) => {
+      const slug = genre?.slug
+      if (router.state.location.search.genre === slug) return // no navigation → no load, no scroll
+      void navigate({
+        search: (prev) => ({ ...prev, genre: slug }),
+      })
+    },
+    [navigate, router],
+  )
 
   // Setters return `prev` when nothing changes, so re-selecting the current
   // value doesn't produce a new query (no transition, no scroll to top)
-  const selectGenre = useCallback((genre: Genre | null) => {
-    setGameQuery((prev) =>
-      genre?.id === prev.genre?.id ? prev : { ...prev, genre },
-    )
-  }, [])
-
   const selectPlatform = useCallback((platform: Platform | null) => {
-    setGameQuery((prev) =>
+    setLocal((prev) =>
       platform?.id === prev.platform?.id ? prev : { ...prev, platform },
     )
   }, [])
 
   const selectSortOrder = useCallback((ordering: GamesSortOrders | null) => {
-    setGameQuery((prev) =>
+    setLocal((prev) =>
       ordering === prev.ordering ? prev : { ...prev, ordering },
     )
   }, [])
 
   const setSearch = useCallback((search: string | null) => {
-    setGameQuery((prev) =>
-      search === prev.search ? prev : { ...prev, search },
-    )
+    setLocal((prev) => (search === prev.search ? prev : { ...prev, search }))
   }, [])
 
   const clearFilters = useCallback(() => {
-    setGameQuery((prev) =>
-      prev.genre === null && prev.platform === null
+    setLocal((prev) =>
+      prev.platform === null
         ? prev
         : {
             ...prev,
-            genre: EMPTY_GAME_QUERY.genre,
             platform: EMPTY_GAME_QUERY.platform,
           },
     )
-  }, [])
+    if (!router.state.location.search.genre) return
+    void navigate({
+      search: (prev) => ({ ...prev, genre: undefined }),
+    })
+  }, [navigate, router])
 
   return {
     clearFilters,
     deferredGameQuery,
     gameQuery,
-    isPending: gameQuery !== deferredGameQuery,
+    isPending,
     selectGenre,
     selectPlatform,
     selectSortOrder,
     setSearch,
   }
 }
-
-export { EMPTY_GAME_QUERY, useGameQuery }

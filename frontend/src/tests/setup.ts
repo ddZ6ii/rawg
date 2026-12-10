@@ -28,6 +28,10 @@ window.HTMLElement.prototype.scrollIntoView = vi.fn()
 window.HTMLElement.prototype.hasPointerCapture = vi.fn()
 window.HTMLElement.prototype.releasePointerCapture = vi.fn()
 
+// jsdom doesn't implement window.scrollTo (it only logs "Not implemented"):
+// the router calls it to reset the scroll to the top on every navigation
+window.scrollTo = vi.fn()
+
 // Vaul (Drawer) captures the pointer while dragging, and reads the computed
 // transform as `transform || webkitTransform || mozTransform`. jsdom computes
 // `transform` as '' so the chain ends on undefined: end it on 'none' instead.

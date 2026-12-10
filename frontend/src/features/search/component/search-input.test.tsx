@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { GAMES_SEARCH_MAX_LENGTH } from '@rawg/shared'
+import { GAMES_SEARCH_TERM_MAX_LENGTH } from '@rawg/shared'
 
 import { RenderWithProvider } from '@/tests/utilities'
 
@@ -178,8 +178,8 @@ describe('SearchInput', () => {
   })
 
   describe('validation', () => {
-    const tooLong = 'a'.repeat(GAMES_SEARCH_MAX_LENGTH + 1)
-    const maxLength = 'a'.repeat(GAMES_SEARCH_MAX_LENGTH)
+    const tooLong = 'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH + 1)
+    const maxLength = 'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH)
 
     it('accepts a term at the max length', () => {
       vi.useFakeTimers()
@@ -202,7 +202,7 @@ describe('SearchInput', () => {
       expect(input).toHaveValue(tooLong)
       expect(input).toHaveAttribute('aria-invalid', 'true')
       expect(screen.getByRole('alert')).toHaveTextContent(
-        `Search must be ${String(GAMES_SEARCH_MAX_LENGTH)} characters or fewer`,
+        `Search must be ${String(GAMES_SEARCH_TERM_MAX_LENGTH)} characters or fewer`,
       )
       expect(onSearch).not.toHaveBeenCalled()
     })
@@ -256,7 +256,7 @@ describe('SearchInput', () => {
   describe('character counter', () => {
     const counter = () => screen.getByTestId('search-char-counter')
     const nearLimit = 'a'.repeat(
-      GAMES_SEARCH_MAX_LENGTH - REMAINING_CHARS_THRESHOLD,
+      GAMES_SEARCH_TERM_MAX_LENGTH - REMAINING_CHARS_THRESHOLD,
     )
     const thresholdLeft = `${String(REMAINING_CHARS_THRESHOLD)} characters left`
 
@@ -275,7 +275,7 @@ describe('SearchInput', () => {
       type(input, nearLimit)
 
       expect(counter()).toHaveTextContent(
-        `${String(nearLimit.length)}/${String(GAMES_SEARCH_MAX_LENGTH)}`,
+        `${String(nearLimit.length)}/${String(GAMES_SEARCH_TERM_MAX_LENGTH)}`,
       )
       expect(counter()).toHaveTextContent(thresholdLeft)
       expect(input).toHaveAttribute('aria-describedby', counter().id)
@@ -284,7 +284,7 @@ describe('SearchInput', () => {
     it('uses the singular for one character left', () => {
       const { input } = renderSearchInput()
 
-      type(input, 'a'.repeat(GAMES_SEARCH_MAX_LENGTH - 1))
+      type(input, 'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH - 1))
 
       expect(counter()).toHaveTextContent('1 character left')
     })
@@ -303,7 +303,7 @@ describe('SearchInput', () => {
     it('hides the counter once over the limit', () => {
       const { input } = renderSearchInput()
 
-      type(input, 'a'.repeat(GAMES_SEARCH_MAX_LENGTH + 1))
+      type(input, 'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH + 1))
 
       expect(counter()).toBeEmptyDOMElement()
       expect(screen.getByRole('alert')).toBeInTheDocument()
