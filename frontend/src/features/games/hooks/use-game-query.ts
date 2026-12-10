@@ -1,18 +1,22 @@
-import { getRouteApi, useRouter } from '@tanstack/react-router'
+import {
+  defaultStringifySearch,
+  getRouteApi,
+  useRouter,
+} from '@tanstack/react-router'
 import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 
 import type { GamesSortOrders, Genre, Platform } from '@rawg/shared'
 
 import type { GameQuery } from '@/features/games/types'
-import { EMPTY_GAME_QUERY, toGameQuery } from '@/features/games/utilities'
+import {
+  EMPTY_GAME_QUERY,
+  toGameQuery,
+  toGamesSearch,
+} from '@/features/games/utilities'
 
 // Typed against the registered router without importing the route file, which
 // would create a circular import (the route renders the page that uses this hook)
 const gamesRoute = getRouteApi('/')
-
-const { genre: _, ...EMPTY_LOCAL_GAME_QUERY } = EMPTY_GAME_QUERY
-
-type LocalGameQuery = Omit<GameQuery, 'genre'>
 
 /**
  * Owns the games filter state (genre, platform, search, ordering).
@@ -29,66 +33,61 @@ type LocalGameQuery = Omit<GameQuery, 'genre'>
  */
 export function useGameQuery() {
   const navigate = gamesRoute.useNavigate()
+  const gamesSearch = gamesRoute.useSearch()
   const router = useRouter()
-  const search = gamesRoute.useSearch()
 
-  // TODO: platform, search and ordering still live in local state. Move them
-  // to URL search params like `genre`, then remove this state.
-  const [local, setLocal] = useState<LocalGameQuery>(EMPTY_LOCAL_GAME_QUERY)
+  // TODO(#79): move the Search term to the URL, then remove this state
+  const [search, setSearch] = useState<string | null>(EMPTY_GAME_QUERY.search)
 
-  const { genre } = toGameQuery(search)
+  const { genre, ordering, platform } = toGameQuery(gamesSearch)
   const gameQuery = useMemo<GameQuery>(
-    () => ({ ...local, genre }),
-    [local, genre],
+    () => ({ genre, platform, search, ordering }),
+    [genre, platform, search, ordering],
   )
 
   const deferredGameQuery = useDeferredValue(gameQuery)
 
   const isPending = gameQuery !== deferredGameQuery
 
-  const selectGenre = useCallback(
-    (genre: Genre | null) => {
-      const slug = genre?.slug
-      if (router.state.location.search.genre === slug) return // no navigation → no load, no scroll
-      void navigate({
-        search: (prev) => ({ ...prev, genre: slug }),
-      })
+  // Applies `patch` to the Game query in the URL, through `toGamesSearch`.
+  // URLs are canonical (see the route's `beforeLoad`), so an unchanged string
+  // means an unchanged query: re-selecting the current value doesn't navigate,
+  // rerun the loader or scroll to the top
+  const updateGameQuery = useCallback(
+    (patch: Partial<Omit<GameQuery, 'search'>>) => {
+      const { location } = router.state
+      const next = toGamesSearch({ ...toGameQuery(location.search), ...patch })
+      if (defaultStringifySearch(next) === location.searchStr) return
+      void navigate({ search: next })
     },
     [navigate, router],
   )
 
-  // Setters return `prev` when nothing changes, so re-selecting the current
-  // value doesn't produce a new query (no transition, no scroll to top)
-  const selectPlatform = useCallback((platform: Platform | null) => {
-    setLocal((prev) =>
-      platform?.id === prev.platform?.id ? prev : { ...prev, platform },
-    )
-  }, [])
+  const selectGenre = useCallback(
+    (genre: Genre | null) => {
+      updateGameQuery({ genre })
+    },
+    [updateGameQuery],
+  )
 
-  const selectSortOrder = useCallback((ordering: GamesSortOrders | null) => {
-    setLocal((prev) =>
-      ordering === prev.ordering ? prev : { ...prev, ordering },
-    )
-  }, [])
+  const selectPlatform = useCallback(
+    (platform: Platform | null) => {
+      updateGameQuery({ platform })
+    },
+    [updateGameQuery],
+  )
 
-  const setSearch = useCallback((search: string | null) => {
-    setLocal((prev) => (search === prev.search ? prev : { ...prev, search }))
-  }, [])
+  const selectSortOrder = useCallback(
+    (ordering: GamesSortOrders | null) => {
+      updateGameQuery({ ordering })
+    },
+    [updateGameQuery],
+  )
 
+  // Filters are genre and platform only (see GLOSSARY.md)
   const clearFilters = useCallback(() => {
-    setLocal((prev) =>
-      prev.platform === null
-        ? prev
-        : {
-            ...prev,
-            platform: EMPTY_GAME_QUERY.platform,
-          },
-    )
-    if (!router.state.location.search.genre) return
-    void navigate({
-      search: (prev) => ({ ...prev, genre: undefined }),
-    })
-  }, [navigate, router])
+    updateGameQuery({ genre: null, platform: null })
+  }, [updateGameQuery])
 
   return {
     clearFilters,

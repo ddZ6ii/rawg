@@ -11,7 +11,7 @@ A new Game query starts at the top of the page because every change is a navigat
 
 ## Invalid and unknown values are removed from the address
 
-Before loading, the index route rebuilds the address from the Game query (`toGamesSearch(toGameQuery(search))`) and, when it differs, redirects to the clean address with replace. Malformed values, unknown slugs and unknown parameters (such as `utm_source`) are all removed this way; nothing in the app reads tracking parameters, so this is revisited if analytics is added. Slugs are checked against the static genre snapshot (and the platform one once Platform moves to the address), not the live lists: a genre RAWG adds later is dropped from the address until the snapshot is refreshed.
+Before loading, the index route rebuilds the address from the Game query (`toGamesSearch(toGameQuery(search))`) and, when it differs, redirects to the clean address with replace. Malformed values, unknown slugs and unknown parameters (such as `utm_source`) are all removed this way; nothing in the app reads tracking parameters, so this is revisited if analytics is added. Slugs are checked against the static genre and platform snapshots, not the live lists: a genre or platform RAWG adds later is dropped from the address until the snapshot is refreshed.
 
 ## Three forms of the Game query in code
 

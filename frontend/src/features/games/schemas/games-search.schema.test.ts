@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
+import { GAMES_SORT_ORDERS } from '@rawg/shared'
+
 import { GamesSearchSchema } from './games-search.schema'
 
 // The schema validates the index route's search params. Each field is
-// fault-tolerant: an invalid value becomes absent instead of failing the parse.
+// fault-tolerant: an invalid value becomes `undefined` instead of failing the
+// parse.
 describe('GamesSearchSchema', () => {
   describe('genre', () => {
     it.each(['action', 'role-playing-games-rpg', '3d'])(
@@ -26,7 +29,8 @@ describe('GamesSearchSchema', () => {
       const search = GamesSearchSchema.parse({ genre })
 
       expect(search).toEqual({})
-      expect(search).not.toHaveProperty('genre')
+      // Kept as `undefined` so it overrides the raw value the router merges in
+      expect(search).toHaveProperty('genre', undefined)
     })
 
     // The router parses search values as JSON: `?genre=42` arrives as a number
@@ -37,6 +41,107 @@ describe('GamesSearchSchema', () => {
       ['null', null],
     ])('drops %s', (_, genre) => {
       expect(GamesSearchSchema.parse({ genre })).toEqual({})
+    })
+  })
+
+  describe('platform', () => {
+    it.each(['pc', 'playstation', 'commodore-amiga', '3do'])(
+      'keeps the valid slug %j',
+      (platform) => {
+        expect(GamesSearchSchema.parse({ platform })).toEqual({ platform })
+      },
+    )
+
+    it('is absent when missing', () => {
+      expect(GamesSearchSchema.parse({})).toEqual({})
+    })
+
+    it.each([
+      ['with symbols', 'Bad!'],
+      ['with uppercase letters', 'PC'],
+      ['with spaces', 'play station'],
+      ['empty', ''],
+    ])('drops a value %s', (_, platform) => {
+      const search = GamesSearchSchema.parse({ platform })
+
+      expect(search).toEqual({})
+      // Kept as `undefined` so it overrides the raw value the router merges in
+      expect(search).toHaveProperty('platform', undefined)
+    })
+
+    it.each([
+      ['a number', 1],
+      ['an array', ['pc', 'xbox']],
+      ['an object', { slug: 'pc' }],
+      ['null', null],
+    ])('drops %s', (_, platform) => {
+      expect(GamesSearchSchema.parse({ platform })).toEqual({})
+    })
+  })
+
+  describe('sort', () => {
+    it.each(GAMES_SORT_ORDERS.flatMap((order) => [order, `-${order}`]))(
+      'keeps the sort order %j',
+      (sort) => {
+        expect(GamesSearchSchema.parse({ sort })).toEqual({ sort })
+      },
+    )
+
+    it('is absent when missing', () => {
+      expect(GamesSearchSchema.parse({})).toEqual({})
+    })
+
+    it.each([
+      ['an unknown order', 'banana'],
+      ['a doubled direction', '--rating'],
+      ['a wrong case', 'Rating'],
+      ['padded', ' rating'],
+      ['empty', ''],
+      // The default (relevance) is the absence of `sort`, never a value
+      ['the default option value', 'default'],
+    ])('drops %s', (_, sort) => {
+      const search = GamesSearchSchema.parse({ sort })
+
+      expect(search).toEqual({})
+      // Kept as `undefined` so it overrides the raw value the router merges in
+      expect(search).toHaveProperty('sort', undefined)
+    })
+
+    it.each([
+      ['a number', 42],
+      ['an array', ['name', '-rating']],
+      ['null', null],
+    ])('drops %s', (_, sort) => {
+      expect(GamesSearchSchema.parse({ sort })).toEqual({})
+    })
+  })
+
+  describe('several fields', () => {
+    it('keeps every valid field', () => {
+      const search = { genre: 'action', platform: 'pc', sort: '-rating' }
+
+      expect(GamesSearchSchema.parse(search)).toEqual(search)
+    })
+
+    // One bad value must not fail the whole parse and lose the other keys
+    it.each([
+      [
+        'genre',
+        { genre: 'Bad!', platform: 'pc', sort: 'name' },
+        { platform: 'pc', sort: 'name' },
+      ],
+      [
+        'platform',
+        { genre: 'action', platform: 'Bad!', sort: 'name' },
+        { genre: 'action', sort: 'name' },
+      ],
+      [
+        'sort',
+        { genre: 'action', platform: 'pc', sort: 'banana' },
+        { genre: 'action', platform: 'pc' },
+      ],
+    ])('drops only an invalid %s', (_, input, expected) => {
+      expect(GamesSearchSchema.parse(input)).toEqual(expected)
     })
   })
 })
