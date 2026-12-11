@@ -6,9 +6,9 @@ import { API_PATHS, paginated } from '@/tests/msw/handlers'
 import { server } from '@/tests/msw/server'
 import { createGame, renderWithRouter } from '@/tests/utilities'
 
-import { setupIndexRoute } from './-index.test-helpers'
+import { setupIndexRoute } from './helpers'
 
-// Behaviours of `/` are split by topic: -index.<topic>.test.tsx
+// Behaviours of `/` are split by topic: <topic>.test.tsx in this folder
 
 describe('/', () => {
   setupIndexRoute()

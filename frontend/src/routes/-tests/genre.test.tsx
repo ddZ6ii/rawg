@@ -23,7 +23,7 @@ import {
   goForward,
   pageHeading,
   setupIndexRoute,
-} from './-index.test-helpers'
+} from './helpers'
 
 describe('/', () => {
   setupIndexRoute()

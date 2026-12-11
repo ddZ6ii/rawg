@@ -12,8 +12,8 @@ import {
   setViewportWidth,
 } from '@/tests/utilities'
 
-// Shared by the `-index.*.test.tsx` files: fixtures, page queries and setup
-// for the `/` route tests
+// Shared by the `/` route tests in this folder: fixtures, page queries and
+// setup
 
 // Same ids and slugs as the static snapshots, so the background refetch that
 // replaces the snapshot doesn't change which genre a slug resolves to

@@ -14,7 +14,7 @@ import {
   findSearchBox,
   goBack,
   setupIndexRoute,
-} from './-index.test-helpers'
+} from './helpers'
 
 describe('/', () => {
   setupIndexRoute()

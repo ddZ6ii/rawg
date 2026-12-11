@@ -23,7 +23,7 @@ import {
   goForward,
   searchBox,
   setupIndexRoute,
-} from './-index.test-helpers'
+} from './helpers'
 
 describe('/', () => {
   setupIndexRoute()

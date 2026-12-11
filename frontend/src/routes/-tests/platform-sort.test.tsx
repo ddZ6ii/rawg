@@ -20,7 +20,7 @@ import {
   platformSelect,
   setupIndexRoute,
   sortSelect,
-} from './-index.test-helpers'
+} from './helpers'
 
 describe('/', () => {
   setupIndexRoute()
