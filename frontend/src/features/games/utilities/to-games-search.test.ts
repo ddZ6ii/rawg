@@ -36,6 +36,12 @@ describe('toGamesSearch', () => {
     )
   })
 
+  it('writes the search term as `search`', () => {
+    expect(toGamesSearch({ ...EMPTY_GAME_QUERY, search: 'zelda' })).toEqual({
+      search: 'zelda',
+    })
+  })
+
   // No `key: undefined`: it would leave an empty `key=` in the URL. The empty
   // Game query (All Genres, All Platforms, relevance) is a bare `/`
   it('leaves every key out for the empty game query', () => {
@@ -44,6 +50,7 @@ describe('toGamesSearch', () => {
     expect(search).toEqual({})
     expect(search).not.toHaveProperty('genre')
     expect(search).not.toHaveProperty('platform')
+    expect(search).not.toHaveProperty('search')
     expect(search).not.toHaveProperty('sort')
   })
 
@@ -51,7 +58,7 @@ describe('toGamesSearch', () => {
     const gameQuery = {
       genre: rpg,
       platform: playstation,
-      search: null,
+      search: 'zelda',
       ordering: '-released',
     } as const
 

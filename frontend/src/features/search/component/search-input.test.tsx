@@ -10,12 +10,23 @@ import { REMAINING_CHARS_THRESHOLD } from '../utilities'
 import { DEBOUNCE_DELAY_MS, SearchInput } from './search-input'
 
 function renderSearchInput(isPending?: boolean) {
+  const onClear = vi.fn()
   const onSearch = vi.fn()
   const view = render(
-    <SearchInput isPending={isPending} onSearch={onSearch} />,
+    <SearchInput
+      isPending={isPending}
+      value={null}
+      onClear={onClear}
+      onSearch={onSearch}
+    />,
     { wrapper: RenderWithProvider },
   )
-  return { ...view, onSearch, input: screen.getByTestId('search-input') }
+  return {
+    ...view,
+    onClear,
+    onSearch,
+    input: screen.getByTestId('search-input'),
+  }
 }
 
 // fireEvent is used instead of user.type because user.type hangs under fake
@@ -108,9 +119,17 @@ describe('SearchInput', () => {
   })
 
   it('keeps the input named "Search" when the label is hidden', () => {
-    render(<SearchInput hideLabel onSearch={vi.fn()} />, {
-      wrapper: RenderWithProvider,
-    })
+    render(
+      <SearchInput
+        hideLabel
+        value={null}
+        onClear={vi.fn()}
+        onSearch={vi.fn()}
+      />,
+      {
+        wrapper: RenderWithProvider,
+      },
+    )
 
     expect(screen.getByText('Search')).toHaveClass('sr-only')
     expect(
@@ -140,16 +159,18 @@ describe('SearchInput', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('clears the input, emits null and refocuses on clear', async () => {
+  // Clearing is its own action, not a typed commit of `null`
+  it('clears the input, calls onClear and refocuses on clear', async () => {
     const user = userEvent.setup()
-    const { input, onSearch } = renderSearchInput()
+    const { input, onClear, onSearch } = renderSearchInput()
 
     await user.type(input, 'zelda')
     await user.click(screen.getByRole('button', { name: 'Clear search' }))
 
     expect(input).toHaveValue('')
     expect(input).toHaveFocus()
-    expect(onSearch).toHaveBeenCalledExactlyOnceWith(null)
+    expect(onClear).toHaveBeenCalledOnce()
+    expect(onSearch).not.toHaveBeenCalled()
   })
 
   // Touch Safari doesn't focus a tapped button: without this, the input
@@ -168,13 +189,48 @@ describe('SearchInput', () => {
 
   it('drops a pending typed term on clear', () => {
     vi.useFakeTimers()
-    const { input, onSearch } = renderSearchInput()
+    const { input, onClear, onSearch } = renderSearchInput()
 
     type(input, 'zel')
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
     vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
 
-    expect(onSearch).toHaveBeenCalledExactlyOnceWith(null)
+    expect(onClear).toHaveBeenCalledOnce()
+    expect(onSearch).not.toHaveBeenCalled()
+  })
+
+  describe('committed value', () => {
+    it('never overwrites a keystroke typed while its last commit echoes back', () => {
+      vi.useFakeTimers()
+      const { input, onClear, onSearch, rerender } = renderSearchInput()
+
+      type(input, 'zel')
+      vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+      expect(onSearch).toHaveBeenLastCalledWith('zel')
+      // A keystroke lands before the URL catches up with 'zel'
+      type(input, 'zeld')
+      rerender(
+        <SearchInput value="zel" onClear={onClear} onSearch={onSearch} />,
+      )
+
+      expect(input).toHaveValue('zeld')
+    })
+
+    it('resyncs the draft when the value changes from outside', () => {
+      vi.useFakeTimers()
+      const { input, onClear, onSearch, rerender } = renderSearchInput()
+
+      type(input, 'zelda')
+      vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+      rerender(
+        <SearchInput value="zelda" onClear={onClear} onSearch={onSearch} />,
+      )
+      rerender(
+        <SearchInput value="mario" onClear={onClear} onSearch={onSearch} />,
+      )
+
+      expect(input).toHaveValue('mario')
+    })
   })
 
   describe('validation', () => {

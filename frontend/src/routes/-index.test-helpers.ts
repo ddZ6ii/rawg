@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
 import { http } from 'msw/http'
 import { afterEach, beforeEach } from 'vitest'
 
 import { API_PATHS, paginated } from '@/tests/msw/handlers'
+import type { createAppRouter } from '@/router'
 import { server } from '@/tests/msw/server'
 import {
   createGenre,
@@ -44,6 +45,8 @@ function setupIndexRoute() {
 }
 
 const pageHeading = () => screen.getByRole('heading', { level: 1 })
+const findPageHeading = (name: string) =>
+  screen.findByRole('heading', { level: 1, name })
 const genreButton = (name: string) => screen.getByRole('button', { name })
 const findGenreButton = (name: string) => screen.findByRole('button', { name })
 const platformSelect = () => screen.getByRole('combobox', { name: 'Platform' })
@@ -51,8 +54,24 @@ const findPlatformSelect = () =>
   screen.findByRole('combobox', { name: 'Platform' })
 const sortSelect = () => screen.getByRole('combobox', { name: 'Order By' })
 const findSortSelect = () => screen.findByRole('combobox', { name: 'Order By' })
+const searchBox = () => screen.getByRole('searchbox', { name: 'Search' })
+const findSearchBox = () => screen.findByRole('searchbox', { name: 'Search' })
 const gamesRegion = () =>
   screen.getByRole('list', { name: 'Games' }).closest('[aria-busy]')
+
+/** Goes one history entry back, as the browser's Back button does. */
+function goBack(router: ReturnType<typeof createAppRouter>) {
+  act(() => {
+    router.history.back()
+  })
+}
+
+/** Goes one history entry forward, as the browser's Forward button does. */
+function goForward(router: ReturnType<typeof createAppRouter>) {
+  act(() => {
+    router.history.forward()
+  })
+}
 
 /** Opens the mobile filters drawer, then its platform picker. */
 async function openMobilePlatformPicker(user: UserEvent) {
@@ -76,16 +95,21 @@ export {
   action,
   clearFiltersFromDrawer,
   findGenreButton,
+  findPageHeading,
   findPlatformSelect,
+  findSearchBox,
   findSortSelect,
   gamesRegion,
   genreButton,
+  goBack,
+  goForward,
   openMobilePlatformPicker,
   pageHeading,
   pc,
   platformSelect,
   playstation,
   rpg,
+  searchBox,
   setupIndexRoute,
   sortSelect,
 }

@@ -5,9 +5,9 @@ import { omitUndefinedKeys } from './omit-undefined-keys'
 
 /**
  * Writes the Game query as URL search params. Inverse of `toGameQuery`.
- * Genre and Platform become their slugs, the Sort order becomes `sort`;
- * unset values are left out, so the empty Game query is a bare `/`. The
- * Search term is not in the URL yet (#79).
+ * Genre and Platform become their slugs, the Search term stays `search`, the
+ * Sort order becomes `sort`; unset values are left out, so the empty Game
+ * query is a bare `/`.
  *
  * @example
  * toGamesSearch({ genre: action, platform: pc, search: null, ordering: '-rating' })
@@ -15,8 +15,9 @@ import { omitUndefinedKeys } from './omit-undefined-keys'
  */
 export function toGamesSearch({
   genre,
-  platform,
   ordering,
+  platform,
+  search,
 }: GameQuery): GamesSearch {
   // `satisfies` fails typecheck when a `GamesSearch` key is missing here (or
   // an unknown one is written), so a key added to the schema can't be
@@ -24,6 +25,7 @@ export function toGamesSearch({
   return omitUndefinedKeys({
     genre: genre?.slug,
     platform: platform?.slug,
+    search: search ?? undefined,
     sort: ordering ?? undefined,
   } satisfies Record<keyof GamesSearch, unknown>)
 }

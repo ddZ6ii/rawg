@@ -1,1 +1,1 @@
-export { SearchInput } from './search-input'
+export { DEBOUNCE_DELAY_MS, SearchInput } from './search-input'

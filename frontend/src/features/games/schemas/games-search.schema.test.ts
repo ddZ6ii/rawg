@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { GAMES_SORT_ORDERS } from '@rawg/shared'
+import { GAMES_SEARCH_TERM_MAX_LENGTH, GAMES_SORT_ORDERS } from '@rawg/shared'
 
 import { GamesSearchSchema } from './games-search.schema'
 
@@ -116,9 +116,73 @@ describe('GamesSearchSchema', () => {
     })
   })
 
+  describe('search', () => {
+    it.each([
+      'zelda',
+      'the witcher 3',
+      'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH),
+    ])('keeps the search term %j', (search) => {
+      expect(GamesSearchSchema.parse({ search })).toEqual({ search })
+    })
+
+    it('is absent when missing', () => {
+      expect(GamesSearchSchema.parse({})).toEqual({})
+    })
+
+    // Same rule as typing in the search box (`normalizeSearch`)
+    it.each([
+      ['trims', '  zelda  ', 'zelda'],
+      ['collapses inner whitespace', 'the   witcher\t3', 'the witcher 3'],
+      [
+        'measures the length after trimming',
+        ` ${'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH)} `,
+        'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH),
+      ],
+    ])('%s', (_, search, expected) => {
+      expect(GamesSearchSchema.parse({ search })).toEqual({ search: expected })
+    })
+
+    it.each([
+      ['empty', ''],
+      ['whitespace-only', ' \t '],
+      ['too long', 'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH + 1)],
+    ])('drops a value %s', (_, search) => {
+      const parsed = GamesSearchSchema.parse({ search })
+
+      expect(parsed).toEqual({})
+      // Kept as `undefined` so it overrides the raw value the router merges in
+      expect(parsed).toHaveProperty('search', undefined)
+    })
+
+    // The router parses search values as JSON: a hand-typed `?search=2048`
+    // arrives as a number and `?search=true` as a boolean, but each is still
+    // a valid term
+    it.each([
+      [2048, '2048'],
+      [0, '0'],
+      [true, 'true'],
+      [false, 'false'],
+    ])('keeps %j as the term %j', (search, expected) => {
+      expect(GamesSearchSchema.parse({ search })).toEqual({ search: expected })
+    })
+
+    it.each([
+      ['an array', ['zelda', 'mario']],
+      ['an object', { term: 'zelda' }],
+      ['null', null],
+    ])('drops %s', (_, search) => {
+      expect(GamesSearchSchema.parse({ search })).toEqual({})
+    })
+  })
+
   describe('several fields', () => {
     it('keeps every valid field', () => {
-      const search = { genre: 'action', platform: 'pc', sort: '-rating' }
+      const search = {
+        genre: 'action',
+        platform: 'pc',
+        search: 'zelda',
+        sort: '-rating',
+      }
 
       expect(GamesSearchSchema.parse(search)).toEqual(search)
     })
@@ -139,6 +203,11 @@ describe('GamesSearchSchema', () => {
         'sort',
         { genre: 'action', platform: 'pc', sort: 'banana' },
         { genre: 'action', platform: 'pc' },
+      ],
+      [
+        'search',
+        { genre: 'action', search: 'a'.repeat(101), sort: 'name' },
+        { genre: 'action', sort: 'name' },
       ],
     ])('drops only an invalid %s', (_, input, expected) => {
       expect(GamesSearchSchema.parse(input)).toEqual(expected)

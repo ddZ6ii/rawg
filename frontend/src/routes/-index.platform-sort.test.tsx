@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -10,9 +10,12 @@ import {
 } from '@/tests/utilities'
 
 import {
+  findPageHeading,
   findPlatformSelect,
   findSortSelect,
   genreButton,
+  goBack,
+  goForward,
   openMobilePlatformPicker,
   platformSelect,
   setupIndexRoute,
@@ -34,10 +37,7 @@ describe('/', () => {
         })
         expect(sortSelect()).toHaveTextContent('Average rating')
         expect(
-          await screen.findByRole('heading', {
-            level: 1,
-            name: 'All Games for PlayStation',
-          }),
+          await findPageHeading('All Games for PlayStation'),
         ).toBeInTheDocument()
         // A valid URL is already canonical: no redirect reorders its keys
         expect(router.state.location.href).toBe(
@@ -92,12 +92,7 @@ describe('/', () => {
         const requests = trackGamesRequests()
         renderWithRouter('/?genre=action&platform=pc&sort=name')
 
-        expect(
-          await screen.findByRole('heading', {
-            level: 1,
-            name: 'Action for PC',
-          }),
-        ).toBeInTheDocument()
+        expect(await findPageHeading('Action for PC')).toBeInTheDocument()
         await screen.findByRole('heading', { name: 'Game' })
         const lastRequest = requests.at(-1)
         expect(lastRequest?.get('genres')).toBe('4')
@@ -110,12 +105,7 @@ describe('/', () => {
           '/?sort=name&platform=pc&genre=action',
         )
 
-        expect(
-          await screen.findByRole('heading', {
-            level: 1,
-            name: 'Action for PC',
-          }),
-        ).toBeInTheDocument()
+        expect(await findPageHeading('Action for PC')).toBeInTheDocument()
         expect(router.state.location.searchStr).toBe(
           '?genre=action&platform=pc&sort=name',
         )
@@ -136,12 +126,7 @@ describe('/', () => {
           expect(router.state.location.href).toBe('/?platform=pc')
         })
         expect(router.history.length).toBe(2)
-        expect(
-          await screen.findByRole('heading', {
-            level: 1,
-            name: 'All Games for PC',
-          }),
-        ).toBeInTheDocument()
+        expect(await findPageHeading('All Games for PC')).toBeInTheDocument()
         expect(requests.at(-1)?.get('parent_platforms')).toBe('1')
       })
 
@@ -187,23 +172,14 @@ describe('/', () => {
           expect(router.state.location.href).toBe('/?platform=playstation')
         })
 
-        act(() => {
-          router.history.back()
-        })
+        goBack(router)
         await waitFor(() => {
           expect(platformSelect()).toHaveTextContent('PC')
         })
         expect(router.state.location.href).toBe('/?platform=pc')
-        expect(
-          await screen.findByRole('heading', {
-            level: 1,
-            name: 'All Games for PC',
-          }),
-        ).toBeInTheDocument()
+        expect(await findPageHeading('All Games for PC')).toBeInTheDocument()
 
-        act(() => {
-          router.history.forward()
-        })
+        goForward(router)
         await waitFor(() => {
           expect(platformSelect()).toHaveTextContent('PlayStation')
         })
@@ -223,9 +199,7 @@ describe('/', () => {
           expect(router.state.location.href).toBe('/')
         })
         expect(router.history.length).toBe(2)
-        expect(
-          await screen.findByRole('heading', { level: 1, name: 'All Games' }),
-        ).toBeInTheDocument()
+        expect(await findPageHeading('All Games')).toBeInTheDocument()
       })
 
       // The desktop select doesn't report re-picking its current value, so
@@ -315,17 +289,13 @@ describe('/', () => {
           expect(router.state.location.href).toBe('/?sort=-rating')
         })
 
-        act(() => {
-          router.history.back()
-        })
+        goBack(router)
         await waitFor(() => {
           expect(sortSelect()).toHaveTextContent('Name')
         })
         expect(router.state.location.href).toBe('/?sort=name')
 
-        act(() => {
-          router.history.forward()
-        })
+        goForward(router)
         await waitFor(() => {
           expect(sortSelect()).toHaveTextContent('Average rating')
         })

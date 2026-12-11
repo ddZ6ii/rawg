@@ -12,6 +12,10 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof createAppRouter>
   }
+  interface HistoryState {
+    /** The entry was created by typing: the next typed commit replaces it instead of pushing. */
+    typingSession?: true
+  }
 }
 
 export function createAppRouter({

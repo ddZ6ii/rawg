@@ -6,12 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Genre, Platform } from '@rawg/shared'
 
 import type { GameQuery } from '@/features/games/types'
-import { createGenresQueryOptions } from '@/features/genres/services'
-import { createPlatformsQueryOptions } from '@/features/platforms/services'
+import { createGenresQueryOptions } from '@/features/genres'
+import { createPlatformsQueryOptions } from '@/features/platforms'
+import { SearchInput } from '@/features/search'
 import {
   createGenre,
   createPlatform,
   RenderWithProvider,
+  setViewportWidth,
 } from '@/tests/utilities'
 
 import { MobileGamesToolbar } from './mobile-games-toolbar'
@@ -33,26 +35,8 @@ const EMPTY_QUERY: GameQuery = {
   ordering: null,
 }
 
-/** Makes `max-width` media queries match as if the viewport were `width`. */
-function setViewportWidth(width: number) {
-  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
-    const maxWidth = /max-width:\s*(\d+)px/.exec(query)?.[1]
-    return {
-      matches: maxWidth !== undefined && width <= Number(maxWidth),
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }
-  })
-}
-
 function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
   const handlers = {
-    onSearch: vi.fn(),
     onSelectGenre: vi.fn(),
     onSelectPlatform: vi.fn(),
     onSelectSortOrder: vi.fn(),
@@ -61,7 +45,14 @@ function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
   render(
     <MobileGamesToolbar
       gameQuery={{ ...EMPTY_QUERY, ...gameQuery }}
-      isPending={false}
+      searchBox={
+        <SearchInput
+          hideLabel
+          value={null}
+          onClear={vi.fn()}
+          onSearch={vi.fn()}
+        />
+      }
       {...handlers}
     />,
     { wrapper: RenderWithProvider },

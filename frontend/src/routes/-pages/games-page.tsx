@@ -6,6 +6,7 @@ import {
   useGameQuery,
 } from '@/features/games'
 import { GenresPanel } from '@/features/genres'
+import { SearchInput } from '@/features/search'
 import { AppBody, AppMain, AppSidebar, AppToolbar } from '@/routes/-components'
 import { useIsMobile } from '@/shared'
 
@@ -20,8 +21,22 @@ export function GamesPage() {
     selectPlatform,
     selectSortOrder,
     setSearch,
+    clearSearch,
     clearFilters,
+    traversalKey,
   } = useGameQuery()
+
+  // Keyed on Back/Forward so a move resets the draft and drops a pending commit
+  const searchBox = (
+    <SearchInput
+      key={traversalKey}
+      hideLabel={isMobile}
+      isPending={isPending}
+      value={gameQuery.search}
+      onClear={clearSearch}
+      onSearch={setSearch}
+    />
+  )
 
   return (
     <AppBody>
@@ -39,8 +54,7 @@ export function GamesPage() {
           {isMobile ? (
             <MobileGamesToolbar
               gameQuery={gameQuery}
-              isPending={isPending}
-              onSearch={setSearch}
+              searchBox={searchBox}
               onSelectGenre={selectGenre}
               onSelectPlatform={selectPlatform}
               onSelectSortOrder={selectSortOrder}
@@ -49,8 +63,7 @@ export function GamesPage() {
           ) : (
             <GamesFilters
               gameQuery={gameQuery}
-              isPending={isPending}
-              onSearch={setSearch}
+              searchBox={searchBox}
               onSelectPlatform={selectPlatform}
               onSelectSortOrder={selectSortOrder}
             />

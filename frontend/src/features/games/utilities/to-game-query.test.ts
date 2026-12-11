@@ -31,6 +31,7 @@ describe('toGameQuery', () => {
         {
           genre: 'role-playing-games-rpg',
           platform: 'playstation',
+          search: 'zelda',
           sort: '-rating',
         },
         lists,
@@ -38,7 +39,7 @@ describe('toGameQuery', () => {
     ).toEqual({
       genre: rpg,
       platform: playstation,
-      search: null,
+      search: 'zelda',
       ordering: '-rating',
     })
   })
@@ -101,6 +102,19 @@ describe('toGameQuery', () => {
         expect(toGameQuery({ sort }, lists).ordering).toBe(sort)
       },
     )
+  })
+
+  // The schema already normalized the term: it is read as is
+  describe('search', () => {
+    it('reads the search term', () => {
+      expect(toGameQuery({ search: 'the witcher 3' }, lists).search).toBe(
+        'the witcher 3',
+      )
+    })
+
+    it('gives no search term when it is missing', () => {
+      expect(toGameQuery({ genre: 'action' }, lists).search).toBeNull()
+    })
   })
 
   // Without `lists`, slugs resolve against the static snapshots

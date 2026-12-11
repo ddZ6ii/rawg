@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { describe, expect, it, vi } from 'vitest'
@@ -16,8 +16,11 @@ import {
 
 import {
   findGenreButton,
+  findPageHeading,
   gamesRegion,
   genreButton,
+  goBack,
+  goForward,
   pageHeading,
   setupIndexRoute,
 } from './-index.test-helpers'
@@ -132,20 +135,14 @@ describe('/', () => {
           expect(genreButton('RPG')).toHaveAttribute('aria-pressed', 'true')
         })
 
-        act(() => {
-          router.history.back()
-        })
+        goBack(router)
         await waitFor(() => {
           expect(genreButton('Action')).toHaveAttribute('aria-pressed', 'true')
         })
         expect(router.state.location.href).toBe('/?genre=action')
-        expect(
-          await screen.findByRole('heading', { level: 1, name: 'Action' }),
-        ).toBeInTheDocument()
+        expect(await findPageHeading('Action')).toBeInTheDocument()
 
-        act(() => {
-          router.history.forward()
-        })
+        goForward(router)
         await waitFor(() => {
           expect(genreButton('RPG')).toHaveAttribute('aria-pressed', 'true')
         })
@@ -167,9 +164,7 @@ describe('/', () => {
           expect(router.state.location.href).toBe('/')
         })
         expect(router.history.length).toBe(2)
-        expect(
-          await screen.findByRole('heading', { level: 1, name: 'All Games' }),
-        ).toBeInTheDocument()
+        expect(await findPageHeading('All Games')).toBeInTheDocument()
       })
 
       it('does nothing when the current genre is selected again', async () => {
@@ -215,9 +210,7 @@ describe('/', () => {
         await expectScrolledToTop()
 
         scrollTo.mockClear()
-        act(() => {
-          router.history.back()
-        })
+        goBack(router)
         await waitFor(() => {
           expect(genreButton('All Genres')).toHaveAttribute(
             'aria-pressed',
@@ -227,9 +220,7 @@ describe('/', () => {
         await expectScrolledToTop()
 
         scrollTo.mockClear()
-        act(() => {
-          router.history.forward()
-        })
+        goForward(router)
         await waitFor(() => {
           expect(genreButton('Action')).toHaveAttribute('aria-pressed', 'true')
         })
@@ -294,9 +285,7 @@ describe('/', () => {
           expect(router.state.location.href).toBe('/')
         })
         expect(router.history.length).toBe(1)
-        expect(
-          await screen.findByRole('heading', { level: 1, name: 'All Games' }),
-        ).toBeInTheDocument()
+        expect(await findPageHeading('All Games')).toBeInTheDocument()
         expect(genreButton('All Genres')).toHaveAttribute(
           'aria-pressed',
           'true',

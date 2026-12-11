@@ -24,7 +24,7 @@ Packages: `frontend`, `backend`, `@rawg/shared`.
 - `frontend/src/router.ts` (`createAppRouter`: router options, typed `queryClient` context) and `frontend/src/query-client.ts` (`createQueryClient`): used by `main.tsx` and the test helpers
 - `frontend/src/features/<name>/`: `games`, `genres`, `platforms`, `search`, `sorting`. Each has `components/ hooks/ services/ types/ utilities/` (`games` also has `schemas/`: URL search-param schemas) and an `index.ts` barrel; `genres` and `platforms` also have `data/`: static API snapshots (header notes source endpoint and date) used as query `initialData`
 - `frontend/src/shared/`: cross-feature `components/` (shadcn in `components/ui/`), `hooks/`, `providers/`, `contexts/`, `schemas/`, `services/`, `utilities/`
-- `frontend/src/tests/`: test setup and helpers (`create-test-query-client`, `render-with-provider`, `render-with-router` for the real route tree at a given URL, `render-hook-with-router` for a hook inside a minimal `/` route, fixtures, `track-games-requests`, `set-viewport-width`, `settle`)
+- `frontend/src/tests/`: test setup and helpers (`create-test-query-client`, `render-with-provider`, `render-with-router` for the real route tree at a given URL, `render-hook-with-router` for a hook inside a minimal `/` route, fixtures, `track-games-requests`, `set-viewport-width`, `mock-resizable-viewport` for a viewport that changes mid-test, `settle`)
 - `frontend/src/tests/msw/`: MSW API mocks. `handlers.ts` holds the API paths (built from `shared/services/api-endpoints.ts`), a `paginated()` resolver and the default fixture-based handlers (no Vitest, Node or alias imports, so other runners can reuse them); `server.ts` is the Node server started in the test setup. Override a handler per test with `server.use(http.get(API_PATHS.games, paginated([...])))`; an unhandled request fails the test. After each test the setup resets overrides and removes every `server.events` listener, so register listeners per test, never once for a whole file
 - `backend/src/`: `index.ts` (Express app), `routes/` (one file per RAWG resource), `middlewares/`, `lib/`, `utilities/`
 - `packages/shared/src/`: shared code, built to `dist/`
@@ -34,10 +34,12 @@ Packages: `frontend`, `backend`, `@rawg/shared`.
 
 - The frontend never calls RAWG directly: `/api/*` goes through the Vite proxy (nginx gateway in prod) to the backend.
 - Frontend import alias `@/` maps to `frontend/src`. Import another feature through its `index.ts`; inside a feature, import its own folders through their barrels (`@/features/games/hooks`), not the feature's `index.ts`.
+- Route files import a feature's non-component modules (`schemas`, `services`, `utilities`) by folder path, not its `index.ts`, so the page component stays in its own lazy chunk.
 - Backend is ESM: relative imports end in `.js`.
 - Add shadcn/ui components with the shadcn CLI; don't hand-write them.
 - Tests sit next to the code as `*.test.ts(x)` (Vitest; jsdom for the frontend).
 - Named exports; default exports only where a tool requires one (config files). A file with one export declares it inline (`export function Foo`, `export const Foo = memo(...)`); a file with several ends with a single `export { a, b }` list.
+- Comments: `/** */` (JSDoc) only directly above a declaration, saying what it is and how to use it (it shows on hover). `//` explains a non-obvious _why_ in or above code, never the API. No plain `/* */` comments.
 - Imports form four groups separated by blank lines, in this order: external packages, workspace packages (`@rawg/*`), alias (`@/`), relative (`./`, `../`). Within each group, sort by module path, and sort names inside braces, alphabetically.
 
 ## Dependencies

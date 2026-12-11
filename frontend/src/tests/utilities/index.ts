@@ -5,6 +5,7 @@ export {
   createPlatform,
   toPaginatedResponse,
 } from './fixtures'
+export { mockResizableViewport } from './mock-resizable-viewport'
 export { RenderWithProvider } from './render-with-provider'
 export { renderHookWithRouter } from './render-hook-with-router'
 export { renderWithRouter } from './render-with-router'

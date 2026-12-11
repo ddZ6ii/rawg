@@ -23,12 +23,12 @@ const defaultLists: Lists = {
 /**
  * Resolves URL search params to the Game query. Inverse of `toGamesSearch`.
  * Genre and Platform slugs become the full objects from `lists`; an unknown
- * slug becomes `null`. `sort` becomes the ordering. The Search term is not
- * read from the URL yet (#79) and stays empty.
+ * slug becomes `null`. `search` becomes the Search term and `sort` the
+ * ordering; a missing one becomes `null`.
  *
  * @example
- * toGameQuery({ genre: 'action', platform: 'pc', sort: 'name' })
- * // → { genre: { id: 4, slug: 'action', … }, platform: { id: 1, slug: 'pc', … }, search: null, ordering: 'name' }
+ * toGameQuery({ genre: 'action', platform: 'pc', search: 'zelda', sort: 'name' })
+ * // → { genre: { id: 4, slug: 'action', … }, platform: { id: 1, slug: 'pc', … }, search: 'zelda', ordering: 'name' }
  */
 export function toGameQuery(
   gamesSearch: GamesSearch,
@@ -44,7 +44,8 @@ export function toGameQuery(
   return {
     ...EMPTY_GAME_QUERY,
     genre,
-    platform,
     ordering: gamesSearch.sort ?? null,
+    platform,
+    search: gamesSearch.search ?? null,
   }
 }
