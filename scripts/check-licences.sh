@@ -45,6 +45,7 @@ EXCLUDED_PACKAGES=(
   'spdx-license-ids'                          # CC0-1.0 — public domain dedication, transitive via @semantic-release/npm > npm
   'tar'                                       # BlueOak-1.0.0 — same, transitive via @semantic-release/npm > npm
   'yallist'                                   # BlueOak-1.0.0 — same, transitive via @semantic-release/npm > npm
+  'graceful-fs'                               # BlueOak-1.0.0 (was ISC until 4.2.12) — same, transitive via fs-extra / enhanced-resolve (semantic-release, shadcn, commitizen, @tailwindcss/vite)
 )
 
 # Join array elements into a semicolon-separated string for --excludePackages.
