@@ -54,7 +54,7 @@ Routes are files in `frontend/src/routes/` (TanStack Router, file-based, one cod
 - **Workflow:** rebase your branch onto `dev`, open a PR, squash-merge. `dev` → `main` is promoted locally via `git merge --ff-only` — never through a GitHub PR merge.
 - **Commits:** Must follow [Conventional Commits](https://www.conventionalcommits.org/) — run `pnpm commit` for an interactive wizard. Allowed types: `feat`, `fix`, `chore`, `ci`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `revert`. Git hooks (`commit-msg` and `pre-push`) enforce locally; `pre-push` re-validates to catch `--no-verify` bypasses.
 - **Pre-commit checks:** the `pre-commit` hook formats (auto-fix), lints and typechecks the staged changes only, via [lint-staged](lint-staged.config.js). CI still runs the whole-repo checks.
-- **AI agents:** project instructions live in [AGENTS.md](AGENTS.md) (`CLAUDE.md` is a symlink to it). When the hooks run under Claude Code, `pre-push` also blocks pushes to `dev`/`main` and runs the test suite, and Claude Code hooks stop agents from skipping git hooks or merging pull requests.
+- **AI agents:** project instructions live in [AGENTS.md](AGENTS.md) (`CLAUDE.md` is a symlink to it). When the hooks run under Claude Code, `pre-push` also blocks pushes to `dev`/`main` and runs the test suite, and Claude Code hooks stop agents from skipping git hooks or merging pull requests, and format and lint-fix each file they edit.
 - **Tests:** Vitest; frontend helpers, MSW mocks and route tests are described in [Testing](docs/testing.md).
 - Details: [Branching Strategy](docs/github-branching-strategy.md) · [Linear History Workflow](docs/github-linear-history-workflow.md)
 
