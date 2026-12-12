@@ -217,7 +217,7 @@ For new branches, only commits since the divergence point from `main` or `dev` a
   >
   > 🛡️ See [`docs/check-licences.md`](./check-licences.md) for the full allowlist policy and exceptions
 
-- `audit-deps` — scans [production dependencies for known vulnerabilities with audit-ci](./audit-deps.md#ci-audit-job)
+- `audit-deps` — scans [dependencies for known vulnerabilities with audit-ci](./audit-deps.md#ci-audit-job): high + critical in production deps, critical only in dev deps
 
   > 🚦 Runs in **parallel** with `code-quality` and `check-licences`
   >

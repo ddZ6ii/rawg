@@ -45,7 +45,7 @@ Configured in `.github/dependabot.yml`. All three ecosystems share the same base
 - **Weekly schedule** — consistent cadence across all ecosystems
 - **Grouped PRs** — all security fixes within an ecosystem land in a single PR, not one per dependency
 - **`rebase-strategy: auto`** — keeps PR branches rebased onto the base branch, no merge commits
-- **Dependabot _security updates_ (the CVE-detection feature itself) is a separate repo-settings toggle** (Settings → Code security → Dependabot security updates), independent of this file entirely. This has not yet been enabled — see the [README's Dependabot summary](../README.md#cicd) for the outstanding manual step
+- **Dependabot _security updates_ (the CVE-detection feature itself) is a separate repo-settings toggle** (Settings → Code security → Dependabot security updates), independent of this file entirely. It is enabled for this repo
 
 ### Docker ecosystem
 

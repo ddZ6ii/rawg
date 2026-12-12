@@ -1,0 +1,5 @@
+{
+  "critical": true,
+  "allowlist": [],
+  "package-manager": "pnpm"
+}

@@ -8,11 +8,9 @@ export function setViewportWidth(width: number) {
       matches: maxWidth !== undefined && width <= Number(maxWidth),
       media: query,
       onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn(),
-    }
+    } as unknown as MediaQueryList
   })
 }

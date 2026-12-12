@@ -130,10 +130,11 @@ Passing a token enables the same "online audit" checks CI runs with; without one
 
 See [`docs/check-licences.md`](docs/check-licences.md) for the full license policy, the current exceptions list, and how to add a new one.
 
-`audit-deps` runs [`audit-ci`](https://github.com/IBM/audit-ci) against production dependencies and blocks `test` on high/critical severity vulnerabilities (CVSS ≥ 7.0) — since `staging.yml` and `release.yml` both call `ci.yml`, this also blocks staging deploys and release builds. Check locally with:
+`audit-deps` runs [`audit-ci`](https://github.com/IBM/audit-ci) twice and blocks `test` on: high/critical severity vulnerabilities (CVSS ≥ 7.0) in production dependencies, and critical ones anywhere, dev dependencies included — since `staging.yml` and `release.yml` both call `ci.yml`, this also blocks staging deploys and release builds. Check locally with:
 
 ```bash
 pnpm dlx audit-ci@7.1.0 --config .audit-ci.json
+pnpm dlx audit-ci@7.1.0 --config .audit-ci.dev.json
 ```
 
 See [`docs/audit-deps.md`](docs/audit-deps.md) for the severity gate rationale, the allowlist workflow for known false positives, and how to fix a flagged vulnerability.
@@ -157,8 +158,6 @@ See [`docs/audit-docker-images.md`](docs/audit-docker-images.md) for the full al
 ### Dependabot
 
 [`.github/dependabot.yml`](.github/dependabot.yml) configures weekly Dependabot scans across `npm`/pnpm, Docker, and GitHub Actions dependencies. `npm`/`docker` are scoped to security-only via `open-pull-requests-limit: 0` + a `security-updates` group (`groups.<name>.applies-to: security-updates` — there is no `security-updates-only` key, it doesn't exist in Dependabot's schema); `github-actions` keeps routine weekly bumps in addition to security grouping. See [`docs/audit-deps.md`](docs/audit-deps.md#dependabot) and [`docs/audit-github-actions.md`](docs/audit-github-actions.md#dependabot) for the full mechanism.
-
-> ⚠️ **Outstanding manual step:** Dependabot alerts and Dependabot security updates must still be enabled by a human in **Settings → Code security**. Until that's done, `npm`/`docker` will open **zero** Dependabot PRs — routine updates are capped at `0` by this config, and security updates (the feature that would fill the gap) aren't switched on yet.
 
 ### Deploying to staging (automated)
 
