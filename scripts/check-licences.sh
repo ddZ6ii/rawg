@@ -21,6 +21,7 @@ EXCLUDED_PACKAGES=(
   'isexe'                                     # BlueOak-1.0.0 — OSI-recognized permissive, equivalent to MIT/BSD
   'lru-cache'                                 # BlueOak-1.0.0 — same as above
   'minimatch'                                 # BlueOak-1.0.0 — same as above
+  '@isaacs/nonrecursive-glob-match'           # BlueOak-1.0.0 — same, transitive via minimatch@11 > ESLint import plugins
   '@csstools/color-helpers'                   # MIT-0 — MIT without attribution requirement
   '@csstools/css-syntax-patches-for-csstree'  # MIT-0 — same as above
   'language-subtag-registry'                  # CC0-1.0 — public domain dedication

@@ -6,8 +6,8 @@ import { DEBOUNCE_DELAY_MS } from '@/features/search'
 import {
   mockResizableViewport,
   renderWithRouter,
-  setViewportWidth,
   settle,
+  setViewportWidth,
   trackGamesRequests,
 } from '@/tests/utilities'
 

@@ -18,7 +18,7 @@ function getFilterTitle(
   return 'All Games'
 }
 
-function getPageTitle(
+export function getPageTitle(
   genreName: Genre['name'] | undefined,
   platformName: Platform['name'] | undefined,
   search?: string | null,
@@ -26,5 +26,3 @@ function getPageTitle(
   const title = getFilterTitle(genreName, platformName)
   return search ? `${title} matching "${search}"` : title
 }
-
-export { getPageTitle }

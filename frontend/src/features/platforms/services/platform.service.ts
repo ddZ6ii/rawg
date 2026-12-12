@@ -2,11 +2,11 @@ import { queryOptions } from '@tanstack/react-query'
 
 import {
   InvalidInputError,
-  PlatformSchema,
-  PlatformsParamsSchema,
   type Platform,
+  PlatformSchema,
   type PlatformsPaginatedResponse,
   type PlatformsParams,
+  PlatformsParamsSchema,
 } from '@rawg/shared'
 
 import { API_ENDPOINTS, createHttpService, withStaticSnapshot } from '@/shared'

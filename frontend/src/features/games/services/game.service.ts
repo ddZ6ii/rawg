@@ -2,10 +2,10 @@ import { queryOptions } from '@tanstack/react-query'
 
 import {
   GameSchema,
-  GamesParamsSchema,
-  InvalidInputError,
   type GamesPaginatedResponse,
   type GamesParams,
+  GamesParamsSchema,
+  InvalidInputError,
 } from '@rawg/shared'
 
 import { API_ENDPOINTS, createHttpService } from '@/shared'

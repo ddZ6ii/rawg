@@ -1,4 +1,4 @@
-import type { Genre, GamesSortOrders, Platform } from '@rawg/shared'
+import type { GamesSortOrders, Genre, Platform } from '@rawg/shared'
 
 /**
  * The Game query as app state: Genre and Platform as full objects, `null` when

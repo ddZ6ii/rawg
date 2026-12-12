@@ -33,6 +33,4 @@ class HttpService {
   }
 }
 
-const createHttpService = (endpoint: string) => new HttpService(endpoint)
-
-export { createHttpService }
+export const createHttpService = (endpoint: string) => new HttpService(endpoint)

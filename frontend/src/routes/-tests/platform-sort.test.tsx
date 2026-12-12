@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   renderWithRouter,
-  setViewportWidth,
   settle,
+  setViewportWidth,
   trackGamesRequests,
 } from '@/tests/utilities'
 

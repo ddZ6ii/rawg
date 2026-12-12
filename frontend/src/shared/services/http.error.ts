@@ -1,6 +1,6 @@
 import type { AxiosError } from 'axios'
 
-class HttpError extends Error {
+export class HttpError extends Error {
   status?: number
 
   constructor(error: AxiosError) {
@@ -10,5 +10,3 @@ class HttpError extends Error {
     this.cause = error
   }
 }
-
-export { HttpError }

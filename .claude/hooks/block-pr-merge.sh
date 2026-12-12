@@ -4,6 +4,12 @@
 # so GitHub alone would let it merge (even with failing checks).
 # Best effort: it reads command text, so it stops mistakes, not determined
 # evasion.
+# Fail closed: without jq the command text would be empty and pass the guard.
+if ! command -v jq >/dev/null; then
+  echo "Blocked: jq is not installed, so this guard can't read the command. Ask the user to install jq." >&2
+  exit 2
+fi
+
 cmd=$(jq -r '.tool_input.command // empty')
 
 block() {
