@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Genre, Platform } from '@rawg/shared'
 
-import type { GameQuery } from '@/features/games/types'
+import type { GameQuery, GameQueryActions } from '@/features/games/types'
 import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import { createGenresQueryOptions } from '@/features/genres'
 import { createPlatformsQueryOptions } from '@/features/platforms'
@@ -36,7 +36,7 @@ function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
     setSearch: vi.fn(),
     clearSearch: vi.fn(),
     clearFilters: vi.fn(),
-  }
+  } satisfies GameQueryActions
   render(
     <GamesToolbar
       gameQuery={{ ...EMPTY_GAME_QUERY, ...gameQuery }}
@@ -85,7 +85,6 @@ describe('GamesToolbar', () => {
 
   describe('button labels', () => {
     it('on phones, collapse while the search field has focus', () => {
-      setViewportWidth(390)
       renderToolbar()
 
       expectLabels(true)
@@ -102,7 +101,6 @@ describe('GamesToolbar', () => {
     })
 
     it('stay collapsed while focus moves to the clear button', async () => {
-      setViewportWidth(390)
       const user = userEvent.setup()
       renderToolbar()
 
@@ -134,7 +132,6 @@ describe('GamesToolbar', () => {
 
   describe('tooltips', () => {
     it('stay hidden when focus moves from a button to the search field', async () => {
-      setViewportWidth(390)
       renderToolbar()
 
       for (const button of [sortByButton, filtersButton]) {

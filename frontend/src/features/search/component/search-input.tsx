@@ -24,7 +24,13 @@ import {
 // request per character
 const DEBOUNCE_DELAY_MS = 350
 
-type SearchInputProps = {
+function SearchInput({
+  isPending = false,
+  hideLabel = false,
+  onClear,
+  onSearch,
+  value,
+}: {
   isPending?: boolean
   hideLabel?: boolean
   /** "Clear search" was pressed: a deliberate action, not a typed commit. */
@@ -33,15 +39,7 @@ type SearchInputProps = {
   onSearch: (value: string | null) => void
   /** The committed Search term (from the URL). */
   value: string | null
-}
-
-function SearchInput({
-  isPending = false,
-  hideLabel = false,
-  onClear,
-  onSearch,
-  value,
-}: SearchInputProps) {
+}) {
   const counterId = useId()
   const errorId = useId()
   const inputId = useId()
@@ -54,7 +52,7 @@ function SearchInput({
   }, DEBOUNCE_DELAY_MS)
   const [error, setError] = useState<string | null>(null)
 
-  const [draft, setDraft] = useState<string>(value ?? '') // a fresh mount (layout switch) starts from the URL
+  const [draft, setDraft] = useState<string>(value ?? '') // a fresh mount (Back/Forward) starts from the URL
   const [prevValue, setPrevValue] = useState(value)
 
   // Adjusted during render, not in an effect, so no frame shows a stale draft.

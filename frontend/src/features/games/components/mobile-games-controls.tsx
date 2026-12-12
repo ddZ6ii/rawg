@@ -1,5 +1,4 @@
-import type { useGameQuery } from '@/features/games/hooks'
-import type { GameQuery } from '@/features/games/types'
+import type { GameQuery, GameQueryActions } from '@/features/games/types'
 import { SortMenu } from '@/features/sorting'
 import { useIsMobile } from '@/shared'
 
@@ -10,10 +9,8 @@ const NARROW_BREAKPOINT = 360
 // From this width (tablets) the labels stay even while searching
 const TABLET_BREAKPOINT = 768
 
-type MobileGamesControlsProps = Pick<
-  ReturnType<typeof useGameQuery>,
-  'actions'
-> & {
+type MobileGamesControlsProps = {
+  actions: GameQueryActions
   gameQuery: GameQuery
   isSearchFocused: boolean
 }

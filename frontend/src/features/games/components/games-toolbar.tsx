@@ -1,16 +1,18 @@
 import { useState } from 'react'
 
-import type { useGameQuery } from '@/features/games/hooks'
+import type { GameQuery, GameQueryActions } from '@/features/games/types'
 import { SearchInput } from '@/features/search'
 import { cn, useIsMobile } from '@/shared'
 
 import { DesktopGamesControls } from './desktop-games-controls'
 import { MobileGamesControls } from './mobile-games-controls'
 
-type GamesToolbarProps = Pick<
-  ReturnType<typeof useGameQuery>,
-  'actions' | 'gameQuery' | 'isPending' | 'traversalKey'
->
+type GamesToolbarProps = {
+  actions: GameQueryActions
+  gameQuery: GameQuery
+  isPending: boolean
+  traversalKey: number
+}
 
 export function GamesToolbar({
   actions,
@@ -25,12 +27,15 @@ export function GamesToolbar({
     <div
       className={cn(
         'flex items-start gap-2',
-        // Padding top stops the focus ring from being clipped
+        // Switched on `isMobile`, not `md:`, so the row matches the controls
+        // (1024px cut-over). Padding top stops the focus ring from being clipped
         isMobile ? 'pt-1' : 'justify-end',
       )}
     >
       <div
         className="min-w-0 flex-1"
+        // Tracked in both layouts: the box stays focused across a layout
+        // switch, and the mobile labels must see it
         onFocus={() => {
           setIsSearchFocused(true)
         }}
@@ -40,8 +45,9 @@ export function GamesToolbar({
           setIsSearchFocused(false)
         }}
       >
-        {/* Keyed on Back/Forward so a move resets the draft and drops a pending commit */}
         <SearchInput
+          // Keyed on Back/Forward so a move resets the draft and drops a
+          // pending commit
           key={traversalKey}
           hideLabel={isMobile}
           isPending={isPending}

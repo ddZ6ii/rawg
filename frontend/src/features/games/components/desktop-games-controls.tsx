@@ -1,20 +1,17 @@
-import type { useGameQuery } from '@/features/games/hooks'
-import type { GameQuery } from '@/features/games/types'
+import type { GameQuery, GameQueryActions } from '@/features/games/types'
 import { SelectPlatform, SelectPlatformSkeleton } from '@/features/platforms'
 import { SortSelector } from '@/features/sorting'
 import { SuspenseQueryBoundary, WidgetErrorFallback } from '@/shared'
 
-type DesktopGameControlsProps = Pick<
-  ReturnType<typeof useGameQuery>,
-  'actions'
-> & {
+type DesktopGamesControlsProps = {
+  actions: GameQueryActions
   gameQuery: GameQuery
 }
 
 export function DesktopGamesControls({
   actions,
   gameQuery,
-}: DesktopGameControlsProps) {
+}: DesktopGamesControlsProps) {
   return (
     <>
       <SuspenseQueryBoundary

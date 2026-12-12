@@ -14,7 +14,7 @@ import {
 
 import type { GamesSortOrder, Genre, Platform } from '@rawg/shared'
 
-import type { GameQuery } from '@/features/games/types'
+import type { GameQuery, GameQueryActions } from '@/features/games/types'
 import { toGameQuery, toGamesSearch } from '@/features/games/utilities'
 
 // Typed against the registered router without importing the route file, which
@@ -23,7 +23,7 @@ const gamesRoute = getRouteApi('/')
 
 /**
  * Reads the Game query (genre, platform, search, sort order) from the URL and
- * exposes setters that write it back.
+ * exposes `actions` that write it back.
  *
  * @returns
  * - `gameQuery`: the latest query, for controls that must reflect input
@@ -31,13 +31,15 @@ const gamesRoute = getRouteApi('/')
  * - `deferredGameQuery`: lags behind `gameQuery` while the matching data
  *   loads, for the grid and title so they keep showing previous results.
  * - `isPending`: `true` while `deferredGameQuery` hasn't caught up.
- * - Stable setters for each part; `null` clears it. Selecting a genre or
- *   platform and sorting push a history entry. `setSearch` takes the typed
- *   commits: one history entry per typing session (see
- *   docs/adr/0001-game-query-in-the-url.md).
- * - `clearSearch` removes the Search term in a new history entry and ends
- *   the typing session.
- * - `clearFilters` resets genre and platform, keeping search and sort order.
+ * - `actions`: one object with the same identity for the hook's lifetime, so
+ *   memoized controls can take it or its members as props:
+ *   - `selectGenre`, `selectPlatform`, `selectSortOrder`: `null` clears;
+ *     each pushes a history entry.
+ *   - `setSearch`: typed commits, one history entry per typing session (see
+ *     docs/adr/0001-game-query-in-the-url.md).
+ *   - `clearSearch`: removes the Search term in a new history entry and ends
+ *     the typing session.
+ *   - `clearFilters`: resets genre and platform, keeps search and sort order.
  * - `traversalKey`: changes on every Back/Forward. Used as the search box's
  *   `key`, so a history move resets its draft and drops a pending commit,
  *   even when the Search term is the same on both entries.
@@ -128,7 +130,7 @@ export function useGameQuery() {
     updateGameQuery({ genre: null, platform: null })
   }, [updateGameQuery])
 
-  const actions = useMemo(
+  const actions = useMemo<GameQueryActions>(
     () => ({
       clearFilters,
       clearSearch,
