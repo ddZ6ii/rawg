@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { GamesSortOrders, Platform } from '@rawg/shared'
+import type { GamesSortOrder, Platform } from '@rawg/shared'
 
 import type { GameQuery } from '@/features/games/types'
 import { SelectPlatform, SelectPlatformSkeleton } from '@/features/platforms'
@@ -17,7 +17,7 @@ export function GamesFilters({
   /** The search box, placed first in the row. */
   searchBox: ReactNode
   onSelectPlatform: (platform: Platform | null) => void
-  onSelectSortOrder: (ordering: GamesSortOrders | null) => void
+  onSelectSortOrder: (sortOrder: GamesSortOrder | null) => void
 }) {
   return (
     <div className="flex items-start justify-end gap-2">
@@ -40,7 +40,7 @@ export function GamesFilters({
       </SuspenseQueryBoundary>
 
       <SortSelector
-        sortOrder={gameQuery.ordering}
+        sortOrder={gameQuery.sortOrder}
         onSelectSortOrder={onSelectSortOrder}
       />
     </div>

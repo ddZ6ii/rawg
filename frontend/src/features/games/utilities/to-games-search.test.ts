@@ -30,10 +30,10 @@ describe('toGamesSearch', () => {
     ).toEqual({ platform: 'playstation' })
   })
 
-  it('writes the ordering as `sort`', () => {
-    expect(toGamesSearch({ ...EMPTY_GAME_QUERY, ordering: '-rating' })).toEqual(
-      { sort: '-rating' },
-    )
+  it('writes the sort order as `sort`', () => {
+    expect(
+      toGamesSearch({ ...EMPTY_GAME_QUERY, sortOrder: '-rating' }),
+    ).toEqual({ sort: '-rating' })
   })
 
   it('writes the search term as `search`', () => {
@@ -59,7 +59,7 @@ describe('toGamesSearch', () => {
       genre: rpg,
       platform: playstation,
       search: 'zelda',
-      ordering: '-released',
+      sortOrder: '-released',
     } as const
 
     expect(toGameQuery(toGamesSearch(gameQuery), lists)).toEqual(gameQuery)

@@ -15,7 +15,7 @@ Resolving must be synchronous, or the first render of a deep link would wait on 
 
 ## Defaults are left out of the address
 
-The default Game query (no Filters, no Search term, relevance order) is a bare `/`. `toGamesSearch` leaves out every unset value, and relevance is the unset Sort order (`ordering: null`), so it never appears as `sort=`. Choosing "All Genres", "All Platforms" or relevance removes that key, and a blank Search term is treated as no Search term. Every address is canonical: one Game query, one address, so two links to the same view are identical and comparing address strings is enough to tell whether a Game query changed (`useGameQuery` skips a navigation that wouldn't change the address).
+The default Game query (no Filters, no Search term, relevance order) is a bare `/`. `toGamesSearch` leaves out every unset value, and relevance is the unset Sort order (`sortOrder: null`), so it never appears as `sort=`. Choosing "All Genres", "All Platforms" or relevance removes that key, and a blank Search term is treated as no Search term. Every address is canonical: one Game query, one address, so two links to the same view are identical and comparing address strings is enough to tell whether a Game query changed (`useGameQuery` skips a navigation that wouldn't change the address).
 
 Rejected alternative: the router's `stripSearchParams` middleware with default values. The canonical redirect below already removes defaults, through the same round trip that removes invalid values, so a middleware would be a second mechanism doing the same job.
 
@@ -78,7 +78,7 @@ GamesParams  { genres: '4' }                                request to /api/game
 | Type          | Defined in                   | Used for                                             | Genre / Platform as | Keys                                            | Unset is   |
 | ------------- | ---------------------------- | ---------------------------------------------------- | ------------------- | ----------------------------------------------- | ---------- |
 | `GamesSearch` | `features/games/schemas`     | the index route's search params                      | slug                | `genre` `platform` `search` `sort`              | key absent |
-| `GameQuery`   | `features/games/types`       | `useGameQuery` and the controls, heading and results | full object         | `genre` `platform` `search` `ordering`          | `null`     |
+| `GameQuery`   | `features/games/types`       | `useGameQuery` and the controls, heading and results | full object         | `genre` `platform` `search` `sortOrder`         | `null`     |
 | `GamesParams` | `@rawg/shared` (game schema) | the backend request, mirrored to RAWG                | id, as a string     | `genres` `parent_platforms` `search` `ordering` | key absent |
 
 Components never handle `GamesSearch` or `GamesParams`: they receive a `GameQuery`, and only `useGameQuery` reads and writes the URL.

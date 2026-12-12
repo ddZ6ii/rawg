@@ -1,6 +1,6 @@
 import { memo, useId } from 'react'
 
-import type { GamesSortOrders } from '@rawg/shared'
+import type { GamesSortOrder } from '@rawg/shared'
 
 import {
   getOption,
@@ -23,8 +23,8 @@ export const SortSelector = memo(function SortSelector({
   sortOrder,
   onSelectSortOrder,
 }: {
-  sortOrder: GamesSortOrders | null
-  onSelectSortOrder: (nextSortBy: GamesSortOrders | null) => void
+  sortOrder: GamesSortOrder | null
+  onSelectSortOrder: (nextSortBy: GamesSortOrder | null) => void
 }) {
   const triggerId = useId()
 
@@ -34,7 +34,7 @@ export const SortSelector = memo(function SortSelector({
         htmlFor={triggerId}
         className="text-muted-foreground text-xs whitespace-nowrap"
       >
-        Order By
+        Sort By
       </FieldLabel>
 
       <Select
@@ -54,7 +54,7 @@ export const SortSelector = memo(function SortSelector({
 
         <SelectContent position="popper" align="end" className="capitalize">
           <SelectGroup>
-            <SelectLabel>Ordering options</SelectLabel>
+            <SelectLabel>Sort By</SelectLabel>
             {ORDER_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}

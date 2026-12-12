@@ -12,8 +12,8 @@ function renderButton(
 ) {
   const allProps = {
     Icon: ArrowUpDown,
-    label: 'Order By',
-    name: 'Order By: Relevance',
+    label: 'Sort By',
+    name: 'Sort By: Relevance',
     showLabel: true,
     ...props,
   }
@@ -37,9 +37,9 @@ describe('CollapsibleLabelButton', () => {
     renderButton()
 
     expect(
-      screen.getByRole('button', { name: 'Order By: Relevance' }),
+      screen.getByRole('button', { name: 'Sort By: Relevance' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Order By')).toBeInTheDocument()
+    expect(screen.getByText('Sort By')).toBeInTheDocument()
   })
 
   describe('on keyboard focus', () => {
@@ -51,7 +51,7 @@ describe('CollapsibleLabelButton', () => {
 
       expect(screen.getByRole('button')).toHaveFocus()
       expect(await screen.findByRole('tooltip')).toHaveTextContent(
-        'Order By: Relevance',
+        'Sort By: Relevance',
       )
     })
 
@@ -124,7 +124,7 @@ describe('CollapsibleLabelButton', () => {
 
       await user.hover(button)
       expect(await screen.findByRole('tooltip')).toHaveTextContent(
-        'Order By: Relevance',
+        'Sort By: Relevance',
       )
 
       await user.unhover(button)

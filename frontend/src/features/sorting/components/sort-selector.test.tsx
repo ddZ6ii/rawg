@@ -2,13 +2,13 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { GamesSortOrders } from '@rawg/shared'
+import type { GamesSortOrder } from '@rawg/shared'
 
 import { RenderWithProvider } from '@/tests/utilities'
 
 import { SortSelector } from './sort-selector'
 
-function renderSortSelector(sortOrder: GamesSortOrders | null = null) {
+function renderSortSelector(sortOrder: GamesSortOrder | null = null) {
   const onSelectSortOrder = vi.fn()
   const view = render(
     <SortSelector
@@ -53,7 +53,7 @@ describe('SortSelector', () => {
     expect(onSelectSortOrder).toHaveBeenCalledWith(null)
   })
 
-  it('lists all ordering options', async () => {
+  it('lists all sort order options', async () => {
     const user = userEvent.setup()
     renderSortSelector(null)
 

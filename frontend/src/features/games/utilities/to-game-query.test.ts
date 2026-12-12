@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createGenre, createPlatform } from '@/tests/utilities'
 
+import { EMPTY_GAME_QUERY } from './empty-game-query'
 import { toGameQuery } from './to-game-query'
 
 const action = createGenre({ id: 4, name: 'Action', slug: 'action' })
@@ -17,12 +18,7 @@ const lists = { genres: [action, rpg], platforms: [pc, playstation] }
 
 describe('toGameQuery', () => {
   it('gives the default game query for an empty search', () => {
-    expect(toGameQuery({}, lists)).toEqual({
-      genre: null,
-      platform: null,
-      search: null,
-      ordering: null,
-    })
+    expect(toGameQuery({}, lists)).toEqual(EMPTY_GAME_QUERY)
   })
 
   it('resolves every URL key at once', () => {
@@ -40,17 +36,15 @@ describe('toGameQuery', () => {
       genre: rpg,
       platform: playstation,
       search: 'zelda',
-      ordering: '-rating',
+      sortOrder: '-rating',
     })
   })
 
   describe('genre', () => {
     it('resolves the genre slug to the full genre', () => {
       expect(toGameQuery({ genre: 'role-playing-games-rpg' }, lists)).toEqual({
+        ...EMPTY_GAME_QUERY,
         genre: rpg,
-        platform: null,
-        search: null,
-        ordering: null,
       })
     })
 
@@ -68,10 +62,8 @@ describe('toGameQuery', () => {
   describe('platform', () => {
     it('resolves the platform slug to the full platform', () => {
       expect(toGameQuery({ platform: 'playstation' }, lists)).toEqual({
-        genre: null,
+        ...EMPTY_GAME_QUERY,
         platform: playstation,
-        search: null,
-        ordering: null,
       })
     })
 
@@ -87,19 +79,17 @@ describe('toGameQuery', () => {
 
     it('keeps the platform when the genre slug is unknown', () => {
       expect(toGameQuery({ genre: 'unknown', platform: 'pc' }, lists)).toEqual({
-        genre: null,
+        ...EMPTY_GAME_QUERY,
         platform: pc,
-        search: null,
-        ordering: null,
       })
     })
   })
 
   describe('sort', () => {
     it.each(['name', '-rating', '-released'] as const)(
-      'reads the sort order %j as the ordering',
+      'reads %j as the sort order',
       (sort) => {
-        expect(toGameQuery({ sort }, lists).ordering).toBe(sort)
+        expect(toGameQuery({ sort }, lists).sortOrder).toBe(sort)
       },
     )
   })

@@ -1,4 +1,4 @@
-import type { GamesSortOrders, Genre, Platform } from '@rawg/shared'
+import type { GamesSortOrder, Genre, Platform } from '@rawg/shared'
 
 /**
  * The Game query as app state: Genre and Platform as full objects, `null` when
@@ -10,5 +10,5 @@ export type GameQuery = {
   genre: Genre | null
   platform: Platform | null
   search: string | null
-  ordering: GamesSortOrders | null
+  sortOrder: GamesSortOrder | null
 }

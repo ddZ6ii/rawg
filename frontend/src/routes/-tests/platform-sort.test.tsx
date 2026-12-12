@@ -46,7 +46,7 @@ describe('/', () => {
         expect(router.history.length).toBe(1)
       })
 
-      it('sends RAWG the platform id and the ordering, never an unfiltered request', async () => {
+      it('sends RAWG the platform id and the sort order, never an unfiltered request', async () => {
         const requests = trackGamesRequests()
         renderWithRouter('/?platform=playstation&sort=-rating')
 
@@ -67,7 +67,7 @@ describe('/', () => {
 
         expect(
           await screen.findByRole('button', {
-            name: 'Order By: Average rating',
+            name: 'Sort By: Average rating',
           }),
         ).toBeInTheDocument()
 
@@ -249,7 +249,7 @@ describe('/', () => {
         const { router } = renderWithRouter('/')
 
         await user.click(
-          await screen.findByRole('button', { name: 'Order By: Relevance' }),
+          await screen.findByRole('button', { name: 'Sort By: Relevance' }),
         )
         await user.click(
           await screen.findByRole('menuitemradio', { name: 'Release date' }),
@@ -329,7 +329,7 @@ describe('/', () => {
         const { router } = renderWithRouter('/?sort=name')
 
         await user.click(
-          await screen.findByRole('button', { name: 'Order By: Name' }),
+          await screen.findByRole('button', { name: 'Sort By: Name' }),
         )
         const location = router.history.location
 

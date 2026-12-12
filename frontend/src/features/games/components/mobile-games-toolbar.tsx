@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react'
 
-import type { GamesSortOrders, Genre, Platform } from '@rawg/shared'
+import type { GamesSortOrder, Genre, Platform } from '@rawg/shared'
 
 import type { GameQuery } from '@/features/games/types'
 import { SortMenu } from '@/features/sorting'
@@ -26,7 +26,7 @@ export function MobileGamesToolbar({
   searchBox: ReactNode
   onSelectGenre: (genre: Genre | null) => void
   onSelectPlatform: (platform: Platform | null) => void
-  onSelectSortOrder: (ordering: GamesSortOrders | null) => void
+  onSelectSortOrder: (sortOrder: GamesSortOrder | null) => void
   onClearFilters: () => void
 }) {
   const [isSearchFocused, setIsSearchFocused] = useState(false)
@@ -60,7 +60,7 @@ export function MobileGamesToolbar({
       />
 
       <SortMenu
-        sortOrder={gameQuery.ordering}
+        sortOrder={gameQuery.sortOrder}
         onSelectSortOrder={onSelectSortOrder}
         showLabel={showLabel}
       />

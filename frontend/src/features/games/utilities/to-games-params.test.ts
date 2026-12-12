@@ -25,9 +25,9 @@ describe('toGamesParams', () => {
     })
   })
 
-  it('maps ordering as-is', () => {
+  it('maps the sort order to `ordering`', () => {
     expect(
-      toGamesParams({ ...EMPTY_GAME_QUERY, ordering: '-released' }),
+      toGamesParams({ ...EMPTY_GAME_QUERY, sortOrder: '-released' }),
     ).toEqual({
       ordering: '-released',
     })
@@ -41,7 +41,7 @@ describe('toGamesParams', () => {
 
   it('combines all filters when present', () => {
     expect(
-      toGamesParams({ genre, platform, search: 'zelda', ordering: 'name' }),
+      toGamesParams({ genre, platform, search: 'zelda', sortOrder: 'name' }),
     ).toEqual({
       genres: '4',
       parent_platforms: '1',

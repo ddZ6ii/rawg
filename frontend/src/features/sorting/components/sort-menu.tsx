@@ -1,7 +1,7 @@
 import { ArrowUpDown } from 'lucide-react'
 import { memo } from 'react'
 
-import type { GamesSortOrders } from '@rawg/shared'
+import type { GamesSortOrder } from '@rawg/shared'
 
 import {
   getOption,
@@ -24,12 +24,12 @@ export const SortMenu = memo(function SortMenu({
   onSelectSortOrder,
   showLabel,
 }: {
-  sortOrder: GamesSortOrders | null
-  onSelectSortOrder: (nextSortOrder: GamesSortOrders | null) => void
+  sortOrder: GamesSortOrder | null
+  onSelectSortOrder: (nextSortOrder: GamesSortOrder | null) => void
   showLabel: boolean
 }) {
   const current = getOption(sortOrder)
-  const label = 'Order By'
+  const label = 'Sort By'
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -42,7 +42,7 @@ export const SortMenu = memo(function SortMenu({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel>Order By</DropdownMenuLabel>
+        <DropdownMenuLabel>Sort By</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuRadioGroup
           value={current.value}

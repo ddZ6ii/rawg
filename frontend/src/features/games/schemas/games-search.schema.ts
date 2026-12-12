@@ -1,6 +1,6 @@
 import { z } from 'zod/mini'
 
-import { GamesSearchTermSchema, GamesSortOrdersSchema } from '@rawg/shared'
+import { GamesSearchTermSchema, GamesSortOrderSchema } from '@rawg/shared'
 
 import { normalizeSearch } from '@/features/search'
 
@@ -31,7 +31,7 @@ const SearchParamSchema = z.pipe(
 const GamesSearchSchema = z.object({
   genre: z.catch(z.optional(SlugSchema), undefined),
   platform: z.catch(z.optional(SlugSchema), undefined),
-  sort: z.catch(z.optional(GamesSortOrdersSchema), undefined),
+  sort: z.catch(z.optional(GamesSortOrderSchema), undefined),
   search: z.catch(z.optional(SearchParamSchema), undefined),
 })
 
