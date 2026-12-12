@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react'
 
-import type { GamesSortOrders, Genre, Platform } from '@rawg/shared'
+import type { GamesSortOrder, Genre, Platform } from '@rawg/shared'
 
 import type { GameQuery } from '@/features/games/types'
 import { toGameQuery, toGamesSearch } from '@/features/games/utilities'
@@ -22,7 +22,7 @@ import { toGameQuery, toGamesSearch } from '@/features/games/utilities'
 const gamesRoute = getRouteApi('/')
 
 /**
- * Reads the Game query (genre, platform, search, ordering) from the URL and
+ * Reads the Game query (genre, platform, search, sort order) from the URL and
  * exposes setters that write it back.
  *
  * @returns
@@ -37,7 +37,7 @@ const gamesRoute = getRouteApi('/')
  *   docs/adr/0001-game-query-in-the-url.md).
  * - `clearSearch` removes the Search term in a new history entry and ends
  *   the typing session.
- * - `clearFilters` resets genre and platform, keeping search and ordering.
+ * - `clearFilters` resets genre and platform, keeping search and sort order.
  * - `traversalKey`: changes on every Back/Forward. Used as the search box's
  *   `key`, so a history move resets its draft and drops a pending commit,
  *   even when the Search term is the same on both entries.
@@ -94,8 +94,8 @@ export function useGameQuery() {
   )
 
   const selectSortOrder = useCallback(
-    (ordering: GamesSortOrders | null) => {
-      updateGameQuery({ ordering })
+    (sortOrder: GamesSortOrder | null) => {
+      updateGameQuery({ sortOrder })
     },
     [updateGameQuery],
   )

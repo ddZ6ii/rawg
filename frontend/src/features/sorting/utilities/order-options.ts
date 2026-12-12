@@ -1,4 +1,4 @@
-import type { GamesSortOrders } from '@rawg/shared'
+import type { GamesSortOrder } from '@rawg/shared'
 
 const DEFAULT_SELECTION = {
   value: 'default',
@@ -13,11 +13,11 @@ const ORDER_OPTIONS = [
   { value: '-rating', label: 'Average rating' },
   { value: '-released', label: 'Release date' },
 ] as const satisfies readonly {
-  value: GamesSortOrders | typeof DEFAULT_SELECTION.value
+  value: GamesSortOrder | typeof DEFAULT_SELECTION.value
   label: string
 }[]
 
-function getOption(sortOrder: GamesSortOrders | null) {
+function getOption(sortOrder: GamesSortOrder | null) {
   return (
     ORDER_OPTIONS.find((option) => option.value === sortOrder) ??
     DEFAULT_SELECTION
@@ -25,8 +25,8 @@ function getOption(sortOrder: GamesSortOrders | null) {
 }
 
 /** Sort order for a picked option value; the default option means none. */
-function toSortOrder(value: string): GamesSortOrders | null {
-  return value === DEFAULT_SELECTION.value ? null : (value as GamesSortOrders)
+function toSortOrder(value: string): GamesSortOrder | null {
+  return value === DEFAULT_SELECTION.value ? null : (value as GamesSortOrder)
 }
 
 export { getOption, ORDER_OPTIONS, toSortOrder }

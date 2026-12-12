@@ -45,7 +45,7 @@ describe('useGameQuery', () => {
   it('ignores a rejected sort order instead of reading its raw value', async () => {
     const { result } = await renderGameQuery('/?sort=banana')
 
-    expect(result.current.gameQuery.ordering).toBeNull()
+    expect(result.current.gameQuery.sortOrder).toBeNull()
   })
 
   // One history entry per typing session: the first commit pushes, later

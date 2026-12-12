@@ -75,8 +75,8 @@ const findGenreButton = (name: string) => screen.findByRole('button', { name })
 const platformSelect = () => screen.getByRole('combobox', { name: 'Platform' })
 const findPlatformSelect = () =>
   screen.findByRole('combobox', { name: 'Platform' })
-const sortSelect = () => screen.getByRole('combobox', { name: 'Order By' })
-const findSortSelect = () => screen.findByRole('combobox', { name: 'Order By' })
+const sortSelect = () => screen.getByRole('combobox', { name: 'Sort By' })
+const findSortSelect = () => screen.findByRole('combobox', { name: 'Sort By' })
 const searchBox = () => screen.getByRole('searchbox', { name: 'Search' })
 const findSearchBox = () => screen.findByRole('searchbox', { name: 'Search' })
 const gamesRegion = () =>

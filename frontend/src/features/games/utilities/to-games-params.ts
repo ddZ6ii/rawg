@@ -8,14 +8,14 @@ import type { GameQuery } from '@/features/games/types'
  * reach the request as empty keys.
  *
  * @example
- * toGamesParams({ genre: action, platform: pc, search: null, ordering: '-rating' })
+ * toGamesParams({ genre: action, platform: pc, search: null, sortOrder: '-rating' })
  * // → { genres: '4', parent_platforms: '1', ordering: '-rating' }
  */
 export function toGamesParams(query: GameQuery): GamesParams {
   return {
     ...(query.genre && { genres: query.genre.id.toString() }),
     ...(query.platform && { parent_platforms: query.platform.id.toString() }),
-    ...(query.ordering && { ordering: query.ordering }),
+    ...(query.sortOrder && { ordering: query.sortOrder }),
     ...(query.search && { search: query.search }),
   }
 }

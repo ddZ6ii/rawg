@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Genre, Platform } from '@rawg/shared'
 
 import type { GameQuery } from '@/features/games/types'
+import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import { createGenresQueryOptions } from '@/features/genres'
 import { createPlatformsQueryOptions } from '@/features/platforms'
 import { SearchInput } from '@/features/search'
@@ -28,13 +29,6 @@ vi.mock('@/features/platforms/services', () => ({
 const action = createGenre({ id: 4, name: 'Action' })
 const pc = createPlatform({ id: 1, name: 'PC', slug: 'pc' })
 
-const EMPTY_QUERY: GameQuery = {
-  genre: null,
-  platform: null,
-  search: null,
-  ordering: null,
-}
-
 function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
   const handlers = {
     onSelectGenre: vi.fn(),
@@ -44,7 +38,7 @@ function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
   }
   render(
     <MobileGamesToolbar
-      gameQuery={{ ...EMPTY_QUERY, ...gameQuery }}
+      gameQuery={{ ...EMPTY_GAME_QUERY, ...gameQuery }}
       searchBox={
         <SearchInput
           hideLabel
@@ -60,12 +54,12 @@ function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
   return handlers
 }
 
-const orderByButton = () => screen.getByRole('button', { name: /^order by/i })
+const sortByButton = () => screen.getByRole('button', { name: /^sort by/i })
 const filtersButton = () => screen.getByRole('button', { name: /^filters/i })
 const searchbox = () => screen.getByRole('searchbox', { name: 'Search' })
 
 function expectLabels(visible: boolean) {
-  expect(orderByButton()).toHaveAttribute('data-show-label', String(visible))
+  expect(sortByButton()).toHaveAttribute('data-show-label', String(visible))
   expect(filtersButton()).toHaveAttribute('data-show-label', String(visible))
 }
 
@@ -145,7 +139,7 @@ describe('MobileGamesToolbar', () => {
       setViewportWidth(390)
       renderToolbar()
 
-      for (const button of [orderByButton, filtersButton]) {
+      for (const button of [sortByButton, filtersButton]) {
         act(() => {
           button().focus()
         })
@@ -227,7 +221,7 @@ describe('MobileGamesToolbar', () => {
     })
 
     it('name the button plainly when no filter is active', () => {
-      renderToolbar({ search: 'zelda', ordering: 'name' })
+      renderToolbar({ search: 'zelda', sortOrder: 'name' })
 
       expect(filtersButton()).toHaveAccessibleName('Filters')
     })

@@ -92,9 +92,9 @@ describe('GameGrid', () => {
     )
   })
 
-  it('passes ordering when a sort order is selected', async () => {
+  it('passes `ordering` when a sort order is selected', async () => {
     mockGames([portal2])
-    renderGameGrid({ ...EMPTY_GAME_QUERY, ordering: '-released' })
+    renderGameGrid({ ...EMPTY_GAME_QUERY, sortOrder: '-released' })
 
     await screen.findByText('Portal 2')
     expect(createGamesQueryOptions).toHaveBeenCalledWith(
@@ -122,7 +122,7 @@ describe('GameGrid', () => {
       genre: action,
       platform: pc,
       search: 'portal',
-      ordering: 'name',
+      sortOrder: 'name',
     })
 
     await screen.findByText('Portal 2')

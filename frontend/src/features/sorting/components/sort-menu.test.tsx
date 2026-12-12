@@ -2,14 +2,14 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { GamesSortOrders } from '@rawg/shared'
+import type { GamesSortOrder } from '@rawg/shared'
 
 import { RenderWithProvider } from '@/tests/utilities'
 
 import { SortMenu } from './sort-menu'
 
 function renderSortMenu(
-  sortOrder: GamesSortOrders | null = null,
+  sortOrder: GamesSortOrder | null = null,
   showLabel = true,
 ) {
   const onSelectSortOrder = vi.fn()
@@ -29,7 +29,7 @@ describe('SortMenu', () => {
     renderSortMenu('name')
 
     expect(
-      screen.getByRole('button', { name: 'Order By: Name' }),
+      screen.getByRole('button', { name: 'Sort By: Name' }),
     ).toBeInTheDocument()
   })
 
@@ -37,7 +37,7 @@ describe('SortMenu', () => {
     renderSortMenu(null)
 
     expect(
-      screen.getByRole('button', { name: 'Order By: Relevance' }),
+      screen.getByRole('button', { name: 'Sort By: Relevance' }),
     ).toBeInTheDocument()
   })
 
@@ -45,7 +45,7 @@ describe('SortMenu', () => {
     const user = userEvent.setup()
     renderSortMenu('-rating')
 
-    await user.click(screen.getByRole('button', { name: /order by/i }))
+    await user.click(screen.getByRole('button', { name: /sort by/i }))
 
     expect(
       await screen.findByRole('menuitemradio', { name: 'Average rating' }),
@@ -57,7 +57,7 @@ describe('SortMenu', () => {
     const user = userEvent.setup()
     const { onSelectSortOrder } = renderSortMenu(null)
 
-    await user.click(screen.getByRole('button', { name: /order by/i }))
+    await user.click(screen.getByRole('button', { name: /sort by/i }))
     await user.click(
       await screen.findByRole('menuitemradio', { name: 'Release date' }),
     )
@@ -69,7 +69,7 @@ describe('SortMenu', () => {
     const user = userEvent.setup()
     const { onSelectSortOrder } = renderSortMenu('name')
 
-    await user.click(screen.getByRole('button', { name: /order by/i }))
+    await user.click(screen.getByRole('button', { name: /sort by/i }))
     await user.click(
       await screen.findByRole('menuitemradio', { name: 'Relevance' }),
     )
@@ -80,7 +80,7 @@ describe('SortMenu', () => {
   it('shows no tooltip when focus returns after picking an option by touch', async () => {
     const user = userEvent.setup()
     renderSortMenu(null, false)
-    const trigger = screen.getByRole('button', { name: /order by/i })
+    const trigger = screen.getByRole('button', { name: /sort by/i })
 
     await user.pointer({ keys: '[TouchA]', target: trigger })
     await user.pointer({
@@ -97,7 +97,7 @@ describe('SortMenu', () => {
   it('shows a tooltip when focus returns after closing the menu with the keyboard', async () => {
     const user = userEvent.setup()
     renderSortMenu(null, false)
-    const trigger = screen.getByRole('button', { name: /order by/i })
+    const trigger = screen.getByRole('button', { name: /sort by/i })
 
     await user.pointer({ keys: '[TouchA]', target: trigger })
     await screen.findByRole('menu')
@@ -107,7 +107,7 @@ describe('SortMenu', () => {
       expect(trigger).toHaveFocus()
     })
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      'Order By: Relevance',
+      'Sort By: Relevance',
     )
   })
 })

@@ -10,14 +10,14 @@ import { omitUndefinedKeys } from './omit-undefined-keys'
  * query is a bare `/`.
  *
  * @example
- * toGamesSearch({ genre: action, platform: pc, search: null, ordering: '-rating' })
+ * toGamesSearch({ genre: action, platform: pc, search: null, sortOrder: '-rating' })
  * // → { genre: 'action', platform: 'pc', sort: '-rating' }
  */
 export function toGamesSearch({
   genre,
-  ordering,
   platform,
   search,
+  sortOrder,
 }: GameQuery): GamesSearch {
   // `satisfies` fails typecheck when a `GamesSearch` key is missing here (or
   // an unknown one is written), so a key added to the schema can't be
@@ -26,6 +26,6 @@ export function toGamesSearch({
     genre: genre?.slug,
     platform: platform?.slug,
     search: search ?? undefined,
-    sort: ordering ?? undefined,
+    sort: sortOrder ?? undefined,
   } satisfies Record<keyof GamesSearch, unknown>)
 }

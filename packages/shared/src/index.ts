@@ -4,13 +4,13 @@ export {
   GAMES_SEARCH_TERM_MAX_LENGTH,
   GAMES_SORT_ORDERS,
   GamesSearchTermSchema,
-  GamesSortOrdersSchema,
+  GamesSortOrderSchema,
   GamesParamsSchema,
   GameSchema,
   type Game,
   type GamesPaginatedResponse,
   type GamesParams,
-  type GamesSortOrders,
+  type GamesSortOrder,
 } from './schemas/game.schema.js'
 
 export {

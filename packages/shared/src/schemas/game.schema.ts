@@ -28,7 +28,7 @@ const GameSchema = z.object({
   rating_top: z.nullish(z.number()),
 })
 
-const GamesSortOrdersSchema = z.literal(GAMES_SORT_ORDERS_WITH_DIRECTION)
+const GamesSortOrderSchema = z.literal(GAMES_SORT_ORDERS_WITH_DIRECTION)
 
 const GAMES_SEARCH_TERM_MAX_LENGTH = 100
 
@@ -45,11 +45,11 @@ const GamesParamsSchema = z.object({
   genres: z.optional(z.string()),
   parent_platforms: z.optional(z.string()),
   search: z.optional(GamesSearchTermSchema),
-  ordering: z.optional(GamesSortOrdersSchema),
+  ordering: z.optional(GamesSortOrderSchema),
 })
 
 type Game = z.infer<typeof GameSchema>
-type GamesSortOrders = z.infer<typeof GamesSortOrdersSchema>
+type GamesSortOrder = z.infer<typeof GamesSortOrderSchema>
 type GamesPaginatedResponse = PaginatedResponse<typeof GameSchema>
 /**
  * The Game query as `/games` request params, in RAWG's own keys: Genre and
@@ -62,11 +62,11 @@ export {
   GAMES_SEARCH_TERM_MAX_LENGTH,
   GAMES_SORT_ORDERS,
   GamesSearchTermSchema,
-  GamesSortOrdersSchema,
+  GamesSortOrderSchema,
   GamesParamsSchema,
   GameSchema,
   type Game,
   type GamesPaginatedResponse,
   type GamesParams,
-  type GamesSortOrders,
+  type GamesSortOrder,
 }
