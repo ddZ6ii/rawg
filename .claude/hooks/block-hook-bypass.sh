@@ -3,6 +3,12 @@
 # their commits and pushes (see .husky/pre-commit and .husky/pre-push).
 # Best effort: it reads command text, so it stops mistakes, not determined
 # evasion. GitHub rulesets on dev/main remain the real barrier.
+# Fail closed: without jq the command text would be empty and pass the guard.
+if ! command -v jq >/dev/null; then
+  echo "Blocked: jq is not installed, so this guard can't read the command. Ask the user to install jq." >&2
+  exit 2
+fi
+
 cmd=$(jq -r '.tool_input.command // empty')
 
 block() {
