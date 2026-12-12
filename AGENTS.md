@@ -18,6 +18,7 @@ Build `@rawg/shared` before tests or typecheck (`pnpm --filter @rawg/shared run 
 ## Dependencies
 
 - pnpm only. Install scripts are disabled (`ignore-scripts`).
+- Strict, non-hoisted `node_modules`: add a dependency to the package that imports it; never hoist.
 - `minimumReleaseAge` is 3 days: newer versions will not install. Don't work around it.
 - The Vitest version comes from the workspace `catalog:` in `pnpm-workspace.yaml`.
 
@@ -25,6 +26,7 @@ Build `@rawg/shared` before tests or typecheck (`pnpm --filter @rawg/shared run 
 
 - Branch off `dev` (staging; `main` is production) with a prefix: `feat/ fix/ chore/ ci/ docs/ refactor/ perf/ test/ style/ build/`. Never push to `dev` or `main`.
 - Conventional Commits. PRs target `dev` and are squash-merged.
+- No Claude attribution in commits or PR descriptions.
 - Git hooks run format, lint, typecheck and tests. Fix failures.
 
 ## Docs

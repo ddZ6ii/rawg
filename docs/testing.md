@@ -1,6 +1,6 @@
 # Testing
 
-Vitest everywhere; the frontend runs in jsdom. Tests sit next to the code as `*.test.ts(x)`. Build `@rawg/shared` before running them (`pnpm --filter @rawg/shared run build`).
+Vitest in `frontend` and `backend` (`@rawg/shared` has no tests yet); the frontend runs in jsdom. Tests sit next to the code as `*.test.ts(x)`. Build `@rawg/shared` before running them (`pnpm --filter @rawg/shared run build`).
 
 ## Frontend test helpers
 
