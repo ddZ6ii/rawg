@@ -3,10 +3,10 @@ import * as z from 'zod/mini'
 
 import {
   GenreSchema,
+  type GenresPaginatedResponse,
   GenresParamsSchema,
   InvalidInputError,
   PaginatedResponseSchema,
-  type GenresPaginatedResponse,
 } from '@rawg/shared'
 
 import { cache } from '../lib/cache.js'

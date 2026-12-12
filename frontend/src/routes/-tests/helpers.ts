@@ -3,8 +3,8 @@ import type { UserEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach } from 'vitest'
 
-import { API_PATHS, paginated } from '@/tests/msw/handlers'
 import type { createAppRouter } from '@/router'
+import { API_PATHS, paginated } from '@/tests/msw/handlers'
 import { server } from '@/tests/msw/server'
 import {
   createGame,

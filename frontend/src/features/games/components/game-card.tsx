@@ -1,5 +1,6 @@
 import type { Game } from '@rawg/shared'
 
+import noImagePlaceholder from '@/assets/no-image-placeholder.webp'
 import {
   Card,
   CardFooter,
@@ -8,8 +9,6 @@ import {
   getCroppedImage,
   Skeleton,
 } from '@/shared'
-
-import noImagePlaceholder from '@/assets/no-image-placeholder.webp'
 
 import { CriticScore } from './critic-score'
 import { GameRating } from './game-rating'

@@ -7,8 +7,8 @@ import {
 import { GamesSearchSchema } from '@/features/games/schemas'
 import { createGamesQueryOptions } from '@/features/games/services'
 import {
-  toGamesParams,
   toGameQuery,
+  toGamesParams,
   toGamesSearch,
 } from '@/features/games/utilities'
 import { GamesPage } from '@/routes/-pages/games-page'

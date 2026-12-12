@@ -1,12 +1,12 @@
 import { queryOptions } from '@tanstack/react-query'
 
 import {
-  GenreSchema,
-  GenresParamsSchema,
-  InvalidInputError,
   type Genre,
+  GenreSchema,
   type GenresPaginatedResponse,
   type GenresParams,
+  GenresParamsSchema,
+  InvalidInputError,
 } from '@rawg/shared'
 
 import { API_ENDPOINTS, createHttpService, withStaticSnapshot } from '@/shared'

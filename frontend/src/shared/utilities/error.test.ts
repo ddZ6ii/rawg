@@ -1,6 +1,6 @@
 import type { AxiosError } from 'axios'
-import * as z from 'zod/mini'
 import { describe, expect, it } from 'vitest'
+import * as z from 'zod/mini'
 
 import { HttpError, ValidationError } from '@/shared/services'
 

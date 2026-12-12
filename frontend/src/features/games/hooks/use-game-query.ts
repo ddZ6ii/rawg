@@ -1,8 +1,8 @@
 import {
   defaultStringifySearch,
   getRouteApi,
-  useRouter,
   type NavigateOptions,
+  useRouter,
 } from '@tanstack/react-router'
 import {
   useCallback,

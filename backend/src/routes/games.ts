@@ -3,10 +3,10 @@ import * as z from 'zod/mini'
 
 import {
   GameSchema,
+  type GamesPaginatedResponse,
   GamesParamsSchema,
   InvalidInputError,
   PaginatedResponseSchema,
-  type GamesPaginatedResponse,
 } from '@rawg/shared'
 
 import { cache } from '../lib/cache.js'

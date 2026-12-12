@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   createGate,
   renderWithRouter,
-  setViewportWidth,
   settle,
+  setViewportWidth,
   trackGamesRequests,
 } from '@/tests/utilities'
 

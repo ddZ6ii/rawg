@@ -5,8 +5,8 @@ import {
   InvalidInputError,
   PaginatedResponseSchema,
   PlatformSchema,
-  PlatformsParamsSchema,
   type PlatformsPaginatedResponse,
+  PlatformsParamsSchema,
 } from '@rawg/shared'
 
 import { cache } from '../lib/cache.js'
