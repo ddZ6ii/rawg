@@ -1,16 +1,11 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 
 import type { Genre, Platform } from '@rawg/shared'
 
-import type { GameQuery } from '@/features/games'
+import type { GameQuery } from '@/features/games/types'
 import { ALL_GENRES_LABEL, GenrePicker } from '@/features/genres'
-import {
-  ALL_PLATFORMS_LABEL,
-  createPlatformsQueryOptions,
-  PlatformPicker,
-} from '@/features/platforms'
+import { ALL_PLATFORMS_LABEL, PlatformPicker } from '@/features/platforms'
 import {
   Badge,
   Button,
@@ -167,7 +162,6 @@ export function FiltersDrawer({
   onSelectPlatform: (platform: Platform | null) => void
   onClearFilters: () => void
 }) {
-  const queryClient = useQueryClient()
   const [isOpen, setIsOpen] = useState(false)
   const [picker, setPicker] = useState<Picker | null>(null)
 
@@ -179,14 +173,6 @@ export function FiltersDrawer({
 
   const handleOpenChange = (nextOpen: boolean) => {
     setIsOpen(nextOpen)
-    if (nextOpen) {
-      // The platform list is only shown inside the nested drawer: load it upfront so the
-      // drawer opens without a spinner (desktop loads it with its select)
-      void queryClient
-        .query(createPlatformsQueryOptions({ options: { ordering: 'name' } }))
-        // Errors are swallowed: the drawer's own boundary shows and retries them
-        .catch(() => undefined)
-    }
   }
 
   return (

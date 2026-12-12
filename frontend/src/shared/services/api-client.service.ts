@@ -1,7 +1,7 @@
 import axios from 'axios'
 
-const apiClient = axios.create({
-  baseURL: '/api',
-})
+import { API_BASE_URL } from './api-endpoints'
 
-export { apiClient }
+export const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+})

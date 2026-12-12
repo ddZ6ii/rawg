@@ -3,6 +3,7 @@ import { memo, useId } from 'react'
 
 import type { Platform } from '@rawg/shared'
 
+import { paginatedPlatformsByName } from '@/features/platforms/data'
 import { createPlatformsQueryOptions } from '@/features/platforms/services'
 import { ALL_PLATFORMS_LABEL } from '@/features/platforms/utilities'
 import {
@@ -32,7 +33,10 @@ const SelectPlatform = memo(function SelectPlatform({
 }) {
   const triggerId = useId()
   const { data: platforms } = useSuspenseQuery(
-    createPlatformsQueryOptions({ options: { ordering: 'name' } }),
+    createPlatformsQueryOptions({
+      initialData: paginatedPlatformsByName,
+      options: { ordering: 'name' },
+    }),
   )
 
   if (platforms.length === 0) {

@@ -8,21 +8,21 @@ import {
   type GamesParams,
 } from '@rawg/shared'
 
-import { createHttpService } from '@/shared'
+import { API_ENDPOINTS, createHttpService } from '@/shared'
 
 const GAME_KEYS = {
   // Query keys
   all: ['games'] as const,
 }
 
-const gameService = createHttpService('/games')
+const gameService = createHttpService(API_ENDPOINTS.games)
 
 /**
  * Unlike other services, `select` receives the full paginated response (not
  * just `results`) so consumers can read `count`. Components sharing the same
  * `options` share one cached request, each selecting its own slice.
  */
-function createGamesQueryOptions<TData = GamesPaginatedResponse>({
+export function createGamesQueryOptions<TData = GamesPaginatedResponse>({
   options = {},
   select,
 }: {
@@ -48,5 +48,3 @@ function createGamesQueryOptions<TData = GamesPaginatedResponse>({
     select: (response) => (select ? select(response) : response) as TData,
   })
 }
-
-export { createGamesQueryOptions }

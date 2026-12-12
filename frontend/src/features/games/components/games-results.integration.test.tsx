@@ -1,25 +1,28 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { http } from 'msw/http'
+import { describe, expect, it } from 'vitest'
 
-import { EMPTY_GAME_QUERY } from '@/features/games/hooks'
-import { apiClient } from '@/shared/services/api-client.service'
-import {
-  createGame,
-  RenderWithProvider,
-  toPaginatedResponse,
-} from '@/tests/utilities'
+import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
+import { API_PATHS, paginated } from '@/tests/msw/handlers'
+import { server } from '@/tests/msw/server'
+import { createGame, RenderWithProvider } from '@/tests/utilities'
 
 import { GameGrid } from './game-grid'
 import { GamesResultsCount } from './games-results-count'
 
-// No service mock: exercises the real query options (key + select) so both
-// components must share a single request through the query cache.
-
-const response = toPaginatedResponse([createGame({ name: 'Portal 2' })], 1234)
-
+// Both components must share a single request through the query cache.
 describe('GamesResultsCount + GameGrid', () => {
   it('share a single request and render the same response', async () => {
-    const get = vi.spyOn(apiClient, 'get').mockResolvedValue({ data: response })
+    server.use(
+      http.get(
+        API_PATHS.games,
+        paginated([createGame({ name: 'Portal 2' })], 1234),
+      ),
+    )
+    let gamesRequestCount = 0
+    server.events.on('request:start', ({ request }) => {
+      if (new URL(request.url).pathname === API_PATHS.games) gamesRequestCount++
+    })
 
     render(
       <>
@@ -33,6 +36,6 @@ describe('GamesResultsCount + GameGrid', () => {
       await screen.findByText(`${(1234).toLocaleString()} results found`),
     ).toBeInTheDocument()
     expect(screen.getByText('Portal 2')).toBeInTheDocument()
-    expect(get).toHaveBeenCalledOnce()
+    expect(gamesRequestCount).toBe(1)
   })
 })

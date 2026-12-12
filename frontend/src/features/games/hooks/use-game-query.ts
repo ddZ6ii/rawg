@@ -1,18 +1,29 @@
-import { useCallback, useDeferredValue, useState } from 'react'
+import {
+  defaultStringifySearch,
+  getRouteApi,
+  useRouter,
+  type NavigateOptions,
+} from '@tanstack/react-router'
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 
 import type { GamesSortOrders, Genre, Platform } from '@rawg/shared'
 
 import type { GameQuery } from '@/features/games/types'
+import { toGameQuery, toGamesSearch } from '@/features/games/utilities'
 
-const EMPTY_GAME_QUERY: Readonly<GameQuery> = Object.freeze({
-  genre: null,
-  platform: null,
-  search: null,
-  ordering: null,
-})
+// Typed against the registered router without importing the route file, which
+// would create a circular import (the route renders the page that uses this hook)
+const gamesRoute = getRouteApi('/')
 
 /**
- * Owns the games filter state (genre, platform, search, ordering).
+ * Reads the Game query (genre, platform, search, ordering) from the URL and
+ * exposes setters that write it back.
  *
  * @returns
  * - `gameQuery`: the latest query, for controls that must reflect input
@@ -20,62 +31,113 @@ const EMPTY_GAME_QUERY: Readonly<GameQuery> = Object.freeze({
  * - `deferredGameQuery`: lags behind `gameQuery` while the matching data
  *   loads, for the grid and title so they keep showing previous results.
  * - `isPending`: `true` while `deferredGameQuery` hasn't caught up.
- * - Stable setters for each filter. Selecting a genre always sets it;
- *   `null` clears it.
+ * - Stable setters for each part; `null` clears it. Selecting a genre or
+ *   platform and sorting push a history entry. `setSearch` takes the typed
+ *   commits: one history entry per typing session (see
+ *   docs/adr/0001-game-query-in-the-url.md).
+ * - `clearSearch` removes the Search term in a new history entry and ends
+ *   the typing session.
  * - `clearFilters` resets genre and platform, keeping search and ordering.
+ * - `traversalKey`: changes on every Back/Forward. Used as the search box's
+ *   `key`, so a history move resets its draft and drops a pending commit,
+ *   even when the Search term is the same on both entries.
  */
-function useGameQuery() {
-  const [gameQuery, setGameQuery] = useState<GameQuery>(EMPTY_GAME_QUERY)
+export function useGameQuery() {
+  const navigate = gamesRoute.useNavigate()
+  const gamesSearch = gamesRoute.useSearch()
+  const router = useRouter()
+
+  // `useDeferredValue` compares by identity: a new object every render would
+  // trigger a background render each time and make `isPending` flash `true`
+  const gameQuery = useMemo(() => toGameQuery(gamesSearch), [gamesSearch])
   const deferredGameQuery = useDeferredValue(gameQuery)
 
-  // Setters return `prev` when nothing changes, so re-selecting the current
-  // value doesn't produce a new query (no transition, no scroll to top)
-  const selectGenre = useCallback((genre: Genre | null) => {
-    setGameQuery((prev) =>
-      genre?.id === prev.genre?.id ? prev : { ...prev, genre },
-    )
-  }, [])
+  const isPending = gameQuery !== deferredGameQuery
 
-  const selectPlatform = useCallback((platform: Platform | null) => {
-    setGameQuery((prev) =>
-      platform?.id === prev.platform?.id ? prev : { ...prev, platform },
-    )
-  }, [])
+  const [traversalKey, setTraversalKey] = useState(0)
+  useEffect(
+    () =>
+      router.history.subscribe(({ action }) => {
+        if (action.type === 'PUSH' || action.type === 'REPLACE') return
+        // Back/Forward/Go: remounts the search box, dropping a pending draft
+        setTraversalKey((key) => key + 1)
+      }),
+    [router],
+  )
 
-  const selectSortOrder = useCallback((ordering: GamesSortOrders | null) => {
-    setGameQuery((prev) =>
-      ordering === prev.ordering ? prev : { ...prev, ordering },
-    )
-  }, [])
+  // Applies `patch` to the Game query in the URL, through `toGamesSearch`.
+  // URLs are canonical (see the route's `beforeLoad`), so an unchanged string
+  // means an unchanged query: re-selecting the current value doesn't navigate,
+  // rerun the loader or scroll to the top
+  const updateGameQuery = useCallback(
+    (patch: Partial<GameQuery>, options: NavigateOptions = {}) => {
+      const { location } = router.state
+      const next = toGamesSearch({ ...toGameQuery(location.search), ...patch })
+      if (defaultStringifySearch(next) === location.searchStr) return
+      void navigate({ search: next, ...options })
+    },
+    [navigate, router],
+  )
 
-  const setSearch = useCallback((search: string | null) => {
-    setGameQuery((prev) =>
-      search === prev.search ? prev : { ...prev, search },
-    )
-  }, [])
+  const selectGenre = useCallback(
+    (genre: Genre | null) => {
+      updateGameQuery({ genre })
+    },
+    [updateGameQuery],
+  )
 
-  const clearFilters = useCallback(() => {
-    setGameQuery((prev) =>
-      prev.genre === null && prev.platform === null
-        ? prev
-        : {
-            ...prev,
-            genre: EMPTY_GAME_QUERY.genre,
-            platform: EMPTY_GAME_QUERY.platform,
+  const selectPlatform = useCallback(
+    (platform: Platform | null) => {
+      updateGameQuery({ platform })
+    },
+    [updateGameQuery],
+  )
+
+  const selectSortOrder = useCallback(
+    (ordering: GamesSortOrders | null) => {
+      updateGameQuery({ ordering })
+    },
+    [updateGameQuery],
+  )
+
+  const setSearch = useCallback(
+    (search: string | null) => {
+      const { location } = router.state
+      const inTypingSession = location.state.typingSession === true
+      updateGameQuery(
+        { search },
+        {
+          replace: inTypingSession, // first commit pushes, later ones replace
+          state: {
+            typingSession: true, // so Back into this entry continues the session
           },
-    )
-  }, [])
+        },
+      )
+    },
+    [router, updateGameQuery],
+  )
+
+  // A deliberate action, not a pause in typing: always pushes, and leaving
+  // the history state empty ends the typing session
+  const clearSearch = useCallback(() => {
+    updateGameQuery({ search: null })
+  }, [updateGameQuery])
+
+  // Filters are genre and platform only (see GLOSSARY.md)
+  const clearFilters = useCallback(() => {
+    updateGameQuery({ genre: null, platform: null })
+  }, [updateGameQuery])
 
   return {
     clearFilters,
+    clearSearch,
     deferredGameQuery,
     gameQuery,
-    isPending: gameQuery !== deferredGameQuery,
+    isPending,
     selectGenre,
     selectPlatform,
     selectSortOrder,
     setSearch,
+    traversalKey,
   }
 }
-
-export { EMPTY_GAME_QUERY, useGameQuery }

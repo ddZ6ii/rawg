@@ -18,6 +18,10 @@ _Avoid_: Using "filter" for search or sorting
 Free text that narrows the list to games whose name matches it. Cleared on its own, never by resetting the **Filters**.
 _Avoid_: Query, keyword
 
+**Typing session**:
+A run of typing in the search box that the browser history records as a single entry: Back returns to the view the user started typing from. Any other change to the **Game query**, or "Clear search", ends it; going Back to an entry it created resumes it.
+_Avoid_: Search session
+
 **Sort order**:
 The single order the listed games appear in. There is always exactly one; when none is chosen, it is relevance.
 _Avoid_: Ordering, sort filter

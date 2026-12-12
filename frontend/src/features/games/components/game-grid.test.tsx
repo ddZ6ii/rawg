@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { Game, GamesPaginatedResponse } from '@rawg/shared'
 
-import { EMPTY_GAME_QUERY } from '@/features/games/hooks'
 import { createGamesQueryOptions } from '@/features/games/services'
 import type { GameQuery } from '@/features/games/types'
+import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import {
   createGame,
   createGenre,

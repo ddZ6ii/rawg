@@ -1,9 +1,8 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import type { GamesSortOrders, Genre, Platform } from '@rawg/shared'
 
-import type { GameQuery } from '@/features/games'
-import { SearchInput } from '@/features/search'
+import type { GameQuery } from '@/features/games/types'
 import { SortMenu } from '@/features/sorting'
 import { useIsMobile } from '@/shared'
 
@@ -16,16 +15,15 @@ const TABLET_BREAKPOINT = 768
 
 export function MobileGamesToolbar({
   gameQuery,
-  isPending,
-  onSearch,
+  searchBox,
   onSelectGenre,
   onSelectPlatform,
   onSelectSortOrder,
   onClearFilters,
 }: {
   gameQuery: GameQuery
-  isPending: boolean
-  onSearch: (search: string | null) => void
+  /** The search box; its focus collapses the button labels on phones. */
+  searchBox: ReactNode
   onSelectGenre: (genre: Genre | null) => void
   onSelectPlatform: (platform: Platform | null) => void
   onSelectSortOrder: (ordering: GamesSortOrders | null) => void
@@ -50,7 +48,7 @@ export function MobileGamesToolbar({
           setIsSearchFocused(false)
         }}
       >
-        <SearchInput hideLabel isPending={isPending} onSearch={onSearch} />
+        {searchBox}
       </div>
 
       <FiltersDrawer

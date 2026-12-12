@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { GAMES_SEARCH_MAX_LENGTH } from '@rawg/shared'
+import { GAMES_SEARCH_TERM_MAX_LENGTH } from '@rawg/shared'
 
 import { RenderWithProvider } from '@/tests/utilities'
 
@@ -10,12 +10,23 @@ import { REMAINING_CHARS_THRESHOLD } from '../utilities'
 import { DEBOUNCE_DELAY_MS, SearchInput } from './search-input'
 
 function renderSearchInput(isPending?: boolean) {
+  const onClear = vi.fn()
   const onSearch = vi.fn()
   const view = render(
-    <SearchInput isPending={isPending} onSearch={onSearch} />,
+    <SearchInput
+      isPending={isPending}
+      value={null}
+      onClear={onClear}
+      onSearch={onSearch}
+    />,
     { wrapper: RenderWithProvider },
   )
-  return { ...view, onSearch, input: screen.getByTestId('search-input') }
+  return {
+    ...view,
+    onClear,
+    onSearch,
+    input: screen.getByTestId('search-input'),
+  }
 }
 
 // fireEvent is used instead of user.type because user.type hangs under fake
@@ -108,9 +119,17 @@ describe('SearchInput', () => {
   })
 
   it('keeps the input named "Search" when the label is hidden', () => {
-    render(<SearchInput hideLabel onSearch={vi.fn()} />, {
-      wrapper: RenderWithProvider,
-    })
+    render(
+      <SearchInput
+        hideLabel
+        value={null}
+        onClear={vi.fn()}
+        onSearch={vi.fn()}
+      />,
+      {
+        wrapper: RenderWithProvider,
+      },
+    )
 
     expect(screen.getByText('Search')).toHaveClass('sr-only')
     expect(
@@ -140,16 +159,18 @@ describe('SearchInput', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('clears the input, emits null and refocuses on clear', async () => {
+  // Clearing is its own action, not a typed commit of `null`
+  it('clears the input, calls onClear and refocuses on clear', async () => {
     const user = userEvent.setup()
-    const { input, onSearch } = renderSearchInput()
+    const { input, onClear, onSearch } = renderSearchInput()
 
     await user.type(input, 'zelda')
     await user.click(screen.getByRole('button', { name: 'Clear search' }))
 
     expect(input).toHaveValue('')
     expect(input).toHaveFocus()
-    expect(onSearch).toHaveBeenCalledExactlyOnceWith(null)
+    expect(onClear).toHaveBeenCalledOnce()
+    expect(onSearch).not.toHaveBeenCalled()
   })
 
   // Touch Safari doesn't focus a tapped button: without this, the input
@@ -168,18 +189,53 @@ describe('SearchInput', () => {
 
   it('drops a pending typed term on clear', () => {
     vi.useFakeTimers()
-    const { input, onSearch } = renderSearchInput()
+    const { input, onClear, onSearch } = renderSearchInput()
 
     type(input, 'zel')
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
     vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
 
-    expect(onSearch).toHaveBeenCalledExactlyOnceWith(null)
+    expect(onClear).toHaveBeenCalledOnce()
+    expect(onSearch).not.toHaveBeenCalled()
+  })
+
+  describe('committed value', () => {
+    it('never overwrites a keystroke typed while its last commit echoes back', () => {
+      vi.useFakeTimers()
+      const { input, onClear, onSearch, rerender } = renderSearchInput()
+
+      type(input, 'zel')
+      vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+      expect(onSearch).toHaveBeenLastCalledWith('zel')
+      // A keystroke lands before the URL catches up with 'zel'
+      type(input, 'zeld')
+      rerender(
+        <SearchInput value="zel" onClear={onClear} onSearch={onSearch} />,
+      )
+
+      expect(input).toHaveValue('zeld')
+    })
+
+    it('resyncs the draft when the value changes from outside', () => {
+      vi.useFakeTimers()
+      const { input, onClear, onSearch, rerender } = renderSearchInput()
+
+      type(input, 'zelda')
+      vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+      rerender(
+        <SearchInput value="zelda" onClear={onClear} onSearch={onSearch} />,
+      )
+      rerender(
+        <SearchInput value="mario" onClear={onClear} onSearch={onSearch} />,
+      )
+
+      expect(input).toHaveValue('mario')
+    })
   })
 
   describe('validation', () => {
-    const tooLong = 'a'.repeat(GAMES_SEARCH_MAX_LENGTH + 1)
-    const maxLength = 'a'.repeat(GAMES_SEARCH_MAX_LENGTH)
+    const tooLong = 'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH + 1)
+    const maxLength = 'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH)
 
     it('accepts a term at the max length', () => {
       vi.useFakeTimers()
@@ -202,7 +258,7 @@ describe('SearchInput', () => {
       expect(input).toHaveValue(tooLong)
       expect(input).toHaveAttribute('aria-invalid', 'true')
       expect(screen.getByRole('alert')).toHaveTextContent(
-        `Search must be ${String(GAMES_SEARCH_MAX_LENGTH)} characters or fewer`,
+        `Search must be ${String(GAMES_SEARCH_TERM_MAX_LENGTH)} characters or fewer`,
       )
       expect(onSearch).not.toHaveBeenCalled()
     })
@@ -256,7 +312,7 @@ describe('SearchInput', () => {
   describe('character counter', () => {
     const counter = () => screen.getByTestId('search-char-counter')
     const nearLimit = 'a'.repeat(
-      GAMES_SEARCH_MAX_LENGTH - REMAINING_CHARS_THRESHOLD,
+      GAMES_SEARCH_TERM_MAX_LENGTH - REMAINING_CHARS_THRESHOLD,
     )
     const thresholdLeft = `${String(REMAINING_CHARS_THRESHOLD)} characters left`
 
@@ -275,7 +331,7 @@ describe('SearchInput', () => {
       type(input, nearLimit)
 
       expect(counter()).toHaveTextContent(
-        `${String(nearLimit.length)}/${String(GAMES_SEARCH_MAX_LENGTH)}`,
+        `${String(nearLimit.length)}/${String(GAMES_SEARCH_TERM_MAX_LENGTH)}`,
       )
       expect(counter()).toHaveTextContent(thresholdLeft)
       expect(input).toHaveAttribute('aria-describedby', counter().id)
@@ -284,7 +340,7 @@ describe('SearchInput', () => {
     it('uses the singular for one character left', () => {
       const { input } = renderSearchInput()
 
-      type(input, 'a'.repeat(GAMES_SEARCH_MAX_LENGTH - 1))
+      type(input, 'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH - 1))
 
       expect(counter()).toHaveTextContent('1 character left')
     })
@@ -303,7 +359,7 @@ describe('SearchInput', () => {
     it('hides the counter once over the limit', () => {
       const { input } = renderSearchInput()
 
-      type(input, 'a'.repeat(GAMES_SEARCH_MAX_LENGTH + 1))
+      type(input, 'a'.repeat(GAMES_SEARCH_TERM_MAX_LENGTH + 1))
 
       expect(counter()).toBeEmptyDOMElement()
       expect(screen.getByRole('alert')).toBeInTheDocument()

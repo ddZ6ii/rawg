@@ -8,7 +8,8 @@ import { createGenresQueryOptions } from './genre.service'
 
 const { getAllMock } = vi.hoisted(() => ({ getAllMock: vi.fn() }))
 
-vi.mock('@/shared/services', () => ({
+vi.mock('@/shared/services', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/shared/services')>()),
   createHttpService: () => ({ getAll: getAllMock }),
 }))
 

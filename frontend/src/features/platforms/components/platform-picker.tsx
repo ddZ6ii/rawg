@@ -3,6 +3,7 @@ import { Gamepad2, Layers } from 'lucide-react'
 
 import type { Platform } from '@rawg/shared'
 
+import { paginatedPlatformsByName } from '@/features/platforms/data'
 import { createPlatformsQueryOptions } from '@/features/platforms/services'
 import {
   ALL_PLATFORMS_LABEL,
@@ -18,7 +19,10 @@ export function PlatformPicker({
   onSelectPlatform: (nextPlatform: Platform | null) => void
 }) {
   const { data: platforms } = useSuspenseQuery(
-    createPlatformsQueryOptions({ options: { ordering: 'name' } }),
+    createPlatformsQueryOptions({
+      initialData: paginatedPlatformsByName,
+      options: { ordering: 'name' },
+    }),
   )
 
   if (platforms.length === 0) {

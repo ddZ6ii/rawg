@@ -5,13 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Genre, Platform } from '@rawg/shared'
 
-import type { GameQuery } from '@/features/games'
-import { createGenresQueryOptions } from '@/features/genres/services'
-import { createPlatformsQueryOptions } from '@/features/platforms/services'
+import type { GameQuery } from '@/features/games/types'
+import { createGenresQueryOptions } from '@/features/genres'
+import { createPlatformsQueryOptions } from '@/features/platforms'
+import { SearchInput } from '@/features/search'
 import {
   createGenre,
   createPlatform,
   RenderWithProvider,
+  setViewportWidth,
 } from '@/tests/utilities'
 
 import { MobileGamesToolbar } from './mobile-games-toolbar'
@@ -33,26 +35,8 @@ const EMPTY_QUERY: GameQuery = {
   ordering: null,
 }
 
-/** Makes `max-width` media queries match as if the viewport were `width`. */
-function setViewportWidth(width: number) {
-  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
-    const maxWidth = /max-width:\s*(\d+)px/.exec(query)?.[1]
-    return {
-      matches: maxWidth !== undefined && width <= Number(maxWidth),
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }
-  })
-}
-
 function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
   const handlers = {
-    onSearch: vi.fn(),
     onSelectGenre: vi.fn(),
     onSelectPlatform: vi.fn(),
     onSelectSortOrder: vi.fn(),
@@ -61,7 +45,14 @@ function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
   render(
     <MobileGamesToolbar
       gameQuery={{ ...EMPTY_QUERY, ...gameQuery }}
-      isPending={false}
+      searchBox={
+        <SearchInput
+          hideLabel
+          value={null}
+          onClear={vi.fn()}
+          onSearch={vi.fn()}
+        />
+      }
       {...handlers}
     />,
     { wrapper: RenderWithProvider },
@@ -84,12 +75,14 @@ describe('MobileGamesToolbar', () => {
       queryOptions({
         queryKey: ['genres', 'test'],
         queryFn: () => Promise.resolve([action] as Genre[]),
+        initialData: [action] as Genre[],
       }) as unknown as ReturnType<typeof createGenresQueryOptions>,
     )
     vi.mocked(createPlatformsQueryOptions).mockReturnValue(
       queryOptions({
         queryKey: ['platforms', 'test'],
         queryFn: () => Promise.resolve([pc] as Platform[]),
+        initialData: [pc] as Platform[],
       }) as unknown as ReturnType<typeof createPlatformsQueryOptions>,
     )
   })
@@ -225,30 +218,6 @@ describe('MobileGamesToolbar', () => {
           within(drawer).getByRole('button', { name: /^platform/i }),
         ).toHaveFocus()
       })
-    })
-
-    it('load the platform list as soon as the drawer opens', async () => {
-      const queryFn = vi.fn(() => Promise.resolve([pc] as Platform[]))
-      vi.mocked(createPlatformsQueryOptions).mockReturnValue(
-        queryOptions({
-          queryKey: ['platforms', 'prefetch-test'],
-          queryFn,
-        }) as unknown as ReturnType<typeof createPlatformsQueryOptions>,
-      )
-      const user = userEvent.setup()
-      renderToolbar()
-
-      await user.click(filtersButton())
-
-      await waitFor(() => {
-        expect(queryFn).toHaveBeenCalledOnce()
-      })
-      expect(createPlatformsQueryOptions).toHaveBeenCalledWith({
-        options: { ordering: 'name' },
-      })
-      expect(
-        screen.queryByRole('dialog', { name: 'Platform' }),
-      ).not.toBeInTheDocument()
     })
 
     it('name the button with the active filter count', () => {

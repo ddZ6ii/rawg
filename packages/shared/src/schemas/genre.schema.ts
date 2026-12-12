@@ -10,6 +10,7 @@ const GenreSchema = z.object({
     z.nullable(z.union([z.url(), z.literal('')])),
     z.transform((v) => (v === '' ? null : v)),
   ),
+  slug: z.string(),
 })
 
 const GenresParamsSchema = z.object({

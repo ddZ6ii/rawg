@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { EMPTY_GAME_QUERY } from '@/features/games/hooks'
+import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import { createGenre, createPlatform } from '@/tests/utilities'
 
 import { toGamesParams } from './to-games-params'

@@ -22,7 +22,7 @@ const { dependencies: frontendDependencies } = JSON.parse(
 const reactVersion = frontendDependencies.react.replace(/^[\^~]/, '')
 
 export default defineConfig([
-  globalIgnores(['**/dist', '**/coverage']),
+  globalIgnores(['**/dist', '**/coverage', 'frontend/src/routeTree.gen.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -60,6 +60,25 @@ export default defineConfig([
           checksVoidReturn: {
             attributes: false,
           },
+        },
+      ],
+      // TanStack Router control flow relies on throwing `redirect()` and
+      // `notFound()`, which return non-Error objects.
+      '@typescript-eslint/only-throw-error': [
+        'error',
+        {
+          allow: [
+            {
+              from: 'package',
+              package: '@tanstack/router-core',
+              name: 'Redirect',
+            },
+            {
+              from: 'package',
+              package: '@tanstack/router-core',
+              name: 'NotFoundError',
+            },
+          ],
         },
       ],
       // Allow unused variables only when prefixed with '_'.

@@ -1,6 +1,0 @@
-export { GamesFilters } from './games-filters'
-export { GamesHeading } from './games-heading'
-export { GamesResults } from './games-results'
-export { GenresPanel } from './genres-panel'
-export { MobileGamesToolbar } from './mobile-games-toolbar'
-export { NavBar } from './navbar'
