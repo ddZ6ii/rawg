@@ -19,8 +19,15 @@ esac
 
 cd "$CLAUDE_PROJECT_DIR" || exit 0
 
-# Direct binaries: npx adds ~0.2 s per call just to find them.
+# Direct binaries: npx adds ~0.2 s per call just to find them, and without a
+# TTY it would silently download a missing package, skipping the lockfile.
 bin=node_modules/.bin
+
+if [ ! -x "$bin/prettier" ] || [ ! -x "$bin/eslint" ]; then
+  # Exit 1: a notice for the user, who has to install them, not the agent.
+  echo "format-edited-file: dependencies are not installed, run \`pnpm install\`" >&2
+  exit 1
+fi
 
 if ! out=$("$bin/prettier" --write --ignore-unknown -- "$file" 2>&1 >/dev/null); then
   echo "Prettier failed on $file:" >&2
