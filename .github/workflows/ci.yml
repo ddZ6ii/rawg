@@ -73,6 +73,9 @@ jobs:
       - name: Audit dependencies
         run: pnpm dlx audit-ci@7.1.0 --config .audit-ci.json # pin the version explicitly — an unpinned "latest" could silently turn a green branch red on an upstream release
 
+      - name: Audit all dependencies, dev included (critical only)
+        run: pnpm dlx audit-ci@7.1.0 --config .audit-ci.dev.json
+
   test:
     needs: [code-quality, audit-actions, check-licences, audit-deps]
     runs-on: ubuntu-latest

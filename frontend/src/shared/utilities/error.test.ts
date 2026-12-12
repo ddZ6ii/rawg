@@ -1,4 +1,4 @@
-import type { AxiosError } from 'axios'
+import { AxiosError, type AxiosResponse } from 'axios'
 import { describe, expect, it } from 'vitest'
 import * as z from 'zod/mini'
 
@@ -7,10 +7,11 @@ import { HttpError, ValidationError } from '@/shared/services'
 import { getErrorMessage, isRetryableError } from './error'
 
 function createHttpError(status?: number): HttpError {
-  return new HttpError({
-    message: 'Request failed',
-    response: status === undefined ? undefined : { status },
-  } as AxiosError)
+  const response =
+    status === undefined ? undefined : ({ status } as AxiosResponse)
+  return new HttpError(
+    new AxiosError('Request failed', undefined, undefined, undefined, response),
+  )
 }
 
 function createValidationError(): ValidationError {

@@ -36,10 +36,11 @@ The two are complementary: Dependabot helps you fix issues proactively; the CI j
 
 [`audit-ci`](https://github.com/IBM/audit-ci) — a CI-focused wrapper around `pnpm audit` (npm advisory database)
 
-Run via `pnpm dlx` with no extra installation (consistent with the existing `check-licences` job pattern):
+Run via `pnpm dlx` with no extra installation (consistent with the existing `check-licences` job pattern), once per config:
 
 ```sh
-pnpm dlx audit-ci@7.1.0 --config .audit-ci.json
+pnpm dlx audit-ci@7.1.0 --config .audit-ci.json      # production deps, high + critical
+pnpm dlx audit-ci@7.1.0 --config .audit-ci.dev.json  # all deps (dev included), critical only
 ```
 
 Chosen over raw `pnpm audit` for one reason:
@@ -50,9 +51,16 @@ Chosen over raw `pnpm audit` for one reason:
 
 ### <a id="scope"></a>Scope
 
-DevDependencies are excluded: they never ship to users, so a vulnerability in a test runner or build tool poses no direct user risk and would generate noise without reducing real exposure
+`audit-deps` runs two audits:
 
-> ℹ️ **Scoping mechanism:** `audit-ci` has no `production` config key — it never existed, for any package manager. The real mechanism is `"skip-dev": true` in `.audit-ci.json`, which (combined with `"package-manager": "pnpm"`) makes audit-ci internally append `--prod` to the underlying `pnpm audit` call
+| Config               | Dependencies      | Gate            | Why                                                                                          |
+| -------------------- | ----------------- | --------------- | -------------------------------------------------------------------------------------------- |
+| `.audit-ci.json`     | production only   | high + critical | What ships to users. Strict gate                                                             |
+| `.audit-ci.dev.json` | all, dev included | critical only   | Dev tooling runs in CI with secrets (semantic-release holds a GitHub token in `release.yml`) |
+
+DevDependencies never ship to users, so most of their advisories (ReDoS in a glob matcher, a bug in an HTTP client the tooling never points at untrusted input) are noise for this repo. Gating them at `high` would turn every dev-tooling advisory into a red build. They are not harmless, though: with no gate at all, alerts built up unseen until [#92](https://github.com/ddZ6ii/rawg/issues/92), including critical JS injection in `handlebars` pulled in by semantic-release. The second audit blocks only `critical`, which catches that class without the noise. High and lower dev-only advisories stay visible as Dependabot alerts
+
+> ℹ️ **Scoping mechanism:** `audit-ci` has no `production` config key. `.audit-ci.json` passes `"extra-args": ["--prod"]` to the underlying `pnpm audit` call. `.audit-ci.dev.json` passes neither, so it audits the whole tree
 
 ### <a id="severity-gate"></a>Severity gate
 
@@ -80,14 +88,14 @@ There is no dependency between linting and auditing deps — running them in par
 
 ### <a id="allowlist--handling-known-false-positives"></a>Allowlist — handling known false positives
 
-When a vulnerability has no available fix and the risk has been consciously accepted, add its advisory ID to `.audit-ci.json`:
+When a vulnerability has no available fix and the risk has been consciously accepted, add its advisory ID to the `allowlist` of the config that flags it (`.audit-ci.json` or `.audit-ci.dev.json`):
 
 ```json
 {
   "high": true,
+  "allowlist": ["GHSA-xxxx-xxxx-xxxx"],
   "package-manager": "pnpm",
-  "skip-dev": true,
-  "allowlist": ["GHSA-xxxx-xxxx-xxxx"]
+  "extra-args": ["--prod"]
 }
 ```
 
@@ -109,28 +117,32 @@ This keeps the allowlist auditable via version history
 
 ### <a id="local-audit"></a>Local audit
 
-You can audit locally your dependencies (instead of waiting to see the CI output) by running the command:
+You can audit locally your dependencies (instead of waiting to see the CI output) by running the commands:
 
 ```sh
 pnpm dlx audit-ci@7.1.0 --config .audit-ci.json
+pnpm dlx audit-ci@7.1.0 --config .audit-ci.dev.json
 ```
 
 If audit-ci is properly configured, the output should be the **same** as running:
 
 ```sh
 pnpm audit --audit-level high --prod
+pnpm audit --audit-level critical
 ```
 
 ### <a id="fixing-a-vulnerability"></a>Fixing a vulnerability
 
 If security issues are found, try to update your dependencies via `pnpm update <your-package-name>`
 
-If a simple update does not fix all the issues, use **overrides** to force versions that are not vulnerable. For instance, if `lodash@<2.1.0` is vulnerable, use this overrides to force `lodash@^2.1.0` by running `pnpm audit --fix`. This will automatically create the `pnpm-workspace.yaml file`:
+If a simple update does not fix all the issues, use **overrides** to force versions that are not vulnerable. For instance, if `lodash@<2.1.0` is vulnerable, use this overrides to force `lodash@^2.1.0` by running `pnpm audit --fix`. This writes to `pnpm-workspace.yaml`:
 
 ```yaml
 overrides:
-  'lodash@<2.1.0': '^2.1.0'
+  'lodash@<2.1.0': '^2.1.0' # GHSA-xxxx-xxxx-xxxx — prototype pollution, pulled in by some-dev-tool
 ```
+
+Give every override a comment naming the advisory and what pulls the package in. Overrides go stale: once upstream releases a fix, a normal update resolves a patched version anyway. Remove them when that happens. To check, resolve a lockfile from scratch without the override (copy the manifests and `pnpm-workspace.yaml` to a temp folder, drop the override, run `pnpm install --lockfile-only`, then `pnpm audit`). A plain `pnpm install` is not enough: it keeps the versions already in `pnpm-lock.yaml`
 
 ## <a id="dependabot"></a>🤖 Dependabot
 
@@ -158,8 +170,6 @@ Dependabot scans `package.json` and `pnpm-lock.yaml` weekly and **automatically*
 
 ### <a id="github-configuration"></a>GitHub configuration
 
-> ⚠️ **Target state, not current state:** this is the recommended configuration for repo-level Dependabot settings. As of now, **Dependabot alerts** and **Dependabot security updates** have **not** been enabled — this is the outstanding manual step called out in [the README's Dependabot summary](../README.md#cicd). Until a human enables them in the settings page below, `npm`/`docker` get zero Dependabot PRs at all (routine version updates are capped at `0` by `dependabot.yml`, and security updates aren't switched on yet to fill the gap)
-
 #### General
 
 _Settings → General → Security → Advanced Security_
@@ -167,9 +177,9 @@ _Settings → General → Security → Advanced Security_
 The following options should be enabled:
 
 - ✅ Dependency graph
-- ⬜ Dependabot alerts — **not yet enabled**
+- ✅ Dependabot alerts
 - ✅ Dismiss low-impact alerts for development-scoped dependencies
-- ⬜ Dependabot security update — **not yet enabled**
+- ✅ Dependabot security update
 - ✅ Grouped security updates
 - ✅ Protection rules threshold
   - Security alert security level: **High or higher**
