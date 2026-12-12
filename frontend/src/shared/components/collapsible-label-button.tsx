@@ -31,6 +31,17 @@ type CollapsibleLabelButtonProps = Omit<
 }
 
 /**
+ * `Button` that ignores `aria-describedby`. Use as the `TooltipTrigger` child
+ * when the tooltip only repeats the button's accessible name.
+ */
+function UndescribedButton({
+  'aria-describedby': _,
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  return <Button {...props} />
+}
+
+/**
  * Button with an icon and a text label that can collapse to icon-only
  * (animated). While collapsed, a tooltip shows `name` on keyboard focus or
  * mouse hover; never on touch or pointer focus.
@@ -51,15 +62,16 @@ export function CollapsibleLabelButton({
   return (
     <Tooltip open={!showLabel && (hasKeyboardFocus || isHovered)}>
       <TooltipTrigger asChild>
-        <Button
+        <UndescribedButton
+          // The tooltip repeats the accessible name, so drop the tooltip id
+          // Radix adds to `aria-describedby`. Slot merges that prop instead of
+          // letting the child override it, hence a wrapper, not `={undefined}`.
           type="button"
           variant="outline"
           aria-label={name}
           data-show-label={showLabel}
           className={cn('h-10 gap-0 px-2.5', className)}
           {...props}
-          // The tooltip repeats the accessible name: drop Radix's description link
-          aria-describedby={undefined}
           onFocus={() => {
             setHasKeyboardFocus(isKeyboardInput())
           }}
@@ -86,7 +98,7 @@ export function CollapsibleLabelButton({
             {label}
           </span>
           {children}
-        </Button>
+        </UndescribedButton>
       </TooltipTrigger>
       <TooltipContent side="bottom">{name}</TooltipContent>
     </Tooltip>
