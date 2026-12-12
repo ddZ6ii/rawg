@@ -8,7 +8,7 @@ import { useGameQuery } from './use-game-query'
 
 // Selection, URL sync and pending state are covered by the route tests
 // (routes/-index.test.tsx). These cover what the route tests can't observe:
-// setter identity, and setters that must not navigate or produce a new query.
+// actions identity, and actions that must not navigate or produce a new query.
 
 const pc = createPlatform({ id: 1, name: 'PC', slug: 'pc' })
 
@@ -21,22 +21,17 @@ function renderGameQuery(url = '/') {
 
 describe('useGameQuery', () => {
   // Memoized controls (GenreList, SelectPlatform, SortMenu, SortSelector)
-  // re-render needlessly if a setter changes identity
-  it('returns stable setters across renders and navigations', async () => {
+  // re-render needlessly if `actions` or one of its members changes identity
+  it('returns the same actions across renders and navigations', async () => {
     const { result, router } = await renderGameQuery()
-    const first = result.current
+    const { actions } = result.current
 
     act(() => {
-      result.current.setSearch('zelda')
+      result.current.actions.setSearch('zelda')
     })
     await act(() => router.navigate({ to: '/', search: { genre: 'action' } }))
 
-    expect(result.current.selectGenre).toBe(first.selectGenre)
-    expect(result.current.selectPlatform).toBe(first.selectPlatform)
-    expect(result.current.selectSortOrder).toBe(first.selectSortOrder)
-    expect(result.current.setSearch).toBe(first.setSearch)
-    expect(result.current.clearSearch).toBe(first.clearSearch)
-    expect(result.current.clearFilters).toBe(first.clearFilters)
+    expect(result.current.actions).toBe(actions)
   })
 
   // The router merges the raw URL params under the validated ones. If the
@@ -56,7 +51,7 @@ describe('useGameQuery', () => {
       const { result, router } = await renderGameQuery('/?genre=action')
 
       act(() => {
-        result.current.setSearch('zelda')
+        result.current.actions.setSearch('zelda')
       })
 
       await waitFor(() => {
@@ -73,13 +68,13 @@ describe('useGameQuery', () => {
       const { result, router } = await renderGameQuery('/')
 
       act(() => {
-        result.current.setSearch('zel')
+        result.current.actions.setSearch('zel')
       })
       await waitFor(() => {
         expect(router.state.location.search).toEqual({ search: 'zel' })
       })
       act(() => {
-        result.current.setSearch('zelda')
+        result.current.actions.setSearch('zelda')
       })
 
       await waitFor(() => {
@@ -92,19 +87,19 @@ describe('useGameQuery', () => {
       const { result, router } = await renderGameQuery('/')
 
       act(() => {
-        result.current.setSearch('zelda')
+        result.current.actions.setSearch('zelda')
       })
       await waitFor(() => {
         expect(router.state.location.search).toEqual({ search: 'zelda' })
       })
       act(() => {
-        result.current.selectSortOrder('name')
+        result.current.actions.selectSortOrder('name')
       })
       await waitFor(() => {
         expect(router.history.length).toBe(3)
       })
       act(() => {
-        result.current.setSearch('mario')
+        result.current.actions.setSearch('mario')
       })
 
       await waitFor(() => {
@@ -122,7 +117,7 @@ describe('useGameQuery', () => {
       const { result, router } = await renderGameQuery('/?search=zelda')
 
       act(() => {
-        result.current.setSearch(null)
+        result.current.actions.setSearch(null)
       })
 
       await waitFor(() => {
@@ -136,13 +131,13 @@ describe('useGameQuery', () => {
       const { result, router } = await renderGameQuery('/')
 
       act(() => {
-        result.current.setSearch('zelda')
+        result.current.actions.setSearch('zelda')
       })
       await waitFor(() => {
         expect(router.state.location.search).toEqual({ search: 'zelda' })
       })
       act(() => {
-        result.current.setSearch(null)
+        result.current.actions.setSearch(null)
       })
 
       await waitFor(() => {
@@ -159,7 +154,7 @@ describe('useGameQuery', () => {
       const { result, router } = await renderGameQuery('/?search=zelda')
 
       act(() => {
-        result.current.clearSearch()
+        result.current.actions.clearSearch()
       })
 
       await waitFor(() => {
@@ -173,13 +168,13 @@ describe('useGameQuery', () => {
       const { result, router } = await renderGameQuery('/')
 
       act(() => {
-        result.current.setSearch('zelda')
+        result.current.actions.setSearch('zelda')
       })
       await waitFor(() => {
         expect(router.state.location.search).toEqual({ search: 'zelda' })
       })
       act(() => {
-        result.current.clearSearch()
+        result.current.actions.clearSearch()
       })
 
       await waitFor(() => {
@@ -192,19 +187,19 @@ describe('useGameQuery', () => {
       const { result, router } = await renderGameQuery('/')
 
       act(() => {
-        result.current.setSearch('zelda')
+        result.current.actions.setSearch('zelda')
       })
       await waitFor(() => {
         expect(router.state.location.search).toEqual({ search: 'zelda' })
       })
       act(() => {
-        result.current.clearSearch()
+        result.current.actions.clearSearch()
       })
       await waitFor(() => {
         expect(router.history.length).toBe(3)
       })
       act(() => {
-        result.current.setSearch('mario')
+        result.current.actions.setSearch('mario')
       })
 
       await waitFor(() => {
@@ -219,7 +214,7 @@ describe('useGameQuery', () => {
       const location = router.history.location
 
       act(() => {
-        result.current.clearSearch()
+        result.current.actions.clearSearch()
       })
       await settle()
 
@@ -234,7 +229,7 @@ describe('useGameQuery', () => {
     const location = router.history.location
 
     act(() => {
-      result.current.setSearch('zelda')
+      result.current.actions.setSearch('zelda')
     })
     await settle()
 
@@ -248,7 +243,7 @@ describe('useGameQuery', () => {
     const location = router.history.location
 
     act(() => {
-      result.current.selectPlatform({ ...pc })
+      result.current.actions.selectPlatform({ ...pc })
     })
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
 
@@ -261,7 +256,7 @@ describe('useGameQuery', () => {
     const location = router.history.location
 
     act(() => {
-      result.current.selectSortOrder('name')
+      result.current.actions.selectSortOrder('name')
     })
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
 
@@ -274,8 +269,8 @@ describe('useGameQuery', () => {
     const location = router.history.location
 
     act(() => {
-      result.current.selectSortOrder(null)
-      result.current.selectPlatform(null)
+      result.current.actions.selectSortOrder(null)
+      result.current.actions.selectPlatform(null)
     })
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
 
@@ -288,7 +283,7 @@ describe('useGameQuery', () => {
     const before = result.current.gameQuery
 
     act(() => {
-      result.current.clearFilters()
+      result.current.actions.clearFilters()
     })
 
     expect(result.current.gameQuery).toBe(before)

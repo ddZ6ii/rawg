@@ -562,6 +562,33 @@ describe('/', () => {
         expect(router.state.location.search).toEqual({ search: 'zelda' })
         expect(requests.at(-1)?.get('search')).toBe('zelda')
       })
+
+      // The draft lives only in the search box: it survives because the box
+      // stays mounted across layouts, and its pending commit still lands
+      it.each([
+        ['desktop to mobile', 1024, 390],
+        ['mobile to desktop', 390, 1024],
+      ])(
+        'keeps the uncommitted draft from %s',
+        async (_, fromWidth, toWidth) => {
+          const resize = mockResizableViewport(fromWidth)
+          const requests = trackGamesRequests()
+          const user = userEvent.setup()
+          const { router } = renderWithRouter('/')
+
+          await user.type(await findSearchBox(), 'zelda')
+          expect(router.state.location.searchStr).toBe('')
+
+          resize(toWidth)
+
+          expect(searchBox()).toHaveValue('zelda')
+          expect(searchBox()).toHaveFocus()
+          await waitFor(() => {
+            expect(router.state.location.search).toEqual({ search: 'zelda' })
+          })
+          expect(requests.at(-1)?.get('search')).toBe('zelda')
+        },
+      )
     })
   })
 })

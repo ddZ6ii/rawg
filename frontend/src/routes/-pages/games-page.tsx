@@ -1,42 +1,17 @@
 import {
-  GamesFilters,
   GamesHeading,
   GamesResults,
-  MobileGamesToolbar,
+  GamesToolbar,
   useGameQuery,
 } from '@/features/games'
 import { GenresPanel } from '@/features/genres'
-import { SearchInput } from '@/features/search'
 import { AppBody, AppMain, AppSidebar, AppToolbar } from '@/routes/-components'
 import { useIsMobile } from '@/shared'
 
 export function GamesPage() {
   const isMobile = useIsMobile()
-
-  const {
-    gameQuery,
-    deferredGameQuery,
-    isPending,
-    selectGenre,
-    selectPlatform,
-    selectSortOrder,
-    setSearch,
-    clearSearch,
-    clearFilters,
-    traversalKey,
-  } = useGameQuery()
-
-  // Keyed on Back/Forward so a move resets the draft and drops a pending commit
-  const searchBox = (
-    <SearchInput
-      key={traversalKey}
-      hideLabel={isMobile}
-      isPending={isPending}
-      value={gameQuery.search}
-      onClear={clearSearch}
-      onSearch={setSearch}
-    />
-  )
+  const { actions, gameQuery, deferredGameQuery, isPending, traversalKey } =
+    useGameQuery()
 
   return (
     <AppBody>
@@ -44,31 +19,19 @@ export function GamesPage() {
         <AppSidebar>
           <GenresPanel
             selectedGenre={gameQuery.genre}
-            onSelectGenre={selectGenre}
+            onSelectGenre={actions.selectGenre}
           />
         </AppSidebar>
       )}
 
       <AppMain>
         <AppToolbar>
-          {isMobile ? (
-            <MobileGamesToolbar
-              gameQuery={gameQuery}
-              searchBox={searchBox}
-              onSelectGenre={selectGenre}
-              onSelectPlatform={selectPlatform}
-              onSelectSortOrder={selectSortOrder}
-              onClearFilters={clearFilters}
-            />
-          ) : (
-            <GamesFilters
-              gameQuery={gameQuery}
-              searchBox={searchBox}
-              onSelectPlatform={selectPlatform}
-              onSelectSortOrder={selectSortOrder}
-            />
-          )}
-
+          <GamesToolbar
+            actions={actions}
+            gameQuery={gameQuery}
+            isPending={isPending}
+            traversalKey={traversalKey}
+          />
           <GamesHeading gameQuery={deferredGameQuery} />
         </AppToolbar>
 

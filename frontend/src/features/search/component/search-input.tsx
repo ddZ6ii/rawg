@@ -52,7 +52,7 @@ function SearchInput({
   }, DEBOUNCE_DELAY_MS)
   const [error, setError] = useState<string | null>(null)
 
-  const [draft, setDraft] = useState<string>(value ?? '') // a fresh mount (layout switch) starts from the URL
+  const [draft, setDraft] = useState<string>(value ?? '') // a fresh mount (Back/Forward) starts from the URL
   const [prevValue, setPrevValue] = useState(value)
 
   // Adjusted during render, not in an effect, so no frame shows a stale draft.
