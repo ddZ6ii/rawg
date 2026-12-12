@@ -1,9 +1,9 @@
+import '@testing-library/jest-dom/vitest'
+
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, expect, vi } from 'vitest'
 
 import { server } from '@/tests/msw/server'
-
-import '@testing-library/jest-dom/vitest'
 
 // ---------------------------------------------------------------------------
 // Browser APIs missing from jsdom

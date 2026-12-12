@@ -13,32 +13,31 @@ import { cache } from '../lib/cache.js'
 import { rawgClient } from '../lib/rawg-client.js'
 import { stripApiKey } from '../utilities/strip-api-key.js'
 
-const router: RouterType = Router()
+export const genresRouter: RouterType = Router().get(
+  '/genres',
+  async (req, res) => {
+    const cacheKey = req.originalUrl
+    const cached = cache.get(cacheKey)
+    if (cached) {
+      res.json(cached)
+      return
+    }
 
-router.get('/genres', async (req, res) => {
-  const cacheKey = req.originalUrl
-  const cached = cache.get(cacheKey)
-  if (cached) {
-    res.json(cached)
-    return
-  }
+    const parsedQuery = z.safeParse(GenresParamsSchema, req.query)
+    if (!parsedQuery.success) {
+      throw new InvalidInputError(parsedQuery.error, 'Invalid query parameters')
+    }
 
-  const parsedQuery = z.safeParse(GenresParamsSchema, req.query)
-  if (!parsedQuery.success) {
-    throw new InvalidInputError(parsedQuery.error, 'Invalid query parameters')
-  }
+    const { data } = await rawgClient.get<GenresPaginatedResponse>('/genres', {
+      params: parsedQuery.data,
+    })
+    const parsed = z.parse(PaginatedResponseSchema(GenreSchema), data)
 
-  const { data } = await rawgClient.get<GenresPaginatedResponse>('/genres', {
-    params: parsedQuery.data,
-  })
-  const parsed = z.parse(PaginatedResponseSchema(GenreSchema), data)
+    parsed.next = stripApiKey(parsed.next)
+    parsed.previous = stripApiKey(parsed.previous)
 
-  parsed.next = stripApiKey(parsed.next)
-  parsed.previous = stripApiKey(parsed.previous)
+    cache.set(cacheKey, parsed)
 
-  cache.set(cacheKey, parsed)
-
-  res.json(parsed)
-})
-
-export { router as genresRouter }
+    res.json(parsed)
+  },
+)
