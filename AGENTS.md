@@ -28,10 +28,11 @@ Packages: `frontend`, `backend`, `@rawg/shared`.
 - `frontend/src/tests/msw/`: MSW API mocks. `handlers.ts` holds the API paths (built from `shared/services/api-endpoints.ts`), a `paginated()` resolver and the default fixture-based handlers (no Vitest, Node or alias imports, so other runners can reuse them); `server.ts` is the Node server started in the test setup. Override a handler per test with `server.use(http.get(API_PATHS.games, paginated([...])))`; an unhandled request fails the test. After each test the setup resets overrides and removes every `server.events` listener, so register listeners per test, never once for a whole file
 - `backend/src/`: `index.ts` (Express app), `routes/` (one file per RAWG resource), `middlewares/`, `lib/`, `utilities/`
 - `packages/shared/src/`: shared code, built to `dist/`
-- `docs/`: CI/CD, branching, audits, release. Read only when the task is about them. `docs/agents/`: config for agent skills (issue tracker, triage labels, domain docs)
+- `docs/`: CI/CD, branching, audits, release. Read only when the task is about them. `docs/agents/`: config for agent skills (issue tracker, triage labels, domain docs). `docs/adr/`: architecture decision records, one numbered file per decision. Read the ones touching the area you change
 
 ## Conventions
 
+- The Game query (see `GLOSSARY.md`) lives in the URL search params of `/`. Read and write it only through `useGameQuery` (`features/games/hooks`); components receive a `GameQuery` and never touch search params or `navigate` for it. See `docs/adr/0001-game-query-in-the-url.md`.
 - The frontend never calls RAWG directly: `/api/*` goes through the Vite proxy (nginx gateway in prod) to the backend.
 - Frontend import alias `@/` maps to `frontend/src`. Import another feature through its `index.ts`; inside a feature, import its own folders through their barrels (`@/features/games/hooks`), not the feature's `index.ts`.
 - Route files import a feature's non-component modules (`schemas`, `services`, `utilities`) by folder path, not its `index.ts`, so the page component stays in its own lazy chunk.

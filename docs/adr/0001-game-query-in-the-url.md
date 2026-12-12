@@ -2,8 +2,22 @@
 
 The **Game query** (see `GLOSSARY.md`) is kept in the address (`/?genre=action&platform=playstation&search=zelda&sort=-rating`) so a view can be reloaded, shared, bookmarked and stepped through with Back and Forward. TanStack Router owns navigation and the URL; TanStack Query stays the only owner of cached data.
 
-<!-- To complete in the docs step of #74: slugs over ids, stripped defaults,
-     dropping invalid values, no intent preload. -->
+Rejected alternatives:
+
+- **Keep the Game query in React state** (the previous design). Reloading loses it, it can't be shared or bookmarked, and Back leaves the app instead of undoing the last change.
+- **Let the router cache the data** (route loaders returning the games, `useLoaderData` in the page). The app would have two caches with two sets of freshness rules, and the genre and platform queries, which aren't tied to a route, would stay in TanStack Query anyway. The router's own loader cache is turned off instead (`defaultPreloadStaleTime: 0`), and the loader only starts a TanStack Query fetch (see below).
+
+## Genre and Platform are slugs in the address, ids for RAWG
+
+The address names a Genre or Platform by its RAWG slug (`?genre=role-playing-games-rpg`), not its id (`?genre=5`), so a link can be read before it's opened. RAWG filters by id, so `toGameQuery` resolves each slug to the full object, and `toGamesParams` sends its id: query keys and API calls are the same as before the address held the Game query.
+
+Resolving must be synchronous, or the first render of a deep link would wait on the network. The slugs are looked up in static snapshots of the genre and platform lists (`features/genres/data/`, `features/platforms/data/`), which also seed those queries as `initialData`. Rejected alternative: ids in the address. No lookup is needed, but links are opaque, and a reader can't tell what `?genre=5&platform=2` shows.
+
+## Defaults are left out of the address
+
+The default Game query (no Filters, no Search term, relevance order) is a bare `/`. `toGamesSearch` leaves out every unset value, and relevance is the unset Sort order (`ordering: null`), so it never appears as `sort=`. Choosing "All Genres", "All Platforms" or relevance removes that key, and a blank Search term is treated as no Search term. Every address is canonical: one Game query, one address, so two links to the same view are identical and comparing address strings is enough to tell whether a Game query changed (`useGameQuery` skips a navigation that wouldn't change the address).
+
+Rejected alternative: the router's `stripSearchParams` middleware with default values. The canonical redirect below already removes defaults, through the same round trip that removes invalid values, so a middleware would be a second mechanism doing the same job.
 
 ## Scroll to the top comes from the router
 
@@ -21,13 +35,28 @@ Known limitation: the router's default search serialization goes through JSON. A
 
 Before loading, the index route rebuilds the address from the Game query (`toGamesSearch(toGameQuery(search))`) and, when it differs, redirects to the clean address with replace. Malformed values, unknown slugs and unknown parameters (such as `utm_source`) are all removed this way; nothing in the app reads tracking parameters, so this is revisited if analytics is added. Slugs are checked against the static genre and platform snapshots, not the live lists: a genre or platform RAWG adds later is dropped from the address until the snapshot is refreshed.
 
+Rejected alternatives:
+
+- **Show an error or the 404 page for an invalid value.** One typo, or an old link to a removed genre, would break a shared view that still has usable parts; dropping only the bad value keeps the rest.
+- **Keep invalid values in the address and ignore them.** One view would then have many addresses: shared links and bookmarks of the same view would differ, and `useGameQuery` could no longer compare address strings to skip a navigation that changes nothing.
+
 ## The loader starts the games fetch without waiting for it
 
 The index route's loader depends on the Game query (`loaderDeps`) and, on every change, starts the games request through the same query options the page uses (`createGamesQueryOptions`), without awaiting it. The fetch starts as soon as the address changes, instead of after the page has rendered with the new Game query, and navigation is never blocked: the address and the controls update at once, while the previous results stay on screen, dimmed, until the new ones arrive. TanStack Query stays the only cache. The loader returns nothing, the page reads the games with `useSuspenseQuery`, and both share one query key, so a navigation sends exactly one request and going Back to a Game query already in the cache sends none (`defaultPreloadStaleTime: 0` leaves that decision to TanStack Query). A failed fetch is caught in the loader and reaches the page's error boundary at render time, so the router never shows its error page for it.
 
 There is no route pending component. On a first load or a cold deep link the route renders at once and the results show their own skeleton while the request is in flight. Rejected alternative: awaiting the fetch in the loader. The router would then keep the previous view, or a route pending component, until the games arrive, which delays the address and the controls and duplicates the skeleton the page already has.
 
-The route tests can't tell the loader's request from the page's during a navigation, as both fire almost together. They preload the route instead (`router.preloadRoute`), which runs the loader without rendering the page. This doesn't contradict "no intent preload": the app never preloads on hover or focus (`defaultPreload: false`), and the test calls the preload directly only to observe the loader.
+The route tests can't tell the loader's request from the page's during a navigation, as both fire almost together. They preload the route instead (`router.preloadRoute`), which runs the loader without rendering the page. This doesn't contradict [No preloading on intent](#no-preloading-on-intent): the test calls the preload directly only to observe the loader.
+
+## No preloading on intent
+
+The router never preloads a route on hover or focus. `defaultPreload: false` is the router's default; `router.ts` sets it explicitly so the choice is visible next to the other router options.
+
+Rejected alternative: `defaultPreload: 'intent'`, which the router docs recommend alongside TanStack Query. The Genre, Platform and Sort order controls are toggle buttons that navigate on click, not links, so intent preloading would first need them turned into links; and preloading every option a pointer passes over would send games requests for views the user never opens. Revisited if the controls become links.
+
+## Routes are files
+
+Routes are declared as files in `frontend/src/routes/`, and the TanStack Router Vite plugin generates the route tree and splits each route into its own chunk. Adding a page, such as a game detail page, is adding a file, and links and search params are type-checked against the generated tree. Route files stay thin, so the logic stays in the feature folders. Rejected alternative: a code-based route tree. It works without the plugin, but splitting and type registration are then written by hand for every route.
 
 ## Three forms of the Game query in code
 

@@ -6,7 +6,7 @@ A React 19 + TypeScript frontend, scaffolded with Vite and shadcn/ui, backed by 
 
 | Tool                                                  | Version | Purpose                            |
 | ----------------------------------------------------- | ------- | ---------------------------------- |
-| [Vite](https://vite.dev)                              | 7       | Build tool & dev server            |
+| [Vite](https://vite.dev)                              | 8       | Build tool & dev server            |
 | [React](https://react.dev)                            | 19      | UI framework                       |
 | [TypeScript](https://www.typescriptlang.org)          | 5.9     | Type safety                        |
 | [Tailwind CSS](https://tailwindcss.com)               | 4       | Utility-first styling              |
@@ -15,6 +15,7 @@ A React 19 + TypeScript frontend, scaffolded with Vite and shadcn/ui, backed by 
 | [tsx](https://tsx.is)                                 | 4       | TypeScript execution (backend dev) |
 | [lru-cache](https://github.com/isaacs/node-lru-cache) | 11      | Backend response caching           |
 | [TanStack Router](https://tanstack.com/router)        | 1       | File-based client-side routing     |
+| [TanStack Query](https://tanstack.com/query)          | 5       | Server-state fetching & caching    |
 | [Vitest](https://vitest.dev)                          | 4       | Unit testing                       |
 | [MSW](https://mswjs.io)                               | 3       | API mocking in tests               |
 
@@ -34,6 +35,18 @@ pnpm dev
 ```
 
 Runs three processes natively — `@rawg/shared` in watch mode (`tsc -b --watch`, recompiles on save), frontend on `http://localhost:5173` (proxying `/api` to the backend), backend on `http://localhost:3000`. Edits to `packages/shared/src` are picked up live by both apps with no manual rebuild or restart: the backend's `tsx watch` reacts to the recompiled output automatically, and the frontend's Vite dev server is configured (`optimizeDeps.exclude` + `server.watch`) to always serve `@rawg/shared` fresh from disk instead of a stale pre-bundled cache. See [Docker](#docker-local-smoke-test) below for validating the full gateway → frontend/backend topology used in staging/production.
+
+## Routing and URL state
+
+Routes are files in `frontend/src/routes/` (TanStack Router, file-based, one code-split chunk per route); `/` is the games list and any other path shows a 404 page inside the app layout. The Game query (Genre, Platform, Search term, Sort order) lives in the address, so a view can be reloaded, shared, bookmarked and stepped through with Back and Forward:
+
+```
+/?genre=action&platform=playstation&search=zelda&sort=-rating
+```
+
+- Genres and Platforms appear as slugs; the app sends RAWG their ids.
+- The default view is a bare `/`: unset values and the default relevance order are left out.
+- Invalid or unknown values (`sort=banana`, `genre=unknown`, tracking parameters) are dropped, and the address is replaced with the cleaned one.
 
 ## Contributing
 
@@ -174,13 +187,15 @@ git push origin dev
 
 ## Docker (local smoke test)
 
-`docker-compose.yml` spins up the same three-container topology used in staging/production — `gateway` (nginx, routes `/` → `frontend`, `/api/*` → `backend`), `frontend` (nginx serving the built SPA), `backend` (compiled Express proxy + cache) — so you can validate the full request path locally before touching the VPS infra:
+`docker-compose.yml` spins up the same three-container topology used in staging/production — `gateway` (nginx, routes `/` → `frontend`, `/api/*` → `backend`), `frontend` (nginx serving the built SPA), `backend` (compiled Express proxy + cache) — so you can validate the full request path locally before touching the VPS infra. Paths that aren't `/api/*` or an asset file (`.js`, `.css`, images, fonts) fall back to the SPA's `index.html`, so deep links and unknown paths load the app and the router takes over:
 
 ```bash
 docker compose up --build -d
 
-curl http://localhost:8000/          # → SPA, 200
-curl http://localhost:8000/api/games # → JSON, via gateway → backend → RAWG
+curl http://localhost:8000/                 # → SPA, 200
+curl 'http://localhost:8000/?genre=action'  # → SPA, 200 (deep link)
+curl http://localhost:8000/nope             # → SPA, 200 (the app shows its 404 page)
+curl http://localhost:8000/api/games        # → JSON, via gateway → backend → RAWG
 
 docker compose down
 ```
