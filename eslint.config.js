@@ -1,15 +1,16 @@
-import { readFileSync } from 'node:fs'
-
-import globals from 'globals'
 import js from '@eslint/js'
+import importX from 'eslint-plugin-import-x'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
+import perfectionist from 'eslint-plugin-perfectionist'
 import react from 'eslint-plugin-react'
 import reactDom from 'eslint-plugin-react-dom'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import reactX from 'eslint-plugin-react-x'
-import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
+import globals from 'globals'
+import { readFileSync } from 'node:fs'
+import tseslint from 'typescript-eslint'
 
 // eslint-plugin-react's `version: 'detect'` does a plain `require('react')`,
 // which only walks up from its own node_modules — pnpm's per-package
@@ -97,5 +98,41 @@ export default defineConfig([
         defaultVersion: '19',
       },
     },
+  },
+  {
+    files: ['**/*.{js,ts,tsx}'],
+    plugins: { 'import-x': importX, perfectionist },
+    rules: {
+      // Four groups: external packages, workspace packages, `@/` alias,
+      // relative. Stylesheets go last: their order is the cascade order.
+      'perfectionist/sort-imports': [
+        'error',
+        {
+          type: 'alphabetical',
+          internalPattern: ['^@/'],
+          customGroups: [
+            { groupName: 'workspace', elementNamePattern: '^@rawg/' },
+          ],
+          groups: [
+            ['builtin', 'external'],
+            'workspace',
+            'internal',
+            ['parent', 'sibling', 'index'],
+            'unknown',
+            ['side-effect', 'side-effect-style'],
+          ],
+          newlinesBetween: 1,
+        },
+      ],
+      'perfectionist/sort-named-imports': ['error', { type: 'alphabetical' }],
+      'import-x/no-default-export': 'error',
+      'import-x/group-exports': 'error',
+      'import-x/exports-last': 'error',
+    },
+  },
+  {
+    // Tools that load these files expect a default export.
+    files: ['**/*.config.{js,ts}'],
+    rules: { 'import-x/no-default-export': 'off' },
   },
 ])
