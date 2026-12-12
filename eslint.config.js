@@ -22,6 +22,19 @@ const { dependencies: frontendDependencies } = JSON.parse(
 )
 const reactVersion = frontendDependencies.react.replace(/^[\^~]/, '')
 
+// group-exports misses both: a lone `export { Foo }` list, and an inline
+// export next to a type export (it groups type exports separately).
+const singleExportList = {
+  selector:
+    'ExportNamedDeclaration[declaration=null][source=null][specifiers.length=1]',
+  message: 'Declare a single export inline: `export function Foo`.',
+}
+const inlineAmongMany = {
+  selector:
+    'Program:has(> ExportNamedDeclaration ~ ExportNamedDeclaration) > ExportNamedDeclaration[declaration!=null]',
+  message: 'A file with several exports ends with one `export { … }` list.',
+}
+
 export default defineConfig([
   globalIgnores(['**/dist', '**/coverage', 'frontend/src/routeTree.gen.ts']),
   {
@@ -104,7 +117,9 @@ export default defineConfig([
     plugins: { 'import-x': importX, perfectionist },
     rules: {
       // Four groups: external packages, workspace packages, `@/` alias,
-      // relative. Stylesheets go last: their order is the cascade order.
+      // relative. Plain side-effect imports (polyfills, test matchers) go
+      // first, since later imports may rely on them; stylesheets go last,
+      // since their order is the cascade order.
       'perfectionist/sort-imports': [
         'error',
         {
@@ -114,12 +129,13 @@ export default defineConfig([
             { groupName: 'workspace', elementNamePattern: '^@rawg/' },
           ],
           groups: [
+            'side-effect',
             ['builtin', 'external'],
             'workspace',
             'internal',
             ['parent', 'sibling', 'index'],
             'unknown',
-            ['side-effect', 'side-effect-style'],
+            'side-effect-style',
           ],
           newlinesBetween: 1,
         },
@@ -128,7 +144,14 @@ export default defineConfig([
       'import-x/no-default-export': 'error',
       'import-x/group-exports': 'error',
       'import-x/exports-last': 'error',
+      'no-restricted-syntax': ['error', singleExportList, inlineAmongMany],
     },
+  },
+  {
+    // shadcn CLI output ends with `export { Button }`. Rewriting it would
+    // make every `shadcn add` fail lint, so generated components keep it.
+    files: ['frontend/src/shared/components/ui/**'],
+    rules: { 'no-restricted-syntax': ['error', inlineAmongMany] },
   },
   {
     // Tools that load these files expect a default export.
