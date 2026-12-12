@@ -24,13 +24,7 @@ import {
 // request per character
 const DEBOUNCE_DELAY_MS = 350
 
-function SearchInput({
-  isPending = false,
-  hideLabel = false,
-  onClear,
-  onSearch,
-  value,
-}: {
+type SearchInputProps = {
   isPending?: boolean
   hideLabel?: boolean
   /** "Clear search" was pressed: a deliberate action, not a typed commit. */
@@ -39,7 +33,15 @@ function SearchInput({
   onSearch: (value: string | null) => void
   /** The committed Search term (from the URL). */
   value: string | null
-}) {
+}
+
+function SearchInput({
+  isPending = false,
+  hideLabel = false,
+  onClear,
+  onSearch,
+  value,
+}: SearchInputProps) {
   const counterId = useId()
   const errorId = useId()
   const inputId = useId()

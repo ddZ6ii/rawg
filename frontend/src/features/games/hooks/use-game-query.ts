@@ -128,16 +128,30 @@ export function useGameQuery() {
     updateGameQuery({ genre: null, platform: null })
   }, [updateGameQuery])
 
+  const actions = useMemo(
+    () => ({
+      clearFilters,
+      clearSearch,
+      selectGenre,
+      selectPlatform,
+      selectSortOrder,
+      setSearch,
+    }),
+    [
+      clearFilters,
+      clearSearch,
+      selectGenre,
+      selectPlatform,
+      selectSortOrder,
+      setSearch,
+    ],
+  )
+
   return {
-    clearFilters,
-    clearSearch,
+    actions,
     deferredGameQuery,
     gameQuery,
     isPending,
-    selectGenre,
-    selectPlatform,
-    selectSortOrder,
-    setSearch,
     traversalKey,
   }
 }

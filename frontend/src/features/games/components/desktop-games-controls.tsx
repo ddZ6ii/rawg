@@ -1,28 +1,22 @@
-import type { ReactNode } from 'react'
-
-import type { GamesSortOrder, Platform } from '@rawg/shared'
-
+import type { useGameQuery } from '@/features/games/hooks'
 import type { GameQuery } from '@/features/games/types'
 import { SelectPlatform, SelectPlatformSkeleton } from '@/features/platforms'
 import { SortSelector } from '@/features/sorting'
 import { SuspenseQueryBoundary, WidgetErrorFallback } from '@/shared'
 
-export function GamesFilters({
-  gameQuery,
-  searchBox,
-  onSelectPlatform,
-  onSelectSortOrder,
-}: {
+type DesktopGameControlsProps = Pick<
+  ReturnType<typeof useGameQuery>,
+  'actions'
+> & {
   gameQuery: GameQuery
-  /** The search box, placed first in the row. */
-  searchBox: ReactNode
-  onSelectPlatform: (platform: Platform | null) => void
-  onSelectSortOrder: (sortOrder: GamesSortOrder | null) => void
-}) {
-  return (
-    <div className="flex items-start justify-end gap-2">
-      {searchBox}
+}
 
+export function DesktopGamesControls({
+  actions,
+  gameQuery,
+}: DesktopGameControlsProps) {
+  return (
+    <>
       <SuspenseQueryBoundary
         fallback={(props) => (
           <WidgetErrorFallback
@@ -35,14 +29,14 @@ export function GamesFilters({
       >
         <SelectPlatform
           selectedPlatform={gameQuery.platform}
-          onSelectPlatform={onSelectPlatform}
+          onSelectPlatform={actions.selectPlatform}
         />
       </SuspenseQueryBoundary>
 
       <SortSelector
         sortOrder={gameQuery.sortOrder}
-        onSelectSortOrder={onSelectSortOrder}
+        onSelectSortOrder={actions.selectSortOrder}
       />
-    </div>
+    </>
   )
 }

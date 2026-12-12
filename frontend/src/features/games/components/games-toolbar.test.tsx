@@ -9,7 +9,6 @@ import type { GameQuery } from '@/features/games/types'
 import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import { createGenresQueryOptions } from '@/features/genres'
 import { createPlatformsQueryOptions } from '@/features/platforms'
-import { SearchInput } from '@/features/search'
 import {
   createGenre,
   createPlatform,
@@ -17,7 +16,7 @@ import {
   setViewportWidth,
 } from '@/tests/utilities'
 
-import { MobileGamesToolbar } from './mobile-games-toolbar'
+import { GamesToolbar } from './games-toolbar'
 
 vi.mock('@/features/genres/services', () => ({
   createGenresQueryOptions: vi.fn(),
@@ -30,28 +29,24 @@ const action = createGenre({ id: 4, name: 'Action' })
 const pc = createPlatform({ id: 1, name: 'PC', slug: 'pc' })
 
 function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
-  const handlers = {
-    onSelectGenre: vi.fn(),
-    onSelectPlatform: vi.fn(),
-    onSelectSortOrder: vi.fn(),
-    onClearFilters: vi.fn(),
+  const actions = {
+    selectGenre: vi.fn(),
+    selectPlatform: vi.fn(),
+    selectSortOrder: vi.fn(),
+    setSearch: vi.fn(),
+    clearSearch: vi.fn(),
+    clearFilters: vi.fn(),
   }
   render(
-    <MobileGamesToolbar
+    <GamesToolbar
       gameQuery={{ ...EMPTY_GAME_QUERY, ...gameQuery }}
-      searchBox={
-        <SearchInput
-          hideLabel
-          value={null}
-          onClear={vi.fn()}
-          onSearch={vi.fn()}
-        />
-      }
-      {...handlers}
+      isPending={false}
+      traversalKey={0}
+      actions={actions}
     />,
     { wrapper: RenderWithProvider },
   )
-  return handlers
+  return actions
 }
 
 const sortByButton = () => screen.getByRole('button', { name: /^sort by/i })
@@ -63,8 +58,11 @@ function expectLabels(visible: boolean) {
   expect(filtersButton()).toHaveAttribute('data-show-label', String(visible))
 }
 
-describe('MobileGamesToolbar', () => {
+// The desktop layout is covered by the route tests. These run below the
+// 1024px breakpoint, where the toolbar shows the mobile controls
+describe('GamesToolbar', () => {
   beforeEach(() => {
+    setViewportWidth(390)
     vi.mocked(createGenresQueryOptions).mockReturnValue(
       queryOptions({
         queryKey: ['genres', 'test'],
@@ -243,14 +241,14 @@ describe('MobileGamesToolbar', () => {
 
     it('clear only via an enabled "Clear filters" button', async () => {
       const user = userEvent.setup()
-      const { onClearFilters } = renderToolbar({ genre: action })
+      const { clearFilters } = renderToolbar({ genre: action })
 
       await user.click(filtersButton())
       await user.click(
         await screen.findByRole('button', { name: 'Clear filters' }),
       )
 
-      expect(onClearFilters).toHaveBeenCalledOnce()
+      expect(clearFilters).toHaveBeenCalledOnce()
     })
 
     it('disable "Clear filters" when no filter is active', async () => {
@@ -266,13 +264,13 @@ describe('MobileGamesToolbar', () => {
 
     it('return to "Filter By" after picking a platform', async () => {
       const user = userEvent.setup()
-      const { onSelectPlatform } = renderToolbar()
+      const { selectPlatform } = renderToolbar()
 
       await user.click(filtersButton())
       await user.click(await screen.findByRole('button', { name: /platform/i }))
       await user.click(await screen.findByRole('button', { name: 'PC' }))
 
-      expect(onSelectPlatform).toHaveBeenCalledWith(pc)
+      expect(selectPlatform).toHaveBeenCalledWith(pc)
       await waitFor(() => {
         expect(
           screen.queryByRole('dialog', { name: 'Platform' }),
@@ -285,13 +283,13 @@ describe('MobileGamesToolbar', () => {
 
     it('return to "Filter By" after picking a genre', async () => {
       const user = userEvent.setup()
-      const { onSelectGenre } = renderToolbar()
+      const { selectGenre } = renderToolbar()
 
       await user.click(filtersButton())
       await user.click(await screen.findByRole('button', { name: /genre/i }))
       await user.click(await screen.findByRole('button', { name: 'Action' }))
 
-      expect(onSelectGenre).toHaveBeenCalledWith(action)
+      expect(selectGenre).toHaveBeenCalledWith(action)
       await waitFor(() => {
         expect(
           screen.queryByRole('dialog', { name: 'Genre' }),
@@ -305,13 +303,13 @@ describe('MobileGamesToolbar', () => {
     // Re-picking is a plain "set": useGameQuery keeps the same query
     it('reports the genre again when its selected tile is picked again', async () => {
       const user = userEvent.setup()
-      const { onSelectGenre } = renderToolbar({ genre: action })
+      const { selectGenre } = renderToolbar({ genre: action })
 
       await user.click(filtersButton())
       await user.click(await screen.findByRole('button', { name: /^genre/i }))
       await user.click(await screen.findByRole('button', { name: 'Action' }))
 
-      expect(onSelectGenre).toHaveBeenCalledExactlyOnceWith(action)
+      expect(selectGenre).toHaveBeenCalledExactlyOnceWith(action)
       await waitFor(() => {
         expect(
           screen.queryByRole('dialog', { name: 'Genre' }),
