@@ -1,3 +1,4 @@
+export { createGate } from './create-gate'
 export { createTestQueryClient } from './create-test-query-client'
 export {
   createGame,

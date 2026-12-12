@@ -3,7 +3,7 @@
 The **Game query** (see `GLOSSARY.md`) is kept in the address (`/?genre=action&platform=playstation&search=zelda&sort=-rating`) so a view can be reloaded, shared, bookmarked and stepped through with Back and Forward. TanStack Router owns navigation and the URL; TanStack Query stays the only owner of cached data.
 
 <!-- To complete in the docs step of #74: slugs over ids, stripped defaults,
-     dropping invalid values, the non-blocking loader prefetch, no intent preload. -->
+     dropping invalid values, no intent preload. -->
 
 ## Scroll to the top comes from the router
 
@@ -20,6 +20,14 @@ Known limitation: the router's default search serialization goes through JSON. A
 ## Invalid and unknown values are removed from the address
 
 Before loading, the index route rebuilds the address from the Game query (`toGamesSearch(toGameQuery(search))`) and, when it differs, redirects to the clean address with replace. Malformed values, unknown slugs and unknown parameters (such as `utm_source`) are all removed this way; nothing in the app reads tracking parameters, so this is revisited if analytics is added. Slugs are checked against the static genre and platform snapshots, not the live lists: a genre or platform RAWG adds later is dropped from the address until the snapshot is refreshed.
+
+## The loader starts the games fetch without waiting for it
+
+The index route's loader depends on the Game query (`loaderDeps`) and, on every change, starts the games request through the same query options the page uses (`createGamesQueryOptions`), without awaiting it. The fetch starts as soon as the address changes, instead of after the page has rendered with the new Game query, and navigation is never blocked: the address and the controls update at once, while the previous results stay on screen, dimmed, until the new ones arrive. TanStack Query stays the only cache. The loader returns nothing, the page reads the games with `useSuspenseQuery`, and both share one query key, so a navigation sends exactly one request and going Back to a Game query already in the cache sends none (`defaultPreloadStaleTime: 0` leaves that decision to TanStack Query). A failed fetch is caught in the loader and reaches the page's error boundary at render time, so the router never shows its error page for it.
+
+There is no route pending component. On a first load or a cold deep link the route renders at once and the results show their own skeleton while the request is in flight. Rejected alternative: awaiting the fetch in the loader. The router would then keep the previous view, or a route pending component, until the games arrive, which delays the address and the controls and duplicates the skeleton the page already has.
+
+The route tests can't tell the loader's request from the page's during a navigation, as both fire almost together. They preload the route instead (`router.preloadRoute`), which runs the loader without rendering the page. This doesn't contradict "no intent preload": the app never preloads on hover or focus (`defaultPreload: false`), and the test calls the preload directly only to observe the loader.
 
 ## Three forms of the Game query in code
 

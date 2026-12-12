@@ -1,15 +1,17 @@
 import { act, screen, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
-import { http } from 'msw/http'
+import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach } from 'vitest'
 
 import { API_PATHS, paginated } from '@/tests/msw/handlers'
 import type { createAppRouter } from '@/router'
 import { server } from '@/tests/msw/server'
 import {
+  createGame,
   createGenre,
   createPlatform,
   setViewportWidth,
+  toPaginatedResponse,
 } from '@/tests/utilities'
 
 // Shared by the `/` route tests in this folder: fixtures, page queries and
@@ -44,6 +46,27 @@ function setupIndexRoute() {
   })
 }
 
+/**
+ * Answers the games requests with "Doom" for the Action genre (id 4) and
+ * "Celeste" otherwise. Pass `held` to hold the Action response until it
+ * resolves (see `createGate`).
+ */
+function mockGamesByGenre({ held }: { held?: Promise<void> } = {}) {
+  server.use(
+    http.get(API_PATHS.games, async ({ request }) => {
+      if (new URL(request.url).searchParams.get('genres') === '4') {
+        await held
+        return HttpResponse.json(
+          toPaginatedResponse([createGame({ id: 2, name: 'Doom' })]),
+        )
+      }
+      return HttpResponse.json(
+        toPaginatedResponse([createGame({ id: 1, name: 'Celeste' })]),
+      )
+    }),
+  )
+}
+
 const pageHeading = () => screen.getByRole('heading', { level: 1 })
 const findPageHeading = (name: string) =>
   screen.findByRole('heading', { level: 1, name })
@@ -58,6 +81,8 @@ const searchBox = () => screen.getByRole('searchbox', { name: 'Search' })
 const findSearchBox = () => screen.findByRole('searchbox', { name: 'Search' })
 const gamesRegion = () =>
   screen.getByRole('list', { name: 'Games' }).closest('[aria-busy]')
+const queryGamesSkeleton = () =>
+  gamesRegion()?.querySelector('[data-slot="skeleton"]') ?? null
 
 /** Goes one history entry back, as the browser's Back button does. */
 function goBack(router: ReturnType<typeof createAppRouter>) {
@@ -103,11 +128,13 @@ export {
   genreButton,
   goBack,
   goForward,
+  mockGamesByGenre,
   openMobilePlatformPicker,
   pageHeading,
   pc,
   platformSelect,
   playstation,
+  queryGamesSkeleton,
   rpg,
   searchBox,
   setupIndexRoute,

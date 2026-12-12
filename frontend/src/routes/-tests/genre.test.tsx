@@ -1,16 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw/http'
 import { describe, expect, it, vi } from 'vitest'
 
-import { API_PATHS } from '@/tests/msw/handlers'
-import { server } from '@/tests/msw/server'
 import {
-  createGame,
+  createGate,
   renderWithRouter,
   setViewportWidth,
   settle,
-  toPaginatedResponse,
   trackGamesRequests,
 } from '@/tests/utilities'
 
@@ -21,6 +17,7 @@ import {
   genreButton,
   goBack,
   goForward,
+  mockGamesByGenre,
   pageHeading,
   setupIndexRoute,
 } from './helpers'
@@ -228,23 +225,8 @@ describe('/', () => {
       })
 
       it('updates the URL and controls at once, keeping previous results dimmed until new ones load', async () => {
-        let release: () => void = () => undefined
-        const actionGamesGate = new Promise<void>((resolve) => {
-          release = resolve
-        })
-        server.use(
-          http.get(API_PATHS.games, async ({ request }) => {
-            if (new URL(request.url).searchParams.get('genres') === '4') {
-              await actionGamesGate
-              return HttpResponse.json(
-                toPaginatedResponse([createGame({ id: 2, name: 'Doom' })]),
-              )
-            }
-            return HttpResponse.json(
-              toPaginatedResponse([createGame({ id: 1, name: 'Celeste' })]),
-            )
-          }),
-        )
+        const gate = createGate()
+        mockGamesByGenre({ held: gate.released })
         const user = userEvent.setup()
         const { router } = renderWithRouter('/')
         await screen.findByRole('heading', { name: 'Celeste' })
@@ -263,7 +245,7 @@ describe('/', () => {
         expect(pageHeading()).toHaveTextContent('All Games')
         expect(gamesRegion()).toHaveAttribute('aria-busy', 'true')
 
-        release()
+        gate.release()
 
         expect(
           await screen.findByRole('heading', { name: 'Doom' }),

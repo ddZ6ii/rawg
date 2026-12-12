@@ -32,16 +32,10 @@ export const Route = createFileRoute('/')({
     // in-flight query and the Suspense fallback (`GameGridSkeleton`) shows, instead
     // of the router holding the previous page until the data arrives.
     context.queryClient
-      .query(
-        createGamesQueryOptions({
-          options: toGamesParams(gameQuery),
-          select: (response) => response.results,
-        }),
-      )
+      .query(createGamesQueryOptions({ options: toGamesParams(gameQuery) }))
       .catch(() => {
-        // Avoid an unhandled rejection. The router never sees this error: it is
-        // handled at render time, where the page's `useSuspenseQuery` throws it to
-        // the nearest React error boundary.
+        // A failed fetch must not reject the loader: the page's `useSuspenseQuery`
+        // rethrows it to the nearest error boundary at render time
       })
   },
   component: GamesPage,

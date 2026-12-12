@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw/http'
-import { describe, expect, it, onTestFinished } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import { API_PATHS, paginated } from '@/tests/msw/handlers'
 import { server } from '@/tests/msw/server'
-import { createGame, RenderWithProvider } from '@/tests/utilities'
+import { createGame, createGate, RenderWithProvider } from '@/tests/utilities'
 
 import { GamesResults } from './games-results'
 
@@ -41,20 +41,11 @@ describe('GamesResults', () => {
   })
 
   it('shows skeletons until a delayed response resolves', async () => {
-    // The response waits for the test to release it, so the loading state is
-    // asserted deterministically instead of racing a timer.
-    let release!: () => void
-    const released = new Promise<void>((resolve) => {
-      release = resolve
-    })
-    // Never leave the request hanging, even if an assertion fails first.
-    onTestFinished(() => {
-      release()
-    })
+    const gate = createGate()
     const respond = paginated([createGame({ name: 'Portal 2' })])
     server.use(
       http.get(API_PATHS.games, async () => {
-        await released
+        await gate.released
         return respond()
       }),
     )
@@ -64,7 +55,7 @@ describe('GamesResults', () => {
     expect(querySkeleton(container)).not.toBeNull()
     expect(screen.queryByText('Portal 2')).not.toBeInTheDocument()
 
-    release()
+    gate.release()
 
     expect(await screen.findByText('Portal 2')).toBeInTheDocument()
     expect(querySkeleton(container)).toBeNull()
