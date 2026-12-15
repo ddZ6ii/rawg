@@ -1,6 +1,7 @@
 export { ButtonLink } from './button-link'
 export { CollapsibleLabelButton } from './collapsible-label-button'
 export { DrawerNested } from './drawer-nested'
+export { ErrorView } from './error-view'
 export { PickerGrid } from './picker-grid'
 export { PickerTile } from './picker-tile'
 export { SuspenseQueryBoundary } from './suspense-query-boundary'

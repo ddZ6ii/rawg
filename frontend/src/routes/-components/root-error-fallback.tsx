@@ -1,29 +1,19 @@
 import type { FallbackProps } from 'react-error-boundary'
 
-import { Button } from '@/shared'
+import { ErrorView, reloadPage } from '@/shared'
 
+/**
+ * `react-error-boundary` fallback for the app root (`main.tsx`). Renders
+ * outside the router and providers, so its retry reloads the page: nothing
+ * in memory can be trusted.
+ */
 export function RootErrorFallback({ error }: FallbackProps) {
   return (
-    <div className="grid min-h-dvh place-content-center justify-items-center gap-4 p-4 text-center">
-      <h1 className="text-xl font-semibold">Something went wrong...</h1>
-
-      <p className="text-muted-foreground">
-        Please try reloading the page. If this keeps happening, let us know.
-      </p>
-
-      {import.meta.env.DEV && (
-        <pre className="text-destructive text-sm">
-          {error instanceof Error ? error.message : String(error)}
-        </pre>
-      )}
-
-      <Button
-        onClick={() => {
-          window.location.reload()
-        }}
-      >
-        Reload page
-      </Button>
-    </div>
+    <ErrorView
+      error={error}
+      retryLabel="Reload page"
+      className="min-h-dvh"
+      onRetry={reloadPage}
+    />
   )
 }
