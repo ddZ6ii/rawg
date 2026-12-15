@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { API_PATHS } from '@/tests/msw/handlers'
 import { server } from '@/tests/msw/server'
@@ -128,6 +128,8 @@ describe('/', () => {
     })
 
     it('shows the games error in the page after a failed prefetch, with one request', async () => {
+      // React logs errors caught by the error boundary; keep test output clean
+      vi.spyOn(console, 'error').mockImplementation(vi.fn())
       server.use(
         http.get(
           API_PATHS.games,
@@ -137,9 +139,9 @@ describe('/', () => {
       const requests = trackGamesRequests()
       renderWithRouter('/')
 
-      expect(
-        await screen.findByText("Couldn't load games."),
-      ).toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Couldn’t load games',
+      )
       // The rest of the page still renders: the error stays in the results
       expect(await findPageHeading('All Games')).toBeInTheDocument()
       await settle()

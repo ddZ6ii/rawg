@@ -47,7 +47,7 @@ function DeferredCount({ gameQuery }: { gameQuery: GameQuery }) {
 
   return (
     <SuspenseQueryBoundary
-      fallback={() => null}
+      fallbackRender={() => null}
       loadingFallback={<GamesResultsSkeleton />}
     >
       <GamesResultsCount gameQuery={deferredGameQuery} />

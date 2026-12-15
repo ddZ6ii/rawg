@@ -223,6 +223,56 @@ describe('useGameQuery', () => {
     })
   })
 
+  // The games error panel's way out of a failing combination: Filters and
+  // Search term in one step, Sort order kept
+  describe('clearFiltersAndSearch', () => {
+    it('clears genre, platform and search term in one history entry, keeping the sort order', async () => {
+      const { result, router } = await renderGameQuery(
+        '/?genre=action&platform=pc&search=zelda&sort=-rating',
+      )
+
+      act(() => {
+        result.current.actions.clearFiltersAndSearch()
+      })
+
+      await waitFor(() => {
+        expect(router.state.location.search).toEqual({ sort: '-rating' })
+      })
+      expect(router.history.length).toBe(2)
+      expect(result.current.gameQuery).toMatchObject({
+        genre: null,
+        platform: null,
+        search: null,
+        sortOrder: '-rating',
+      })
+    })
+
+    it('ends the typing session: the next commit pushes', async () => {
+      const { result, router } = await renderGameQuery('/')
+
+      act(() => {
+        result.current.actions.setSearch('zelda')
+      })
+      await waitFor(() => {
+        expect(router.state.location.search).toEqual({ search: 'zelda' })
+      })
+      act(() => {
+        result.current.actions.clearFiltersAndSearch()
+      })
+      await waitFor(() => {
+        expect(router.history.length).toBe(3)
+      })
+      act(() => {
+        result.current.actions.setSearch('mario')
+      })
+
+      await waitFor(() => {
+        expect(router.state.location.search).toEqual({ search: 'mario' })
+      })
+      expect(router.history.length).toBe(4)
+    })
+  })
+
   it('keeps the same query and does not navigate when setSearch repeats the current term', async () => {
     const { result, router } = await renderGameQuery('/?search=zelda')
     const before = result.current.gameQuery

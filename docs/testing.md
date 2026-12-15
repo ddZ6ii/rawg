@@ -8,6 +8,7 @@ Vitest in `frontend` and `backend` (`@rawg/shared` has no tests yet); the fronte
 
 | Helper                     | Use                                                                     |
 | -------------------------- | ----------------------------------------------------------------------- |
+| `create-errors`            | `createHttpError(status?)`/`createValidationError()` for error handling |
 | `create-gate`              | hold a mocked response until the test releases it                       |
 | `create-test-query-client` | production query defaults without retries, so failures fail fast        |
 | `render-with-provider`     | wrapper that provides a test `QueryClient`                              |

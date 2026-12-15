@@ -1,26 +1,37 @@
 import { QueryErrorResetBoundary } from '@tanstack/react-query'
-import { type ReactNode, Suspense } from 'react'
+import { type ComponentType, type ReactNode, Suspense } from 'react'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
 
+type FallbackOption =
+  | {
+      /** Must be a stable (module-level) component: a new one each render remounts the fallback. */
+      FallbackComponent: ComponentType<FallbackProps>
+      fallbackRender?: never
+    }
+  | {
+      /** Called as a function, so inline arrows are safe; it must not call hooks itself. */
+      fallbackRender: (props: FallbackProps) => ReactNode
+      FallbackComponent?: never
+    }
+
+type SuspenseQueryBoundaryProps = React.PropsWithChildren<
+  FallbackOption & {
+    loadingFallback: ReactNode
+    /** Resets the error state (and retries the queries) when any key changes. */
+    resetKeys?: unknown[]
+  }
+>
+
 export function SuspenseQueryBoundary({
-  fallback,
   loadingFallback,
   resetKeys,
   children,
-}: React.PropsWithChildren & {
-  fallback: React.ComponentType<FallbackProps>
-  loadingFallback: ReactNode
-  /** Resets the error state (and retries the queries) when any key changes. */
-  resetKeys?: unknown[]
-}) {
+  ...fallback // whichever of the two the caller passed
+}: SuspenseQueryBoundaryProps) {
   return (
     <QueryErrorResetBoundary>
       {({ reset }) => (
-        <ErrorBoundary
-          FallbackComponent={fallback}
-          onReset={reset}
-          resetKeys={resetKeys}
-        >
+        <ErrorBoundary {...fallback} onReset={reset} resetKeys={resetKeys}>
           <Suspense fallback={loadingFallback}>{children}</Suspense>
         </ErrorBoundary>
       )}

@@ -19,9 +19,9 @@ import {
   DrawerNested,
   DrawerTitle,
   DrawerTrigger,
+  InlineError,
   Spinner,
   SuspenseQueryBoundary,
-  WidgetErrorFallback,
 } from '@/shared'
 
 // Picker drawers open at about half height and can be dragged to full
@@ -70,7 +70,7 @@ function PickerDrawer({
   title,
   value,
   description,
-  errorMessage,
+  resource,
   children,
 }: {
   open: boolean
@@ -80,7 +80,8 @@ function PickerDrawer({
   /** Current value shown on the row. */
   value: string
   description: string
-  errorMessage: string
+  /** What the picker lists, for its error: "platforms". */
+  resource: string
   children: React.ReactNode
 }) {
   const [snapPoint, setSnapPoint] = useState<number | string | null>(
@@ -128,11 +129,12 @@ function PickerDrawer({
           )}
         >
           <SuspenseQueryBoundary
-            fallback={(props) => (
-              <WidgetErrorFallback
-                message={errorMessage}
-                className="text-sm"
-                {...props}
+            fallbackRender={({ error, resetErrorBoundary }) => (
+              <InlineError
+                error={error}
+                resource={resource}
+                onRetry={resetErrorBoundary}
+                className="justify-center py-8"
               />
             )}
             loadingFallback={
@@ -218,7 +220,7 @@ export function FiltersDrawer({
             title="Platform"
             value={gameQuery.platform?.name ?? ALL_PLATFORMS_LABEL}
             description="Filter games by platform"
-            errorMessage="Couldn't load platforms."
+            resource="platforms"
           >
             <PlatformPicker
               selectedPlatform={gameQuery.platform}
@@ -237,7 +239,7 @@ export function FiltersDrawer({
             title="Genre"
             value={gameQuery.genre?.name ?? ALL_GENRES_LABEL}
             description="Filter games by genre"
-            errorMessage="Couldn't load genres."
+            resource="genres"
           >
             <GenrePicker
               selectedGenre={gameQuery.genre}

@@ -11,7 +11,7 @@ function Child({ shouldThrow }: { shouldThrow: boolean }) {
 function renderBoundary(shouldThrow: boolean, resetKey: string) {
   return (
     <SuspenseQueryBoundary
-      fallback={() => <p>error</p>}
+      fallbackRender={() => <p>error</p>}
       loadingFallback={<p>loading</p>}
       resetKeys={[resetKey]}
     >

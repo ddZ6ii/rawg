@@ -35,7 +35,11 @@ export function GamesPage() {
           <GamesHeading gameQuery={deferredGameQuery} />
         </AppToolbar>
 
-        <GamesResults gameQuery={deferredGameQuery} isPending={isPending} />
+        <GamesResults
+          gameQuery={deferredGameQuery}
+          isPending={isPending}
+          onClearFiltersAndSearch={actions.clearFiltersAndSearch}
+        />
       </AppMain>
     </AppBody>
   )

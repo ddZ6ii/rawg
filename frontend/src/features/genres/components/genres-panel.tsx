@@ -1,7 +1,23 @@
+import type { FallbackProps } from 'react-error-boundary'
+
 import type { Genre } from '@rawg/shared'
 
 import { GenreList, GenreListSkeleton } from '@/features/genres'
-import { SuspenseQueryBoundary, WidgetErrorFallback } from '@/shared'
+import { InlineError, SuspenseQueryBoundary } from '@/shared'
+
+function GenresPanelErrorFallback({
+  error,
+  resetErrorBoundary,
+}: FallbackProps) {
+  return (
+    <InlineError
+      error={error}
+      resource="genres"
+      onRetry={resetErrorBoundary}
+      className="mt-2 pl-2"
+    />
+  )
+}
 
 export function GenresPanel({
   selectedGenre,
@@ -15,13 +31,7 @@ export function GenresPanel({
       <h2 className="pl-2 text-lg font-semibold">Genres</h2>
 
       <SuspenseQueryBoundary
-        fallback={(props) => (
-          <WidgetErrorFallback
-            message="Couldn't load genres."
-            className="mt-1 pl-2 text-sm"
-            {...props}
-          />
-        )}
+        FallbackComponent={GenresPanelErrorFallback}
         loadingFallback={<GenreListSkeleton />}
       >
         <GenreList

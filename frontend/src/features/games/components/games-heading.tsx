@@ -32,7 +32,7 @@ export function GamesHeading({
         className="text-muted-foreground text-sm"
       >
         <SuspenseQueryBoundary
-          fallback={renderNothing}
+          fallbackRender={renderNothing}
           loadingFallback={<GamesResultsSkeleton />}
           // Each boundary has its own error state: without this, a failed
           // request leaves the count blank until reload, as the grid's

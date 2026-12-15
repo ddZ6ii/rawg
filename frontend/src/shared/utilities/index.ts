@@ -1,6 +1,11 @@
 export { capitalize } from './capitalize'
 export { debounce } from './debounce'
-export { getErrorMessage, isRetryableError } from './error'
+export {
+  type ErrorKind,
+  getErrorKind,
+  getErrorMessage,
+  isRetryableError,
+} from './error'
 export { formatNumber } from './format-number'
 export { getCroppedImage } from './get-cropped-image'
 export { getPageTitle } from './get-page-title'

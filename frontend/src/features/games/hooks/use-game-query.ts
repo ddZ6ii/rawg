@@ -40,6 +40,8 @@ const gamesRoute = getRouteApi('/')
  *   - `clearSearch`: removes the Search term in a new history entry and ends
  *     the typing session.
  *   - `clearFilters`: resets genre and platform, keeps search and sort order.
+ *   - `clearFiltersAndSearch`: resets genre, platform and search in one new
+ *     history entry, keeps the sort order and ends the typing session.
  * - `traversalKey`: changes on every Back/Forward. Used as the search box's
  *   `key`, so a history move resets its draft and drops a pending commit,
  *   even when the Search term is the same on both entries.
@@ -130,9 +132,15 @@ export function useGameQuery() {
     updateGameQuery({ genre: null, platform: null })
   }, [updateGameQuery])
 
+  // Not `clearFilters` + `clearSearch`: two navigations would leave two entries
+  const clearFiltersAndSearch = useCallback(() => {
+    updateGameQuery({ genre: null, platform: null, search: null })
+  }, [updateGameQuery])
+
   const actions = useMemo<GameQueryActions>(
     () => ({
       clearFilters,
+      clearFiltersAndSearch,
       clearSearch,
       selectGenre,
       selectPlatform,
@@ -141,6 +149,7 @@ export function useGameQuery() {
     }),
     [
       clearFilters,
+      clearFiltersAndSearch,
       clearSearch,
       selectGenre,
       selectPlatform,
