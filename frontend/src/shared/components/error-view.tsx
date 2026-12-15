@@ -1,7 +1,6 @@
 import { Bot, RefreshCcw } from 'lucide-react'
 
-import { cn } from '@/shared/lib'
-
+import { PageMessage } from './page-message'
 import { Button } from './ui'
 
 type ErrorViewProps = {
@@ -18,9 +17,8 @@ type ErrorViewProps = {
 }
 
 /**
- * Full-page error view: renders the page's `<main>` landmark, so render it
- * only where no other `<main>` is mounted. Shows the error message in
- * development only.
+ * Full-page error view with a retry button. Renders the page's `<main>`
+ * landmark (see `PageMessage`). Shows the error message in development only.
  */
 export function ErrorView({
   error,
@@ -33,36 +31,27 @@ export function ErrorView({
   const devMessage = error instanceof Error ? error.message : String(error)
 
   return (
-    <main
-      className={cn(
-        'grid place-content-center justify-items-center gap-6 p-4 text-center',
-        className,
-      )}
+    <PageMessage
+      icon={Bot}
+      title="Oops!"
+      heading="Something went wrong"
+      description="If this keeps happening, let us know."
+      className={className}
+      actions={
+        <>
+          <Button type="button" onClick={onRetry}>
+            <RefreshCcw aria-hidden />
+            <span>{retryLabel}</span>
+          </Button>
+          {actions}
+        </>
+      }
     >
-      <Bot aria-hidden className="text-muted-foreground size-24 lg:size-40" />
-      <span className="font-heading text-6xl font-semibold lg:text-8xl">
-        Oops!
-      </span>
-      <h1 className="text-xl font-semibold lg:text-2xl">
-        Something went wrong
-      </h1>
-      <p className="text-muted-foreground max-w-prose">
-        Please try again. If this keeps happening, let us know.
-      </p>
-
       {import.meta.env.DEV && (
         <pre className="text-destructive w-full min-w-0 text-sm wrap-anywhere whitespace-pre-line">
           {devMessage}
         </pre>
       )}
-
-      <div className="flex flex-wrap justify-center gap-2">
-        <Button type="button" onClick={onRetry}>
-          <RefreshCcw aria-hidden />
-          <span>{retryLabel}</span>
-        </Button>
-        {actions}
-      </div>
-    </main>
+    </PageMessage>
   )
 }

@@ -14,12 +14,13 @@ describe('/nope invalid route', () => {
     expect(screen.getByRole('link', { name: /home/i })).toBeInTheDocument()
   })
 
-  it('shows the 404', async () => {
+  it('shows the not-found page', async () => {
     renderWithRouter('/nope')
 
     expect(
-      await screen.findByRole('heading', { name: '404' }),
+      await screen.findByRole('heading', { name: 'Page not found' }),
     ).toBeInTheDocument()
+    expect(screen.getByText('404')).toBeInTheDocument()
   })
 
   it('goes back to the games when clicking "Back to games"', async () => {
