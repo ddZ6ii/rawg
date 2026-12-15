@@ -1,5 +1,4 @@
 import {
-  defaultStringifySearch,
   getRouteApi,
   type NavigateOptions,
   useRouter,
@@ -16,6 +15,7 @@ import type { GamesSortOrder, Genre, Platform } from '@rawg/shared'
 
 import type { GameQuery, GameQueryActions } from '@/features/games/types'
 import { toGameQuery, toGamesSearch } from '@/features/games/utilities'
+import { isCurrentSearchParams } from '@/shared/utilities'
 
 // Typed against the registered router without importing the route file, which
 // would create a circular import (the route renders the page that uses this hook)
@@ -75,7 +75,7 @@ export function useGameQuery() {
     (patch: Partial<GameQuery>, options: NavigateOptions = {}) => {
       const { location } = router.state
       const next = toGamesSearch({ ...toGameQuery(location.search), ...patch })
-      if (defaultStringifySearch(next) === location.searchStr) return
+      if (isCurrentSearchParams(next, location)) return
       void navigate({ search: next, ...options })
     },
     [navigate, router],

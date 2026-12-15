@@ -6,6 +6,7 @@ import {
   DefaultNotFoundComponent,
 } from '@/routes/-components'
 import { routeTree } from '@/routeTree.gen'
+import { searchParamsOptions } from '@/shared/utilities'
 
 // Register the router instance for type safety
 declare module '@tanstack/react-router' {
@@ -29,6 +30,8 @@ export function createAppRouter({
     routeTree,
     context: { queryClient },
     history,
+    // No JSON layer: every search param is a flat string
+    ...searchParamsOptions,
     defaultErrorComponent: DefaultErrorComponent,
     defaultNotFoundComponent: DefaultNotFoundComponent,
     defaultPreload: false,

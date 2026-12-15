@@ -9,10 +9,13 @@ import {
 import { render, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 
+import { searchParamsOptions } from '@/shared/utilities'
+
 /**
  * Renders `hook` inside the `/` route of a minimal router, so hooks that use
  * `getRouteApi('/')` read and write real search params. Pass the app route's
- * `validateSearch` so the search params match the app's.
+ * `validateSearch` so the search params match the app's; search params are
+ * parsed and stringified as in the app router.
  *
  * `result.current` holds the hook's latest return value, like `renderHook`.
  */
@@ -43,6 +46,7 @@ export async function renderHookWithRouter<T>(
   const router = createRouter({
     routeTree: rootRoute.addChildren([indexRoute]),
     history: createMemoryHistory({ initialEntries: [url] }),
+    ...searchParamsOptions,
   })
 
   render(<RouterProvider router={router} />)

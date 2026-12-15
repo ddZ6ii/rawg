@@ -72,6 +72,20 @@ describe('/', () => {
         expect(requests.at(-1)?.get('search')).toBe('zelda')
       })
 
+      it('commits a numeric term unquoted', async () => {
+        const user = userEvent.setup()
+        const { router } = renderWithRouter('/')
+
+        await user.type(await findSearchBox(), '2048')
+
+        await waitFor(() => {
+          expect(router.state.location.href).toBe('/?search=2048')
+        })
+        expect(
+          await findPageHeading('All Games matching "2048"'),
+        ).toBeInTheDocument()
+      })
+
       // The URL holds the normalized term; the box keeps what was typed
       it('keeps the typed draft when the committed term is normalized', async () => {
         const user = userEvent.setup()
@@ -505,22 +519,61 @@ describe('/', () => {
 
     describe('canonical URL', () => {
       it.each([
-        ['trims a padded term', '%20%20zelda%20%20', 'zelda'],
-        ['collapses inner whitespace', 'zelda%20%20%20mario', 'zelda mario'],
-        // The router parses `2048` as a number and `true` as a boolean
-        ['keeps a numeric term', '2048', '2048'],
-        ['keeps a boolean-looking term', 'true', 'true'],
-      ])('%s, replacing the history entry', async (_, raw, expected) => {
-        const requests = trackGamesRequests()
-        const { router } = renderWithRouter(`/?search=${raw}`)
+        ['trims a padded term', '%20%20zelda%20%20', 'zelda', 'zelda'],
+        [
+          'collapses inner whitespace',
+          'zelda%20%20%20mario',
+          'zelda mario',
+          'zelda+mario',
+        ],
+      ])(
+        '%s, replacing the history entry',
+        async (_, raw, expected, expectedParam) => {
+          const requests = trackGamesRequests()
+          const { router } = renderWithRouter(`/?search=${raw}`)
 
-        await waitFor(() => {
-          expect(router.state.location.search).toEqual({ search: expected })
-        })
+          await waitFor(() => {
+            expect(router.state.location.search).toEqual({ search: expected })
+          })
+          expect(router.state.location.href).toBe(`/?search=${expectedParam}`)
+          expect(router.history.length).toBe(1)
+          expect(await findSearchBox()).toHaveValue(expected)
+          await findPageHeading(`All Games matching "${expected}"`)
+          expect(requests.at(-1)?.get('search')).toBe(expected)
+        },
+      )
+
+      // Search params aren't JSON-parsed: a term that reads as a number,
+      // boolean or `null` is kept as written, unquoted
+      it.each([
+        ['a numeric term', '2048'],
+        ['a boolean-looking term', 'true'],
+        ['a decimal with a trailing zero', '1.50'],
+        ['an exponent', '1e3'],
+        ['a term spelled null', 'null'],
+        ['a term with leading zeros', '007'],
+      ])('keeps %s exactly as written', async (_, term) => {
+        const requests = trackGamesRequests()
+        const { router } = renderWithRouter(`/?search=${term}`)
+
+        expect(await findSearchBox()).toHaveValue(term)
+        await findPageHeading(`All Games matching "${term}"`)
+        expect(router.state.location.href).toBe(`/?search=${term}`)
         expect(router.history.length).toBe(1)
-        expect(await findSearchBox()).toHaveValue(expected)
-        await findPageHeading(`All Games matching "${expected}"`)
-        expect(requests.at(-1)?.get('search')).toBe(expected)
+        expect(requests.at(-1)?.get('search')).toBe(term)
+      })
+
+      // A link from before search params stopped being JSON-parsed holds a
+      // quoted number: the quotes are now part of the term
+      it('keeps the quotes of a JSON-quoted term', async () => {
+        const requests = trackGamesRequests()
+        const { router } = renderWithRouter('/?search=%222048%22')
+
+        expect(await findSearchBox()).toHaveValue('"2048"')
+        await findPageHeading('All Games matching ""2048""')
+        expect(router.state.location.href).toBe('/?search=%222048%22')
+        expect(router.history.length).toBe(1)
+        expect(requests.at(-1)?.get('search')).toBe('"2048"')
       })
 
       it.each([
