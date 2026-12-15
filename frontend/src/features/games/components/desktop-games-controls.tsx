@@ -1,7 +1,11 @@
 import type { GameQuery, GameQueryActions } from '@/features/games/types'
-import { SelectPlatform, SelectPlatformSkeleton } from '@/features/platforms'
+import {
+  SelectPlatform,
+  SelectPlatformErrorPrototype,
+  SelectPlatformSkeleton,
+} from '@/features/platforms'
 import { SortSelector } from '@/features/sorting'
-import { SuspenseQueryBoundary, WidgetErrorFallback } from '@/shared'
+import { SuspenseQueryBoundary, useProto, WidgetErrorFallback } from '@/shared'
 
 type DesktopGamesControlsProps = {
   actions: GameQueryActions
@@ -12,23 +16,31 @@ export function DesktopGamesControls({
   actions,
   gameQuery,
 }: DesktopGamesControlsProps) {
+  const anyProto = useProto()
+  // Static initialData covers fetch failures: only a render bug ("unknown") reaches this slot
+  const proto =
+    anyProto?.scenario === 'unknown' && !anyProto.offline ? anyProto : null
   return (
     <>
-      <SuspenseQueryBoundary
-        fallback={(props) => (
-          <WidgetErrorFallback
-            {...props}
-            message="Couldn't load platforms."
-            className="mr-2 self-end text-sm"
+      {proto ? (
+        <SelectPlatformErrorPrototype proto={proto} />
+      ) : (
+        <SuspenseQueryBoundary
+          fallback={(props) => (
+            <WidgetErrorFallback
+              {...props}
+              message="Couldn't load platforms."
+              className="mr-2 self-end text-sm"
+            />
+          )}
+          loadingFallback={<SelectPlatformSkeleton />}
+        >
+          <SelectPlatform
+            selectedPlatform={gameQuery.platform}
+            onSelectPlatform={actions.selectPlatform}
           />
-        )}
-        loadingFallback={<SelectPlatformSkeleton />}
-      >
-        <SelectPlatform
-          selectedPlatform={gameQuery.platform}
-          onSelectPlatform={actions.selectPlatform}
-        />
-      </SuspenseQueryBoundary>
+        </SuspenseQueryBoundary>
+      )}
 
       <SortSelector
         sortOrder={gameQuery.sortOrder}

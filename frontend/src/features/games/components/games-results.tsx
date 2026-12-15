@@ -1,7 +1,13 @@
 import type { GameQuery } from '@/features/games/types'
-import { cn, SuspenseQueryBoundary, WidgetErrorFallback } from '@/shared'
+import {
+  cn,
+  SuspenseQueryBoundary,
+  useProto,
+  WidgetErrorFallback,
+} from '@/shared'
 
 import { GameGrid, GameGridSkeleton } from './game-grid'
+import { GamesResultsErrorPrototype } from './games-results.prototype'
 
 export function GamesResults({
   gameQuery,
@@ -11,6 +17,19 @@ export function GamesResults({
   gameQuery: GameQuery
   isPending: boolean
 }) {
+  const proto = useProto()
+  if (proto)
+    return (
+      <div className="flex-1">
+        <GamesResultsErrorPrototype
+          proto={proto}
+          hasQuery={Boolean(
+            gameQuery.genre ?? gameQuery.platform ?? gameQuery.search,
+          )}
+        />
+      </div>
+    )
+
   return (
     <div
       aria-busy={isPending}

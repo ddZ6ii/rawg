@@ -21,8 +21,11 @@ import {
   DrawerTrigger,
   Spinner,
   SuspenseQueryBoundary,
+  useProto,
   WidgetErrorFallback,
 } from '@/shared'
+
+import { PickerDrawerErrorPrototype } from './filters-drawer.prototype'
 
 // Picker drawers open at about half height and can be dragged to full
 const SNAP_POINTS: (number | string)[] = [0.55, 1]
@@ -87,6 +90,10 @@ function PickerDrawer({
     SNAP_POINTS[0] ?? null,
   )
   const isFullHeight = snapPoint === SNAP_POINTS.at(-1)
+  const anyProto = useProto()
+  // Static initialData covers fetch failures: only a render bug ("unknown") reaches this slot
+  const proto =
+    anyProto?.scenario === 'unknown' && !anyProto.offline ? anyProto : null
 
   return (
     <DrawerNested
@@ -127,22 +134,29 @@ function PickerDrawer({
             isFullHeight ? 'scrollbar-none overflow-y-auto' : 'overflow-hidden',
           )}
         >
-          <SuspenseQueryBoundary
-            fallback={(props) => (
-              <WidgetErrorFallback
-                message={errorMessage}
-                className="text-sm"
-                {...props}
-              />
-            )}
-            loadingFallback={
-              <div className="grid place-content-center py-8">
-                <Spinner />
-              </div>
-            }
-          >
-            {children}
-          </SuspenseQueryBoundary>
+          {proto ? (
+            <PickerDrawerErrorPrototype
+              proto={proto}
+              resource={`${title.toLowerCase()}s`}
+            />
+          ) : (
+            <SuspenseQueryBoundary
+              fallback={(props) => (
+                <WidgetErrorFallback
+                  message={errorMessage}
+                  className="text-sm"
+                  {...props}
+                />
+              )}
+              loadingFallback={
+                <div className="grid place-content-center py-8">
+                  <Spinner />
+                </div>
+              }
+            >
+              {children}
+            </SuspenseQueryBoundary>
+          )}
         </div>
       </DrawerContent>
     </DrawerNested>

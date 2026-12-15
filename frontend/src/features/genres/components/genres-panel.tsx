@@ -1,7 +1,9 @@
 import type { Genre } from '@rawg/shared'
 
 import { GenreList, GenreListSkeleton } from '@/features/genres'
-import { SuspenseQueryBoundary, WidgetErrorFallback } from '@/shared'
+import { SuspenseQueryBoundary, useProto, WidgetErrorFallback } from '@/shared'
+
+import { GenreListErrorPrototype } from './genre-list.prototype'
 
 export function GenresPanel({
   selectedGenre,
@@ -10,6 +12,18 @@ export function GenresPanel({
   selectedGenre: Genre | null
   onSelectGenre: (genre: Genre | null) => void
 }) {
+  const anyProto = useProto()
+  // Static initialData covers fetch failures: only a render bug ("unknown") reaches this slot
+  const proto =
+    anyProto?.scenario === 'unknown' && !anyProto.offline ? anyProto : null
+  if (proto)
+    return (
+      <>
+        <h2 className="pl-2 text-lg font-semibold">Genres</h2>
+        <GenreListErrorPrototype proto={proto} />
+      </>
+    )
+
   return (
     <>
       <h2 className="pl-2 text-lg font-semibold">Genres</h2>

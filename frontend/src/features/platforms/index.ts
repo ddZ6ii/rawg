@@ -1,6 +1,7 @@
 export {
   PlatformPicker,
   SelectPlatform,
+  SelectPlatformErrorPrototype,
   SelectPlatformSkeleton,
 } from './components'
 export { paginatedPlatformsByName } from './data'
