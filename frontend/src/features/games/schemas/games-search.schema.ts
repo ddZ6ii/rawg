@@ -8,8 +8,10 @@ import { normalizeSearch } from '@/features/search'
 const SlugSchema = z.string().check(z.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/))
 
 /**
- * `?search=` as a Search term. Also accepts numbers and booleans: the router
- * parses `?search=123` as a number and `?search=true` as a boolean.
+ * `?search=` as a Search term. Also accepts numbers and booleans: the router's
+ * decoding turns `?search=123` into a number and `?search=true` into a
+ * boolean (see `searchParamsOptions`), and `String(value)` gives back the
+ * exact text.
  */
 const SearchParamSchema = z.pipe(
   z.pipe(

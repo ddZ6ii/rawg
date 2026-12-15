@@ -1,8 +1,4 @@
-import {
-  createFileRoute,
-  defaultStringifySearch,
-  redirect,
-} from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { GamesSearchSchema } from '@/features/games/schemas'
 import { createGamesQueryOptions } from '@/features/games/services'
@@ -12,6 +8,7 @@ import {
   toGamesSearch,
 } from '@/features/games/utilities'
 import { GamesPage } from '@/routes/-pages/games-page'
+import { isCurrentSearchParams } from '@/shared/utilities'
 
 export const Route = createFileRoute('/')({
   validateSearch: GamesSearchSchema,
@@ -21,7 +18,7 @@ export const Route = createFileRoute('/')({
   // valid value of it is dropped too
   beforeLoad: ({ search, location }) => {
     const canonical = toGamesSearch(toGameQuery(search))
-    if (defaultStringifySearch(canonical) !== location.searchStr) {
+    if (!isCurrentSearchParams(canonical, location)) {
       throw redirect({ to: '/', search: canonical })
     }
   },

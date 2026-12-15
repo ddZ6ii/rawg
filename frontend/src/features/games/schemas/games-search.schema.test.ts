@@ -33,7 +33,8 @@ describe('GamesSearchSchema', () => {
       expect(search).toHaveProperty('genre', undefined)
     })
 
-    // The router parses search values as JSON: `?genre=42` arrives as a number
+    // The router's decoding turns `?genre=42` into a number (see
+    // `searchParamsOptions`)
     it.each([
       ['a number', 42],
       ['an array', ['action', 'rpg']],
@@ -154,9 +155,9 @@ describe('GamesSearchSchema', () => {
       expect(parsed).toHaveProperty('search', undefined)
     })
 
-    // The router parses search values as JSON: a hand-typed `?search=2048`
-    // arrives as a number and `?search=true` as a boolean, but each is still
-    // a valid term
+    // The router's decoding turns a hand-typed `?search=2048` into a number
+    // and `?search=true` into a boolean (see `searchParamsOptions`), but each
+    // is still a valid term
     it.each([
       [2048, '2048'],
       [0, '0'],
