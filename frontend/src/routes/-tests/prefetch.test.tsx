@@ -9,6 +9,7 @@ import {
   createGate,
   renderWithRouter,
   settle,
+  silenceConsoleErrors,
   trackGamesRequests,
 } from '@/tests/utilities'
 
@@ -128,6 +129,8 @@ describe('/', () => {
     })
 
     it('shows the games error in the page after a failed prefetch, with one request', async () => {
+      // React logs errors caught by the error boundary; keep test output clean
+      silenceConsoleErrors()
       server.use(
         http.get(
           API_PATHS.games,
@@ -137,9 +140,9 @@ describe('/', () => {
       const requests = trackGamesRequests()
       renderWithRouter('/')
 
-      expect(
-        await screen.findByText("Couldn't load games."),
-      ).toBeInTheDocument()
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Couldn’t load games',
+      )
       // The rest of the page still renders: the error stays in the results
       expect(await findPageHeading('All Games')).toBeInTheDocument()
       await settle()

@@ -1,17 +1,26 @@
 import { render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw/http'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import { API_PATHS, paginated } from '@/tests/msw/handlers'
 import { server } from '@/tests/msw/server'
-import { createGame, createGate, RenderWithProvider } from '@/tests/utilities'
+import {
+  createGame,
+  createGate,
+  RenderWithProvider,
+  silenceConsoleErrors,
+} from '@/tests/utilities'
 
 import { GamesResults } from './games-results'
 
 function renderGamesResults() {
   return render(
-    <GamesResults gameQuery={EMPTY_GAME_QUERY} isPending={false} />,
+    <GamesResults
+      gameQuery={EMPTY_GAME_QUERY}
+      isPending={false}
+      onClearFiltersAndSearch={vi.fn()}
+    />,
     { wrapper: RenderWithProvider },
   )
 }
@@ -22,14 +31,20 @@ function querySkeleton(container: HTMLElement) {
 
 describe('GamesResults', () => {
   it('shows the error with a retry action when the request fails', async () => {
+    // React logs errors caught by the error boundary; keep test output clean
+    silenceConsoleErrors()
     server.use(
       http.get(API_PATHS.games, () => new HttpResponse(null, { status: 500 })),
     )
 
     renderGamesResults()
 
-    expect(await screen.findByText("Couldn't load games.")).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Couldn’t load games',
+    )
+    expect(
+      screen.getByRole('button', { name: 'Try again' }),
+    ).toBeInTheDocument()
   })
 
   it('shows an empty state when no game matches', async () => {

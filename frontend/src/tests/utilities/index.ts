@@ -1,3 +1,4 @@
+export { createHttpError, createValidationError } from './create-errors'
 export { createGate } from './create-gate'
 export { createTestQueryClient } from './create-test-query-client'
 export {
@@ -12,4 +13,5 @@ export { renderHookWithRouter } from './render-hook-with-router'
 export { renderWithRouter } from './render-with-router'
 export { setViewportWidth } from './set-viewport-width'
 export { settle } from './settle'
+export { silenceConsoleErrors } from './silence-console-errors'
 export { trackGamesRequests } from './track-games-requests'

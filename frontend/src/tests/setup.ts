@@ -94,6 +94,7 @@ beforeAll(() => {
 afterEach(async () => {
   cleanup()
   vi.clearAllMocks()
+  vi.restoreAllMocks()
   server.resetHandlers()
   server.events.removeAllListeners()
 

@@ -1,5 +1,6 @@
 export { useDebouncedCallback } from './use-debounced-callback'
 export { useIsMobile } from './use-is-mobile'
+export { useIsOnline } from './use-is-online'
 export { useIsTruncated } from './use-is-truncated'
 export { useLastInput } from './use-last-input'
 export { useTheme } from './use-theme'

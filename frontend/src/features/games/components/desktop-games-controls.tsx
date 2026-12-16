@@ -1,11 +1,24 @@
+import type { FallbackProps } from 'react-error-boundary'
+
 import type { GameQuery, GameQueryActions } from '@/features/games/types'
-import { SelectPlatform, SelectPlatformSkeleton } from '@/features/platforms'
+import {
+  SelectPlatform,
+  SelectPlatformError,
+  SelectPlatformSkeleton,
+} from '@/features/platforms'
 import { SortSelector } from '@/features/sorting'
-import { SuspenseQueryBoundary, WidgetErrorFallback } from '@/shared'
+import { SuspenseQueryBoundary } from '@/shared'
 
 type DesktopGamesControlsProps = {
   actions: GameQueryActions
   gameQuery: GameQuery
+}
+
+function SelectPlatformErrorFallback({
+  error,
+  resetErrorBoundary,
+}: FallbackProps) {
+  return <SelectPlatformError error={error} onRetry={resetErrorBoundary} />
 }
 
 export function DesktopGamesControls({
@@ -15,13 +28,7 @@ export function DesktopGamesControls({
   return (
     <>
       <SuspenseQueryBoundary
-        fallback={(props) => (
-          <WidgetErrorFallback
-            {...props}
-            message="Couldn't load platforms."
-            className="mr-2 self-end text-sm"
-          />
-        )}
+        FallbackComponent={SelectPlatformErrorFallback}
         loadingFallback={<SelectPlatformSkeleton />}
       >
         <SelectPlatform

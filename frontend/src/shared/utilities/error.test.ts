@@ -1,25 +1,34 @@
-import { AxiosError, type AxiosResponse } from 'axios'
 import { describe, expect, it } from 'vitest'
-import * as z from 'zod/mini'
 
-import { HttpError, ValidationError } from '@/shared/services'
+import { createHttpError, createValidationError } from '@/tests/utilities'
 
-import { getErrorMessage, isRetryableError } from './error'
+import { getErrorKind, getErrorMessage, isRetryableError } from './error'
 
-function createHttpError(status?: number): HttpError {
-  const response =
-    status === undefined ? undefined : ({ status } as AxiosResponse)
-  return new HttpError(
-    new AxiosError('Request failed', undefined, undefined, undefined, response),
-  )
-}
+describe('getErrorKind', () => {
+  it('returns network for HttpError with no status (offline, DNS, timeout)', () => {
+    expect(getErrorKind(createHttpError(undefined))).toBe('network')
+  })
 
-function createValidationError(): ValidationError {
-  const result = z.safeParse(z.object({ id: z.number() }), {})
-  if (result.success) throw new Error('Expected validation to fail')
+  it('returns server for HttpError with 5xx status', () => {
+    expect(getErrorKind(createHttpError(500))).toBe('server')
+    expect(getErrorKind(createHttpError(503))).toBe('server')
+  })
 
-  return new ValidationError(result.error)
-}
+  it('returns server for ValidationError', () => {
+    expect(getErrorKind(createValidationError())).toBe('server')
+  })
+
+  it('returns client for HttpError with 4xx status', () => {
+    expect(getErrorKind(createHttpError(400))).toBe('client')
+    expect(getErrorKind(createHttpError(404))).toBe('client')
+  })
+
+  it('returns unknown for other errors', () => {
+    expect(getErrorKind(new Error('oops'))).toBe('unknown')
+    expect(getErrorKind('oops')).toBe('unknown')
+    expect(getErrorKind(undefined)).toBe('unknown')
+  })
+})
 
 describe('isRetryableError', () => {
   it('returns false for ValidationError', () => {
@@ -56,7 +65,7 @@ describe('getErrorMessage', () => {
 
   it('returns network message for HttpError with no status', () => {
     expect(getErrorMessage(createHttpError(undefined))).toBe(
-      'Network error. Check your connection and try again.',
+      'Can’t reach the server. Check your connection.',
     )
   })
 

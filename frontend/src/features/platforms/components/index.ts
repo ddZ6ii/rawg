@@ -1,2 +1,6 @@
 export { PlatformPicker } from './platform-picker'
-export { SelectPlatform, SelectPlatformSkeleton } from './select-platform'
+export {
+  SelectPlatform,
+  SelectPlatformError,
+  SelectPlatformSkeleton,
+} from './select-platform'

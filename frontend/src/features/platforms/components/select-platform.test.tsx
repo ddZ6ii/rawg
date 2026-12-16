@@ -1,6 +1,11 @@
 import { queryOptions } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import {
+  render,
+  screen,
+  waitForElementToBeRemoved,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Suspense } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { Platform } from '@rawg/shared'
@@ -33,10 +38,12 @@ function mockPlatforms(platforms: Platform[]) {
 function renderSelectPlatform(selectedPlatform: Platform | null = null) {
   const onSelectPlatform = vi.fn()
   const view = render(
-    <SelectPlatform
-      selectedPlatform={selectedPlatform}
-      onSelectPlatform={onSelectPlatform}
-    />,
+    <Suspense fallback={<p>loading</p>}>
+      <SelectPlatform
+        selectedPlatform={selectedPlatform}
+        onSelectPlatform={onSelectPlatform}
+      />
+    </Suspense>,
     { wrapper: RenderWithProvider },
   )
   return { ...view, onSelectPlatform }
@@ -95,10 +102,10 @@ describe('SelectPlatform', () => {
 
   it('renders nothing when there are no platforms', async () => {
     mockPlatforms([])
-    const { container } = renderSelectPlatform(null)
+    renderSelectPlatform(null)
 
-    await vi.waitFor(() => {
-      expect(container).toBeEmptyDOMElement()
-    })
+    await waitForElementToBeRemoved(() => screen.queryByText('loading'))
+
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   })
 })

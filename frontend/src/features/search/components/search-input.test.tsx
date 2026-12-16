@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -35,6 +35,13 @@ function type(input: HTMLElement, value: string) {
   fireEvent.change(input, { target: { value } })
 }
 
+/** Advances fake timers inside act, so the debounced commit's state update flushes. */
+function advanceTimers(ms = DEBOUNCE_DELAY_MS) {
+  act(() => {
+    vi.advanceTimersByTime(ms)
+  })
+}
+
 afterEach(() => {
   vi.useRealTimers()
 })
@@ -56,7 +63,7 @@ describe('SearchInput', () => {
     expect(input).toHaveValue(search)
     expect(onSearch).not.toHaveBeenCalled()
 
-    vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+    advanceTimers()
     expect(onSearch).toHaveBeenCalledExactlyOnceWith(search)
   })
 
@@ -65,7 +72,7 @@ describe('SearchInput', () => {
     const { input, onSearch } = renderSearchInput()
 
     type(input, ' zelda ')
-    vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+    advanceTimers()
 
     expect(onSearch).toHaveBeenCalledExactlyOnceWith('zelda')
   })
@@ -75,7 +82,7 @@ describe('SearchInput', () => {
     const { input, onSearch } = renderSearchInput()
 
     type(input, 'zelda   mario')
-    vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+    advanceTimers()
 
     expect(input).toHaveValue('zelda   mario')
     expect(onSearch).toHaveBeenCalledExactlyOnceWith('zelda mario')
@@ -86,7 +93,7 @@ describe('SearchInput', () => {
     const { input, onSearch } = renderSearchInput()
 
     type(input, '   ')
-    vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+    advanceTimers()
 
     expect(onSearch).toHaveBeenCalledExactlyOnceWith(null)
   })
@@ -101,13 +108,13 @@ describe('SearchInput', () => {
     // resets the debounce timer.
     for (let i = 0; i < search.length; i++) {
       type(input, search.slice(0, i + 1))
-      vi.advanceTimersByTime(KEYSTROKE_INTERVAL)
+      advanceTimers(KEYSTROKE_INTERVAL)
     }
 
     expect(input).toHaveValue(search)
     expect(onSearch).not.toHaveBeenCalled()
 
-    vi.advanceTimersByTime(DEBOUNCE_DELAY_MS - KEYSTROKE_INTERVAL)
+    advanceTimers(DEBOUNCE_DELAY_MS - KEYSTROKE_INTERVAL)
     expect(onSearch).toHaveBeenCalledExactlyOnceWith(search)
   })
 
@@ -193,7 +200,7 @@ describe('SearchInput', () => {
 
     type(input, 'zel')
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
-    vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+    advanceTimers()
 
     expect(onClear).toHaveBeenCalledOnce()
     expect(onSearch).not.toHaveBeenCalled()
@@ -205,7 +212,8 @@ describe('SearchInput', () => {
       const { input, onClear, onSearch, rerender } = renderSearchInput()
 
       type(input, 'zel')
-      vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+      advanceTimers()
+
       expect(onSearch).toHaveBeenLastCalledWith('zel')
       // A keystroke lands before the URL catches up with 'zel'
       type(input, 'zeld')
@@ -214,6 +222,8 @@ describe('SearchInput', () => {
       )
 
       expect(input).toHaveValue('zeld')
+      advanceTimers()
+      expect(onSearch).toHaveBeenLastCalledWith('zeld')
     })
 
     it('resyncs the draft when the value changes from outside', () => {
@@ -221,7 +231,7 @@ describe('SearchInput', () => {
       const { input, onClear, onSearch, rerender } = renderSearchInput()
 
       type(input, 'zelda')
-      vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+      advanceTimers()
       rerender(
         <SearchInput value="zelda" onClear={onClear} onSearch={onSearch} />,
       )
@@ -242,7 +252,7 @@ describe('SearchInput', () => {
       const { input, onSearch } = renderSearchInput()
 
       type(input, maxLength)
-      vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+      advanceTimers()
 
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(onSearch).toHaveBeenCalledExactlyOnceWith(maxLength)
@@ -253,7 +263,7 @@ describe('SearchInput', () => {
       const { input, onSearch } = renderSearchInput()
 
       type(input, tooLong)
-      vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+      advanceTimers()
 
       expect(input).toHaveValue(tooLong)
       expect(input).toHaveAttribute('aria-invalid', 'true')
@@ -269,7 +279,7 @@ describe('SearchInput', () => {
 
       type(input, maxLength)
       type(input, tooLong)
-      vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+      advanceTimers()
 
       expect(onSearch).not.toHaveBeenCalled()
     })
@@ -280,7 +290,7 @@ describe('SearchInput', () => {
 
       type(input, tooLong)
       type(input, maxLength)
-      vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+      advanceTimers()
 
       expect(input).toHaveAttribute('aria-invalid', 'false')
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -292,7 +302,7 @@ describe('SearchInput', () => {
       const { input, onSearch } = renderSearchInput()
 
       type(input, `  ${maxLength}  `)
-      vi.advanceTimersByTime(DEBOUNCE_DELAY_MS)
+      advanceTimers()
 
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(onSearch).toHaveBeenCalledExactlyOnceWith(maxLength)

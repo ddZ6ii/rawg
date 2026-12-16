@@ -14,6 +14,7 @@ import {
   createPlatform,
   RenderWithProvider,
   setViewportWidth,
+  silenceConsoleErrors,
 } from '@/tests/utilities'
 
 import { GamesToolbar } from './games-toolbar'
@@ -36,6 +37,7 @@ function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
     setSearch: vi.fn(),
     clearSearch: vi.fn(),
     clearFilters: vi.fn(),
+    clearFiltersAndSearch: vi.fn(),
   } satisfies GameQueryActions
   render(
     <GamesToolbar
@@ -47,6 +49,23 @@ function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
     { wrapper: RenderWithProvider },
   )
   return actions
+}
+
+/** Platforms and genres whose list throws while rendering (no bundled seed). */
+function mockFailingLists() {
+  silenceConsoleErrors()
+  vi.mocked(createGenresQueryOptions).mockReturnValue(
+    queryOptions<Genre[]>({
+      queryKey: ['genres', 'failing'],
+      queryFn: () => Promise.reject(new Error('boom')),
+    }) as unknown as ReturnType<typeof createGenresQueryOptions>,
+  )
+  vi.mocked(createPlatformsQueryOptions).mockReturnValue(
+    queryOptions<Platform[]>({
+      queryKey: ['platforms', 'failing'],
+      queryFn: () => Promise.reject(new Error('boom')),
+    }) as unknown as ReturnType<typeof createPlatformsQueryOptions>,
+  )
 }
 
 const sortByButton = () => screen.getByRole('button', { name: /^sort by/i })
@@ -312,6 +331,51 @@ describe('GamesToolbar', () => {
           screen.queryByRole('dialog', { name: 'Genre' }),
         ).not.toBeInTheDocument()
       })
+    })
+  })
+
+  // Platforms and genres are seeded with bundled data, so only a render bug
+  // reaches these fallbacks
+  describe('list errors', () => {
+    it('show a one-liner in the platform picker drawer', async () => {
+      mockFailingLists()
+      const user = userEvent.setup()
+      renderToolbar()
+
+      await user.click(filtersButton())
+      await user.click(
+        await screen.findByRole('button', { name: /^platform/i }),
+      )
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Couldn’t load platforms.',
+      )
+    })
+
+    it('show a one-liner in the genre picker drawer', async () => {
+      mockFailingLists()
+      const user = userEvent.setup()
+      renderToolbar()
+
+      await user.click(filtersButton())
+      await user.click(await screen.findByRole('button', { name: /^genre/i }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Couldn’t load genres.',
+      )
+    })
+
+    it('keep the "Platform" field in place of the desktop select', async () => {
+      setViewportWidth(1280)
+      mockFailingLists()
+      renderToolbar()
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Couldn’t load platforms.',
+      )
+      const field = screen.getByRole('button', { name: 'Platform' })
+      expect(field).toBeDisabled()
+      expect(field).toHaveTextContent('Unavailable')
     })
   })
 })

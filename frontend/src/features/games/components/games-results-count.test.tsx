@@ -9,7 +9,11 @@ import { createGamesQueryOptions } from '@/features/games/services'
 import type { GameQuery } from '@/features/games/types'
 import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import { SuspenseQueryBoundary } from '@/shared'
-import { RenderWithProvider, toPaginatedResponse } from '@/tests/utilities'
+import {
+  RenderWithProvider,
+  silenceConsoleErrors,
+  toPaginatedResponse,
+} from '@/tests/utilities'
 
 import { GamesResultsCount, GamesResultsSkeleton } from './games-results-count'
 
@@ -47,7 +51,7 @@ function DeferredCount({ gameQuery }: { gameQuery: GameQuery }) {
 
   return (
     <SuspenseQueryBoundary
-      fallback={() => null}
+      fallbackRender={() => null}
       loadingFallback={<GamesResultsSkeleton />}
     >
       <GamesResultsCount gameQuery={deferredGameQuery} />
@@ -90,7 +94,7 @@ describe('GamesResultsCount', () => {
   })
 
   it('renders nothing when the request fails', async () => {
-    vi.spyOn(console, 'error').mockImplementation(vi.fn())
+    silenceConsoleErrors()
     mockQuery(() => Promise.reject(new Error('boom')))
 
     const { container } = render(

@@ -6,6 +6,8 @@ import type { GamesSortOrder, Genre, Platform } from '@rawg/shared'
  */
 export type GameQueryActions = {
   clearFilters: () => void
+  /** Clears the Filters and the Search term at once; keeps the Sort order. */
+  clearFiltersAndSearch: () => void
   clearSearch: () => void
   selectGenre: (genre: Genre | null) => void
   selectPlatform: (platform: Platform | null) => void

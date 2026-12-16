@@ -109,9 +109,12 @@ describe('GenreList', () => {
     expect(indieButton).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('seeds the name-ordered query with the static snapshot', () => {
+  it('seeds the name-ordered query with the static snapshot', async () => {
     mockGenres([action])
     renderGenreList()
+
+    await screen.findByRole('button', { name: 'Action' })
+
     expect(createGenresQueryOptions).toHaveBeenCalledWith({
       initialData: paginatedGenresByName,
       options: { ordering: 'name' },

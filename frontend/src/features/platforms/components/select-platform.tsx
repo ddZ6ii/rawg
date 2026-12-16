@@ -1,4 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { RefreshCcw, TriangleAlertIcon } from 'lucide-react'
 import { memo, useId } from 'react'
 
 import type { Platform } from '@rawg/shared'
@@ -7,6 +8,8 @@ import { paginatedPlatformsByName } from '@/features/platforms/data'
 import { createPlatformsQueryOptions } from '@/features/platforms/services'
 import { ALL_PLATFORMS_LABEL } from '@/features/platforms/utilities'
 import {
+  Button,
+  ErrorIcon,
   Field,
   FieldLabel,
   Select,
@@ -18,11 +21,29 @@ import {
   SelectValue,
   Spinner,
 } from '@/shared'
+import { isRetryableError } from '@/shared/utilities'
 
 const NO_SELECTION = {
   name: ALL_PLATFORMS_LABEL,
   value: 'all',
 } as const
+
+function PlatformField({
+  children,
+  htmlFor,
+}: React.PropsWithChildren<{ htmlFor: string }>) {
+  return (
+    <Field className="w-fit gap-0.5">
+      <FieldLabel
+        htmlFor={htmlFor}
+        className="text-muted-foreground text-xs whitespace-nowrap"
+      >
+        Platform
+      </FieldLabel>
+      {children}
+    </Field>
+  )
+}
 
 const SelectPlatform = memo(function SelectPlatform({
   selectedPlatform,
@@ -44,14 +65,7 @@ const SelectPlatform = memo(function SelectPlatform({
   }
 
   return (
-    <Field className="w-fit gap-0.5">
-      <FieldLabel
-        htmlFor={triggerId}
-        className="text-muted-foreground text-xs whitespace-nowrap"
-      >
-        Platform
-      </FieldLabel>
-
+    <PlatformField htmlFor={triggerId}>
       <Select
         value={
           selectedPlatform ? String(selectedPlatform.id) : NO_SELECTION.value
@@ -90,7 +104,7 @@ const SelectPlatform = memo(function SelectPlatform({
           </SelectGroup>
         </SelectContent>
       </Select>
-    </Field>
+    </PlatformField>
   )
 })
 
@@ -98,13 +112,7 @@ function SelectPlatformSkeleton() {
   const triggerId = useId()
 
   return (
-    <Field className="w-fit gap-0.5">
-      <FieldLabel
-        htmlFor={triggerId}
-        className="text-muted-foreground text-xs whitespace-nowrap"
-      >
-        Platform
-      </FieldLabel>
+    <PlatformField htmlFor={triggerId}>
       <Select defaultValue="Loading platforms..." disabled>
         <SelectTrigger
           id={triggerId}
@@ -116,8 +124,51 @@ function SelectPlatformSkeleton() {
           </div>
         </SelectTrigger>
       </Select>
-    </Field>
+    </PlatformField>
   )
 }
 
-export { SelectPlatform, SelectPlatformSkeleton }
+/**
+ * Stands in for `SelectPlatform` when it fails, with the same label and size
+ * so the toolbar doesn't shift. Its one button retries when retrying can help,
+ * and is otherwise a disabled "Unavailable" placeholder.
+ */
+function SelectPlatformError({
+  error,
+  onRetry,
+}: {
+  error: unknown
+  onRetry: () => void
+}) {
+  const triggerId = useId()
+  const reasonId = useId()
+
+  const canRetry = isRetryableError(error)
+
+  return (
+    <PlatformField htmlFor={triggerId}>
+      <span id={reasonId} role="alert" className="sr-only">
+        Couldn’t load platforms.
+      </span>
+
+      <Button
+        type="button"
+        id={triggerId}
+        disabled={!canRetry}
+        aria-describedby={reasonId}
+        aria-label={canRetry ? 'Retry loading platforms' : undefined}
+        variant="outline"
+        className="h-10 min-w-48 justify-start"
+        onClick={canRetry ? onRetry : undefined}
+      >
+        {canRetry ? <RefreshCcw aria-hidden /> : <ErrorIcon error={error} />}
+        {canRetry ? 'Retry loading' : 'Unavailable'}
+        {canRetry && (
+          <TriangleAlertIcon aria-hidden className="text-destructive ml-auto" />
+        )}
+      </Button>
+    </PlatformField>
+  )
+}
+
+export { SelectPlatform, SelectPlatformError, SelectPlatformSkeleton }
