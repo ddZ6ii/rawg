@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { toGamesSearch } from '@/features/games/utilities'
 import { reloadPage } from '@/shared/utilities/reload-page'
-import { renderWithRouter } from '@/tests/utilities'
+import { renderWithRouter, silenceConsoleErrors } from '@/tests/utilities'
 
 import { findPageHeading, setupIndexRoute } from './helpers'
 
@@ -49,7 +49,7 @@ describe('routing error', () => {
 
   beforeEach(() => {
     // React and the router log caught render errors; keep test output clean
-    vi.spyOn(console, 'error').mockImplementation(vi.fn())
+    silenceConsoleErrors()
     vi.spyOn(console, 'warn').mockImplementation(vi.fn())
   })
 

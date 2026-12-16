@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { API_PATHS } from '@/tests/msw/handlers'
 import { server } from '@/tests/msw/server'
@@ -9,6 +9,7 @@ import {
   createGate,
   renderWithRouter,
   settle,
+  silenceConsoleErrors,
   trackGamesRequests,
 } from '@/tests/utilities'
 
@@ -129,7 +130,7 @@ describe('/', () => {
 
     it('shows the games error in the page after a failed prefetch, with one request', async () => {
       // React logs errors caught by the error boundary; keep test output clean
-      vi.spyOn(console, 'error').mockImplementation(vi.fn())
+      silenceConsoleErrors()
       server.use(
         http.get(
           API_PATHS.games,

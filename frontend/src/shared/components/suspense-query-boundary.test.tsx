@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { silenceConsoleErrors } from '@/tests/utilities'
 
 import { SuspenseQueryBoundary } from './suspense-query-boundary'
 
@@ -23,7 +25,7 @@ function renderBoundary(shouldThrow: boolean, resetKey: string) {
 describe('SuspenseQueryBoundary', () => {
   // React logs caught render errors; silence them to keep test output clean
   beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(vi.fn())
+    silenceConsoleErrors()
   })
 
   it('renders the fallback when a child throws', () => {

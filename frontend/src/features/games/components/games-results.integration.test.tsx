@@ -3,7 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { useState } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { GameQuery } from '@/features/games/types'
 import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
@@ -13,6 +13,7 @@ import {
   createGame,
   createGenre,
   RenderWithProvider,
+  silenceConsoleErrors,
   trackGamesRequests,
 } from '@/tests/utilities'
 
@@ -88,7 +89,7 @@ const action = createGenre({ id: 4, name: 'Action', slug: 'action' })
 describe('GamesResults error and offline states', () => {
   beforeEach(() => {
     // React logs errors caught by the error boundary; keep test output clean
-    vi.spyOn(console, 'error').mockImplementation(vi.fn())
+    silenceConsoleErrors()
   })
 
   afterEach(() => {

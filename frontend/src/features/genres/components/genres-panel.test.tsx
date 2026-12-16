@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Genre } from '@rawg/shared'
 
 import { createGenresQueryOptions } from '@/features/genres/services'
-import { RenderWithProvider } from '@/tests/utilities'
+import { RenderWithProvider, silenceConsoleErrors } from '@/tests/utilities'
 
 import { GenresPanel } from './genres-panel'
 
@@ -16,7 +16,7 @@ vi.mock('@/features/genres/services', () => ({
 describe('GenresPanel', () => {
   // React logs caught render errors; silence them to keep test output clean
   beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(vi.fn())
+    silenceConsoleErrors()
   })
 
   // The real list is seeded with bundled data, so only a render bug reaches

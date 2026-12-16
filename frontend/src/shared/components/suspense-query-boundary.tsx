@@ -26,7 +26,8 @@ export function SuspenseQueryBoundary({
   loadingFallback,
   resetKeys,
   children,
-  ...fallback // whichever of the two the caller passed
+  // A rest keeps the FallbackComponent | fallbackRender union intact for ErrorBoundary
+  ...fallback
 }: SuspenseQueryBoundaryProps) {
   return (
     <QueryErrorResetBoundary>

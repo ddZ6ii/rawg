@@ -38,15 +38,14 @@ export function GamesErrorPanel({
         <EmptyTitle>
           <h2>Couldn&rsquo;t load games</h2>
         </EmptyTitle>
-        <EmptyDescription>
-          {getErrorMessage(error)}
-          {import.meta.env.DEV && (
-            <pre className="text-destructive mt-2 w-full min-w-0 text-sm wrap-anywhere whitespace-pre-line">
-              {devMessage}
-            </pre>
-          )}
-        </EmptyDescription>
+        <EmptyDescription>{getErrorMessage(error)}</EmptyDescription>
       </EmptyHeader>
+      {/* Outside the alert region, so screen readers announce only the reason */}
+      {import.meta.env.DEV && (
+        <pre className="text-destructive w-full min-w-0 text-sm wrap-anywhere whitespace-pre-line">
+          {devMessage}
+        </pre>
+      )}
       <EmptyContent className="flex-row flex-wrap justify-center gap-2">
         {isRetryableError(error) && (
           <Button onClick={onRetry}>

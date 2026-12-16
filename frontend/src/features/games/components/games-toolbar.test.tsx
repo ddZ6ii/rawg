@@ -14,6 +14,7 @@ import {
   createPlatform,
   RenderWithProvider,
   setViewportWidth,
+  silenceConsoleErrors,
 } from '@/tests/utilities'
 
 import { GamesToolbar } from './games-toolbar'
@@ -52,7 +53,7 @@ function renderToolbar(gameQuery: Partial<GameQuery> = {}) {
 
 /** Platforms and genres whose list throws while rendering (no bundled seed). */
 function mockFailingLists() {
-  vi.spyOn(console, 'error').mockImplementation(vi.fn())
+  silenceConsoleErrors()
   vi.mocked(createGenresQueryOptions).mockReturnValue(
     queryOptions<Genre[]>({
       queryKey: ['genres', 'failing'],

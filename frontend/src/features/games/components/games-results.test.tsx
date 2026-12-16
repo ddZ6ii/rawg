@@ -5,7 +5,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import { API_PATHS, paginated } from '@/tests/msw/handlers'
 import { server } from '@/tests/msw/server'
-import { createGame, createGate, RenderWithProvider } from '@/tests/utilities'
+import {
+  createGame,
+  createGate,
+  RenderWithProvider,
+  silenceConsoleErrors,
+} from '@/tests/utilities'
 
 import { GamesResults } from './games-results'
 
@@ -27,7 +32,7 @@ function querySkeleton(container: HTMLElement) {
 describe('GamesResults', () => {
   it('shows the error with a retry action when the request fails', async () => {
     // React logs errors caught by the error boundary; keep test output clean
-    vi.spyOn(console, 'error').mockImplementation(vi.fn())
+    silenceConsoleErrors()
     server.use(
       http.get(API_PATHS.games, () => new HttpResponse(null, { status: 500 })),
     )
