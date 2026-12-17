@@ -10,7 +10,7 @@ import {
 } from '@rawg/shared'
 
 import { cache } from '../lib/cache.js'
-import { rawgClient } from '../lib/rawg-client.js'
+import { RAWG_API_ENDPOINTS, rawgClient } from '../lib/rawg-client.js'
 import { stripApiKey } from '../utilities/strip-api-key.js'
 
 export const gamesRouter: RouterType = Router().get(
@@ -28,9 +28,12 @@ export const gamesRouter: RouterType = Router().get(
       throw new InvalidInputError(parsedQuery.error, 'Invalid query parameters')
     }
 
-    const { data } = await rawgClient.get<GamesPaginatedResponse>('/games', {
-      params: parsedQuery.data,
-    })
+    const { data } = await rawgClient.get<GamesPaginatedResponse>(
+      RAWG_API_ENDPOINTS.games,
+      {
+        params: parsedQuery.data,
+      },
+    )
     const parsed = z.parse(PaginatedResponseSchema(GameSchema), data)
 
     parsed.next = stripApiKey(parsed.next)

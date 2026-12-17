@@ -3,12 +3,14 @@ packages:
   - backend
   - packages/*
 
-# Single version pin shared across workspace packages — avoids drift between
-# frontend and backend's own vitest without relying on pnpm hoisting (this
-# repo keeps strict, non-hoisted node_modules).
+# One version for each dependency used by more than one package. Each package
+# still declares it (`"<name>": "catalog:"`), because node_modules are strict
+# and nothing is hoisted, but the version is set only here, so the packages
+# can't drift apart.
 catalog:
   vitest: ^4.1.12
   '@vitest/coverage-v8': ^4.1.12
+  msw: ^3.0.10
 
 # Mitigate supply chain attacks
 minimumReleaseAge: '4320' # 3 days (in minutes)
