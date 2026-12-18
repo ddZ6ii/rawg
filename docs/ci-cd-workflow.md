@@ -209,7 +209,7 @@ For new branches, only commits since the divergence point from `main` or `dev` a
 
 #### Workflow jobs
 
-- `code-quality`— checks code formatting and linting
+- `code-quality`— checks code formatting and linting. Builds `@rawg/shared` (`tsc -b`) first: type-aware lint rules resolve its types from the compiled `dist/`, and without it every `@rawg/shared` type reads as `any`
 
 - `check-licences`— checks that all packages use allowed licences
 

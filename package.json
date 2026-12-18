@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "pnpm -r --if-present run typecheck",
     "test": "pnpm -r --if-present run test",
-    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test",
+    "check": "pnpm --filter @rawg/shared run build && pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test",
     "build": "pnpm run format:lint && pnpm -r run build"
   },
   "config": {
