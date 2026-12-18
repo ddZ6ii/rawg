@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query'
+import { type InfiniteData, infiniteQueryOptions } from '@tanstack/react-query'
 
 import {
   GameSchema,
@@ -18,33 +18,55 @@ const GAME_KEYS = {
 const gameService = createHttpService(API_ENDPOINTS.games)
 
 /**
- * Unlike other services, `select` receives the full paginated response (not
- * just `results`) so consumers can read `count`. Components sharing the same
- * `options` share one cached request, each selecting its own slice.
+ * RAWG's `count` for the whole Game query, read from the first Page. Pass it as
+ * `select`, or call it inside one.
  */
-export function createGamesQueryOptions<TData = GamesPaginatedResponse>({
+const selectGamesCount = (
+  data: InfiniteData<GamesPaginatedResponse, number>,
+): number => data.pages[0]?.count ?? 0
+
+/**
+ * Infinite query options for RAWG `/games`, one Page per `pageParam`, starting at 1.
+ * `select` receives every Page loaded so far (`InfiniteData`), not just
+ * `results`: flatten `pages` for the games, use `selectGamesCount` for the total.
+ * Components passing the same `options` share one cached query, each selecting
+ * its own slice. Load more Pages with `fetchNextPage`.
+ */
+function createGamesInfiniteQueryOptions<
+  TData = InfiniteData<GamesPaginatedResponse, number>,
+>({
   options = {},
   select,
 }: {
   options?: GamesParams
-  select?: (response: GamesPaginatedResponse) => TData
+  select?: (data: InfiniteData<GamesPaginatedResponse, number>) => TData
 } = {}) {
   const parsedOptions = GamesParamsSchema.safeParse(options)
   if (!parsedOptions.success) {
     throw new InvalidInputError(
       parsedOptions.error,
-      'Invalid query options passed to createGamesQueryOptions',
+      'Invalid query options passed to createGamesInfiniteQueryOptions',
     )
   }
 
   const params = parsedOptions.data
 
-  return queryOptions({
+  return infiniteQueryOptions({
     queryKey:
       Object.keys(params).length > 0
         ? [...GAME_KEYS.all, params]
         : GAME_KEYS.all,
-    queryFn: ({ signal }) => gameService.getAll(GameSchema, signal, params),
-    select: (response) => (select ? select(response) : response) as TData,
+    queryFn: ({ pageParam, signal }) =>
+      gameService.getAll({
+        schema: GameSchema,
+        signal,
+        params: { ...params, page: pageParam },
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, _allPages, lastPageParam) =>
+      lastPage.next !== null ? lastPageParam + 1 : undefined,
+    select,
   })
 }
+
+export { createGamesInfiniteQueryOptions, selectGamesCount }

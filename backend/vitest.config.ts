@@ -7,5 +7,7 @@ export default defineConfig({
     // compiled `tsc -b` output previously leaked a duplicate `dist/**`
     // copy of every test file into the discovered set.
     exclude: ['**/node_modules/**', '**/dist/**'],
+    env: { RAWG_API_KEY: 'test-key' },
+    setupFiles: './src/tests/setup.ts',
   },
 })

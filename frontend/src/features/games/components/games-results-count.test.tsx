@@ -1,13 +1,13 @@
-import { queryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions } from '@tanstack/react-query'
 import { act, render, screen } from '@testing-library/react'
 import { useDeferredValue } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { GamesPaginatedResponse, GamesParams } from '@rawg/shared'
 
-import { createGamesQueryOptions } from '@/features/games/services'
+import { createGamesInfiniteQueryOptions } from '@/features/games/services'
 import type { GameQuery } from '@/features/games/types'
-import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
+import { EMPTY_GAME_QUERY, GAMES_PAGE_SIZE } from '@/features/games/utilities'
 import { SuspenseQueryBoundary } from '@/shared'
 import {
   RenderWithProvider,
@@ -17,44 +17,53 @@ import {
 
 import { GamesResultsCount, GamesResultsSkeleton } from './games-results-count'
 
-vi.mock('@/features/games/services', () => ({
-  createGamesQueryOptions: vi.fn(),
+vi.mock('@/features/games/services', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/games/services')>()),
+  createGamesInfiniteQueryOptions: vi.fn(),
 }))
 
 /** Mocks the query options, resolving each query with `queryFn(options)`. */
-function mockQuery(
-  queryFn: (options?: GamesParams) => Promise<GamesPaginatedResponse>,
+function mockInfiniteQuery(
+  queryFn: (options?: {
+    params?: GamesParams
+  }) => Promise<GamesPaginatedResponse>,
 ) {
-  vi.mocked(createGamesQueryOptions).mockImplementation(
+  vi.mocked(createGamesInfiniteQueryOptions).mockImplementation(
     ({ options, select } = {}) =>
-      queryOptions({
+      infiniteQueryOptions({
         queryKey: ['games', options],
-        queryFn: () => queryFn(options),
+        queryFn: () => queryFn({ params: options }),
+        initialPageParam: 1,
+        getNextPageParam: () => undefined,
         select,
-      }) as unknown as ReturnType<typeof createGamesQueryOptions>,
+      }) as unknown as ReturnType<typeof createGamesInfiniteQueryOptions>,
   )
 }
 
 function mockCount(count: number) {
-  mockQuery(() => Promise.resolve(toPaginatedResponse([], count)))
+  mockInfiniteQuery(() => Promise.resolve(toPaginatedResponse([], count)))
 }
 
 function renderGamesResultsCount(gameQuery: GameQuery = EMPTY_GAME_QUERY) {
-  return render(<GamesResultsCount gameQuery={gameQuery} />, {
+  return render(<GamesResultsCount isPending={false} gameQuery={gameQuery} />, {
     wrapper: RenderWithProvider,
   })
 }
 
-/** Mirrors app.tsx: deferred query inside a boundary that renders nothing on error. */
+/**
+ * Mirrors `GamesHeading` and `useGameQuery`: the deferred query inside a
+ * boundary that renders nothing on error, pending while it lags behind.
+ */
 function DeferredCount({ gameQuery }: { gameQuery: GameQuery }) {
   const deferredGameQuery = useDeferredValue(gameQuery)
+  const isPending = gameQuery !== deferredGameQuery
 
   return (
     <SuspenseQueryBoundary
       fallbackRender={() => null}
       loadingFallback={<GamesResultsSkeleton />}
     >
-      <GamesResultsCount gameQuery={deferredGameQuery} />
+      <GamesResultsCount isPending={isPending} gameQuery={deferredGameQuery} />
     </SuspenseQueryBoundary>
   )
 }
@@ -88,14 +97,16 @@ describe('GamesResultsCount', () => {
     renderGamesResultsCount({ ...EMPTY_GAME_QUERY, search: 'portal' })
 
     await screen.findByText('1 result found')
-    expect(createGamesQueryOptions).toHaveBeenCalledWith(
-      expect.objectContaining({ options: { search: 'portal' } }),
+    expect(createGamesInfiniteQueryOptions).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: { search: 'portal', page_size: GAMES_PAGE_SIZE },
+      }),
     )
   })
 
   it('renders nothing when the request fails', async () => {
     silenceConsoleErrors()
-    mockQuery(() => Promise.reject(new Error('boom')))
+    mockInfiniteQuery(() => Promise.reject(new Error('boom')))
 
     const { container } = render(
       <DeferredCount gameQuery={EMPTY_GAME_QUERY} />,
@@ -112,10 +123,10 @@ describe('GamesResultsCount', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('keeps the previous count while the next query loads', async () => {
+  it('shows "Loading…" instead of the previous count while the next query loads', async () => {
     let resolveNext: (response: GamesPaginatedResponse) => void = vi.fn()
-    mockQuery((options) =>
-      options?.search === 'portal'
+    mockInfiniteQuery((options) =>
+      options?.params?.search === 'portal'
         ? new Promise((resolve) => (resolveNext = resolve))
         : Promise.resolve(toPaginatedResponse([], 1)),
     )
@@ -130,7 +141,9 @@ describe('GamesResultsCount', () => {
       <DeferredCount gameQuery={{ ...EMPTY_GAME_QUERY, search: 'portal' }} />,
     )
 
-    expect(screen.getByText('1 result found')).toBeInTheDocument()
+    // The deferred query lags behind: no skeleton, and no stale count either
+    expect(await screen.findByText('Loading…')).toBeInTheDocument()
+    expect(screen.queryByText('1 result found')).not.toBeInTheDocument()
     expect(
       container.querySelector('[data-slot="skeleton"]'),
     ).not.toBeInTheDocument()
@@ -142,6 +155,7 @@ describe('GamesResultsCount', () => {
     })
 
     expect(await screen.findByText('2 results found')).toBeInTheDocument()
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument()
   })
 })
 

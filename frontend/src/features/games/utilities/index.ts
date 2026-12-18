@@ -1,4 +1,5 @@
 export { EMPTY_GAME_QUERY } from './empty-game-query'
+export { GAMES_PAGE_SIZE } from './page-size'
 export { toGameQuery } from './to-game-query'
 export { toGamesParams } from './to-games-params'
 export { toGamesSearch } from './to-games-search'

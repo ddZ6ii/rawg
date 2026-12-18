@@ -134,7 +134,6 @@ function PickerDrawer({
                 error={error}
                 resource={resource}
                 onRetry={resetErrorBoundary}
-                className="justify-center py-8"
               />
             )}
             loadingFallback={

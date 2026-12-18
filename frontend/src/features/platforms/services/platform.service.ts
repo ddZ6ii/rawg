@@ -43,7 +43,7 @@ export function createPlatformsQueryOptions<TData = Platform[]>({
         ? [...PLATFORM_KEYS.all, params]
         : PLATFORM_KEYS.all,
     queryFn: ({ signal }) =>
-      platformService.getAll(PlatformSchema, signal, params),
+      platformService.getAll({ schema: PlatformSchema, signal, params }),
     select: (response) =>
       (select ? select(response.results) : response.results) as TData,
     ...withStaticSnapshot(initialData),

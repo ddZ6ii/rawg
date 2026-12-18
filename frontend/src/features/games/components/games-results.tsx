@@ -1,5 +1,5 @@
 import type { GameQuery } from '@/features/games/types'
-import { cn, SuspenseQueryBoundary, useIsOnline } from '@/shared'
+import { SuspenseQueryBoundary, useIsOnline } from '@/shared'
 import { getErrorKind } from '@/shared/utilities'
 
 import { GameGrid, GameGridSkeleton } from './game-grid'
@@ -29,39 +29,29 @@ export function GamesResults({
     gameQuery.search !== null
 
   return (
-    <div
-      aria-busy={isPending}
-      className={cn(
-        'flex-1 transition-opacity',
-        isPending && 'opacity-60 delay-150',
-      )}
-    >
-      <SuspenseQueryBoundary
-        fallbackRender={({ error, resetErrorBoundary }) => {
-          if (!isOnline && getErrorKind(error) === 'network')
-            return <GamesOfflinePanel />
+    <SuspenseQueryBoundary
+      fallbackRender={({ error, resetErrorBoundary }) => {
+        if (!isOnline && getErrorKind(error) === 'network')
+          return <GamesOfflinePanel />
 
-          return (
-            <GamesErrorPanel
-              error={error}
-              onRetry={resetErrorBoundary}
-              onClearFiltersAndSearch={
-                hasFiltersOrSearch ? onClearFiltersAndSearch : undefined
-              }
-            />
-          )
-        }}
-        // Offline, the request is paused, not failed: a skeleton would spin forever
-        loadingFallback={
-          isOnline ? <GameGridSkeleton /> : <GamesOfflinePanel />
-        }
-        // A new Game query retries without a manual "retry"; so does coming
-        // back online
-        resetKeys={[gameQuery, isOnline]}
-      >
-        {!isOnline && <GamesOfflineNotice />}
-        <GameGrid gameQuery={gameQuery} />
-      </SuspenseQueryBoundary>
-    </div>
+        return (
+          <GamesErrorPanel
+            error={error}
+            onRetry={resetErrorBoundary}
+            onClearFiltersAndSearch={
+              hasFiltersOrSearch ? onClearFiltersAndSearch : undefined
+            }
+          />
+        )
+      }}
+      // Offline, the request is paused, not failed: a skeleton would spin forever
+      loadingFallback={isOnline ? <GameGridSkeleton /> : <GamesOfflinePanel />}
+      // A new Game query retries without a manual "retry"; so does coming
+      // back online
+      resetKeys={[gameQuery, isOnline]}
+    >
+      {!isOnline && <GamesOfflineNotice />}
+      <GameGrid isPending={isPending} gameQuery={gameQuery} />
+    </SuspenseQueryBoundary>
   )
 }

@@ -12,7 +12,7 @@ pnpm monorepo: React 19 + Vite frontend, Express 5 backend proxy (holds `RAWG_AP
 - The frontend never calls RAWG directly: `/api/*` goes through the Vite proxy (nginx in prod) to the backend.
 - Add shadcn/ui components with the shadcn CLI; don't hand-write them.
 - Comments: `/** */` only directly above a declaration, saying what it is and how to use it. `//` explains a non-obvious _why_, never the API. No plain `/* */`.
-- Writing or changing frontend tests → read `docs/testing.md` first.
+- Writing or changing tests → read `docs/testing.md` first.
 - Architecture decisions are in `docs/adr/`: read the ones touching the area you change.
 
 ## Dependencies
@@ -20,7 +20,7 @@ pnpm monorepo: React 19 + Vite frontend, Express 5 backend proxy (holds `RAWG_AP
 - pnpm only. Install scripts are disabled (`ignore-scripts`).
 - Strict, non-hoisted `node_modules`: add a dependency to the package that imports it; never hoist.
 - `minimumReleaseAge` is 3 days: newer versions will not install. Don't work around it.
-- The Vitest version comes from the workspace `catalog:` in `pnpm-workspace.yaml`.
+- A dependency used by more than one package gets its version from the workspace `catalog:` in `pnpm-workspace.yaml` (`"<name>": "catalog:"`).
 
 ## Git
 

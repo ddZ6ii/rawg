@@ -32,7 +32,7 @@ export function GamesPage() {
             isPending={isPending}
             traversalKey={traversalKey}
           />
-          <GamesHeading gameQuery={deferredGameQuery} />
+          <GamesHeading isPending={isPending} gameQuery={deferredGameQuery} />
         </AppToolbar>
 
         <GamesResults

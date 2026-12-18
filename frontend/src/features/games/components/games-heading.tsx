@@ -6,8 +6,10 @@ import { GamesResultsCount, GamesResultsSkeleton } from './games-results-count'
 const renderNothing = () => null
 
 export function GamesHeading({
+  isPending,
   gameQuery,
 }: {
+  isPending: boolean
   /** The deferred query, so the title matches the results on screen */
   gameQuery: GameQuery
 }) {
@@ -18,7 +20,10 @@ export function GamesHeading({
   )
 
   return (
-    <div className="flex flex-wrap items-end justify-between gap-1">
+    <div
+      aria-busy={isPending}
+      className="flex flex-wrap items-end justify-between gap-1"
+    >
       <TruncatedTooltip tooltip={title}>
         <h1 className="min-w-0 truncate text-xl font-semibold lg:text-2xl">
           {title}
@@ -42,7 +47,7 @@ export function GamesHeading({
           // count; it reappears on the next filter change.
           resetKeys={[gameQuery]}
         >
-          <GamesResultsCount gameQuery={gameQuery} />
+          <GamesResultsCount isPending={isPending} gameQuery={gameQuery} />
         </SuspenseQueryBoundary>
       </div>
     </div>

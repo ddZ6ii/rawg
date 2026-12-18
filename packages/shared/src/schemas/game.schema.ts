@@ -15,6 +15,11 @@ const GAMES_SORT_ORDERS_WITH_DIRECTION = GAMES_SORT_ORDERS.flatMap(
   (value) => [value, `-${value}`] as const,
 )
 
+const PAGE_SIZE_RANGE = {
+  min: 1,
+  max: 40,
+} as const
+
 const GameSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -46,6 +51,12 @@ const GamesParamsSchema = z.object({
   parent_platforms: z.optional(z.string()),
   search: z.optional(GamesSearchTermSchema),
   ordering: z.optional(GamesSortOrderSchema),
+  page: z.optional(z.coerce.number().check(z.int(), z.positive())),
+  page_size: z.optional(
+    z.coerce
+      .number()
+      .check(z.int(), z.gte(PAGE_SIZE_RANGE.min), z.lte(PAGE_SIZE_RANGE.max)),
+  ),
 })
 
 type Game = z.infer<typeof GameSchema>

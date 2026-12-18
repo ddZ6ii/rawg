@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import {
   createGate,
+  gamesRegion,
   renderWithRouter,
   settle,
   setViewportWidth,
@@ -13,7 +14,6 @@ import {
 import {
   findGenreButton,
   findPageHeading,
-  gamesRegion,
   genreButton,
   goBack,
   goForward,

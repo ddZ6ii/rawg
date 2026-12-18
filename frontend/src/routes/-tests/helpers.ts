@@ -79,10 +79,10 @@ const sortSelect = () => screen.getByRole('combobox', { name: 'Sort By' })
 const findSortSelect = () => screen.findByRole('combobox', { name: 'Sort By' })
 const searchBox = () => screen.getByRole('searchbox', { name: 'Search' })
 const findSearchBox = () => screen.findByRole('searchbox', { name: 'Search' })
-const gamesRegion = () =>
-  screen.getByRole('list', { name: 'Games' }).closest('[aria-busy]')
 const queryGamesSkeleton = () =>
-  gamesRegion()?.querySelector('[data-slot="skeleton"]') ?? null
+  screen
+    .queryByRole('list', { name: 'Games' })
+    ?.querySelector('[data-slot="skeleton"]') ?? null
 
 /** Goes one history entry back, as the browser's Back button does. */
 function goBack(router: ReturnType<typeof createAppRouter>) {
@@ -124,7 +124,6 @@ export {
   findPlatformSelect,
   findSearchBox,
   findSortSelect,
-  gamesRegion,
   genreButton,
   goBack,
   goForward,

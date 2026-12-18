@@ -22,6 +22,10 @@ _Avoid_: Query, keyword
 A run of typing in the search box that the browser history records as a single entry: Back returns to the view the user started typing from. Any other change to the **Game query**, or "Clear search", ends it; going Back to an entry it created resumes it.
 _Avoid_: Search session
 
+**Page**:
+A batch of the games listed for a **Game query**, always the same size; "Load more" adds the next one below the games already shown. Not part of the **Game query**: reloading or sharing a view starts again at the first Page.
+_Avoid_: Batch, chunk, offset
+
 **Sort order**:
 The single order the listed games appear in. There is always exactly one; when none is chosen, it is relevance.
 _Avoid_: Ordering, sort filter

@@ -36,7 +36,12 @@ function GamesOfflinePanel() {
 /** One line above games already loaded, while offline. */
 function GamesOfflineNotice() {
   return (
-    <Alert variant="warning" role="status" className="mb-4">
+    <Alert
+      data-testid="offline-notice"
+      variant="warning"
+      role="status"
+      className="mb-4"
+    >
       <WifiOff aria-hidden />
       <AlertTitle>You&rsquo;re offline.</AlertTitle>
       <AlertDescription>

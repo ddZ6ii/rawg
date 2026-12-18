@@ -1,16 +1,21 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import {
+  type InfiniteData,
+  useSuspenseInfiniteQuery,
+} from '@tanstack/react-query'
 
-import type { GamesPaginatedResponse } from '@rawg/shared'
+import type { Game, GamesPaginatedResponse } from '@rawg/shared'
 
-import { createGamesQueryOptions } from '@/features/games/services'
+import { createGamesInfiniteQueryOptions } from '@/features/games/services'
 import type { GameQuery } from '@/features/games/types'
-import { toGamesParams } from '@/features/games/utilities'
+import { GAMES_PAGE_SIZE, toGamesParams } from '@/features/games/utilities'
+import { cn } from '@/shared'
 
 import { GameCard, GameCardSkeleton } from './game-card'
+import { LoadMoreFooter } from './load-more-footer'
 
-function selectGames(response: GamesPaginatedResponse) {
-  return response.results
-}
+const selectGames = (
+  data: InfiniteData<GamesPaginatedResponse, number>,
+): Game[] => data.pages.flatMap((page) => page.results)
 
 function GameGridContainer({ children }: React.PropsWithChildren) {
   return (
@@ -23,36 +28,45 @@ function GameGridContainer({ children }: React.PropsWithChildren) {
   )
 }
 
-function GameGrid({ gameQuery }: { gameQuery: GameQuery }) {
-  const options = toGamesParams(gameQuery)
-
-  const { data: games } = useSuspenseQuery(
-    createGamesQueryOptions({
-      options,
+function GameGrid({
+  isPending,
+  gameQuery,
+}: {
+  isPending: boolean
+  gameQuery: GameQuery
+}) {
+  const { data: games } = useSuspenseInfiniteQuery(
+    createGamesInfiniteQueryOptions({
+      options: toGamesParams(gameQuery),
       select: selectGames,
     }),
   )
 
-  if (games.length === 0) {
-    return (
-      <div className="grid h-full">
-        <p className="text-muted-foreground">No games found.</p>
-      </div>
-    )
-  }
-
   return (
-    <GameGridContainer>
-      {games.map((game) => (
-        <li key={game.id}>
-          <GameCard game={game} />
-        </li>
-      ))}
-    </GameGridContainer>
+    <div
+      aria-busy={isPending}
+      className={cn('transition-opacity', isPending && 'opacity-60 delay-150')}
+    >
+      {games.length === 0 ? (
+        <p className="text-muted-foreground">No games found.</p>
+      ) : (
+        <>
+          <GameGridContainer>
+            {games.map((game) => (
+              <li key={game.id}>
+                <GameCard game={game} />
+              </li>
+            ))}
+          </GameGridContainer>
+
+          <LoadMoreFooter gameQuery={gameQuery} />
+        </>
+      )}
+    </div>
   )
 }
 
-function GameGridSkeleton({ length = 20 }: { length?: number }) {
+function GameGridSkeleton({ length = GAMES_PAGE_SIZE }: { length?: number }) {
   return (
     <GameGridContainer>
       {Array.from({ length }).map((_, index) => (
