@@ -17,6 +17,7 @@ Vitest in `frontend` and `backend` (`@rawg/shared` has no tests of its own: the 
 | `render-with-router`       | render the real route tree at a given URL                                 |
 | `render-hook-with-router`  | render a hook inside a minimal `/` route                                  |
 | `fixtures`                 | `createGame(s)`/`createGenre`/`createPlatform`, `toPaginatedResponse`     |
+| `games-queries`            | `gameItems`, `(query)LoadMoreButton`, `gamesRegion` for the games grid    |
 | `track-games-requests`     | record the query params of every games request, in order                  |
 | `set-viewport-width`       | make `max-width` media queries match a given width                        |
 | `mock-resizable-viewport`  | a viewport that changes width mid-test                                    |

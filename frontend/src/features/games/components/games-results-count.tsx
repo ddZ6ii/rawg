@@ -1,18 +1,12 @@
+import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
+
 import {
-  type InfiniteData,
-  useSuspenseInfiniteQuery,
-} from '@tanstack/react-query'
-
-import type { GamesPaginatedResponse } from '@rawg/shared'
-
-import { createGamesInfiniteQueryOptions } from '@/features/games/services'
+  createGamesInfiniteQueryOptions,
+  selectGamesCount,
+} from '@/features/games/services'
 import type { GameQuery } from '@/features/games/types'
 import { toGamesParams } from '@/features/games/utilities'
 import { formatNumber, Skeleton, Spinner } from '@/shared'
-
-const selectCount = (
-  data: InfiniteData<GamesPaginatedResponse, number>,
-): number => data.pages[0]?.count ?? 0
 
 function GamesResultsCount({
   isPending,
@@ -24,7 +18,7 @@ function GamesResultsCount({
   const options = toGamesParams(gameQuery)
 
   const { data: count } = useSuspenseInfiniteQuery(
-    createGamesInfiniteQueryOptions({ options, select: selectCount }),
+    createGamesInfiniteQueryOptions({ options, select: selectGamesCount }),
   )
 
   if (isPending)

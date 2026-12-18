@@ -8,7 +8,6 @@ import { HttpError } from './http.error'
 import { ValidationError } from './validation.error'
 
 type Options<TSchema> = {
-  pageParam?: number
   params?: Record<string, unknown>
   schema: TSchema
   signal?: AbortSignal
@@ -21,16 +20,12 @@ class HttpService {
   }
 
   async getAll<TSchema extends z.core.SomeType>({
-    pageParam,
     params,
     schema,
     signal,
   }: Options<TSchema>) {
     try {
-      const response = await apiClient.get(this.endpoint, {
-        signal,
-        params: { ...params, page: pageParam },
-      })
+      const response = await apiClient.get(this.endpoint, { signal, params })
       return z.parse(PaginatedResponseSchema(schema), response.data)
     } catch (error) {
       if (axios.isCancel(error)) throw error

@@ -17,14 +17,14 @@ import {
 
 import { GamesResultsCount, GamesResultsSkeleton } from './games-results-count'
 
-vi.mock('@/features/games/services', () => ({
+vi.mock('@/features/games/services', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/games/services')>()),
   createGamesInfiniteQueryOptions: vi.fn(),
 }))
 
 /** Mocks the query options, resolving each query with `queryFn(options)`. */
 function mockInfiniteQuery(
   queryFn: (options?: {
-    pageParam?: number
     params?: GamesParams
   }) => Promise<GamesPaginatedResponse>,
 ) {
@@ -32,10 +32,9 @@ function mockInfiniteQuery(
     ({ options, select } = {}) =>
       infiniteQueryOptions({
         queryKey: ['games', options],
-        queryFn: ({ pageParam }) => queryFn({ params: options, pageParam }),
+        queryFn: () => queryFn({ params: options }),
         initialPageParam: 1,
-        getNextPageParam: (lastPage, _allPages, lastPageParam) =>
-          lastPage.next !== null ? lastPageParam + 1 : undefined,
+        getNextPageParam: () => undefined,
         select,
       }) as unknown as ReturnType<typeof createGamesInfiniteQueryOptions>,
   )

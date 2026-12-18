@@ -18,13 +18,21 @@ const GAME_KEYS = {
 const gameService = createHttpService(API_ENDPOINTS.games)
 
 /**
- * Infinite query options for RAWG `/games`, one page per `pageParam`, starting at 1.
- * `select` receives every page loaded so far (`InfiniteData`), not just
- * `results`: flatten `pages` for the games, read `pages[0].count` for the total.
- * Components passing the same `options` share one cached query, each selecting
- * its own slice. Load more pages with `fetchNextPage`.
+ * RAWG's `count` for the whole Game query, read from the first Page. Pass it as
+ * `select`, or call it inside one.
  */
-export function createGamesInfiniteQueryOptions<
+const selectGamesCount = (
+  data: InfiniteData<GamesPaginatedResponse, number>,
+): number => data.pages[0]?.count ?? 0
+
+/**
+ * Infinite query options for RAWG `/games`, one Page per `pageParam`, starting at 1.
+ * `select` receives every Page loaded so far (`InfiniteData`), not just
+ * `results`: flatten `pages` for the games, use `selectGamesCount` for the total.
+ * Components passing the same `options` share one cached query, each selecting
+ * its own slice. Load more Pages with `fetchNextPage`.
+ */
+function createGamesInfiniteQueryOptions<
   TData = InfiniteData<GamesPaginatedResponse, number>,
 >({
   options = {},
@@ -49,10 +57,16 @@ export function createGamesInfiniteQueryOptions<
         ? [...GAME_KEYS.all, params]
         : GAME_KEYS.all,
     queryFn: ({ pageParam, signal }) =>
-      gameService.getAll({ schema: GameSchema, signal, pageParam, params }),
+      gameService.getAll({
+        schema: GameSchema,
+        signal,
+        params: { ...params, page: pageParam },
+      }),
     initialPageParam: 1,
     getNextPageParam: (lastPage, _allPages, lastPageParam) =>
       lastPage.next !== null ? lastPageParam + 1 : undefined,
-    select: (data) => (select ? select(data) : data) as TData,
+    select,
   })
 }
+
+export { createGamesInfiniteQueryOptions, selectGamesCount }

@@ -2,6 +2,12 @@ export { createHttpError, createValidationError } from './create-errors'
 export { createGate } from './create-gate'
 export { createTestQueryClient } from './create-test-query-client'
 export {
+  gameItems,
+  gamesRegion,
+  loadMoreButton,
+  queryLoadMoreButton,
+} from './games-queries'
+export {
   createGame,
   createGames,
   createGenre,

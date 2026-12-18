@@ -14,6 +14,10 @@ import {
   createGames,
   createGate,
   createGenre,
+  gameItems,
+  gamesRegion,
+  loadMoreButton,
+  queryLoadMoreButton,
   RenderWithProvider,
   silenceConsoleErrors,
   trackGamesRequests,
@@ -265,14 +269,6 @@ function renderPagedResults({ isPending = false } = {}) {
   )
 }
 
-const gameItems = () =>
-  within(screen.getByRole('list', { name: 'Games' })).getAllByRole('listitem')
-const loadMoreButton = () => screen.getByRole('button', { name: /Load more/ })
-const queryLoadMoreButton = () =>
-  screen.queryByRole('button', { name: /Load more/ })
-const gamesRegion = () =>
-  screen.getByRole('list', { name: 'Games' }).closest('[aria-busy]')
-
 describe('Load more', () => {
   it('appends the next page, and is hidden on the last page', async () => {
     server.use(
@@ -388,7 +384,7 @@ describe('Load more', () => {
 
     await user.click(screen.getByRole('button', { name: 'Retry' }))
 
-    // While the retry is in flight: the spinner, not the stale error
+    // isFetchNextPageError stays true until the retry settles: the error must hide meanwhile
     expect(
       await screen.findByRole('button', { name: /Loading…/ }),
     ).toBeInTheDocument()

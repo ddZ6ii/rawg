@@ -45,13 +45,6 @@ describe('createGamesInfiniteQueryOptions', () => {
     ).toThrow(InvalidInputError)
   })
 
-  it('returns every loaded page by default', () => {
-    const options = createGamesInfiniteQueryOptions()
-    expect(options.select?.(infinitePaginatedResponse)).toEqual(
-      infinitePaginatedResponse,
-    )
-  })
-
   it('starts at page 1', () => {
     expect(createGamesInfiniteQueryOptions().initialPageParam).toBe(1)
   })
@@ -84,8 +77,7 @@ describe('createGamesInfiniteQueryOptions', () => {
     expect(getAllMock).toHaveBeenCalledWith({
       schema: GameSchema,
       signal,
-      pageParam: 2,
-      params: { genres: '4' },
+      params: { genres: '4', page: 2 },
     })
   })
 

@@ -14,7 +14,8 @@ function GenresPanelErrorFallback({
       error={error}
       resource="genres"
       onRetry={resetErrorBoundary}
-      className="mt-2 pl-2"
+      retryStyle="link"
+      className="mt-2"
     />
   )
 }

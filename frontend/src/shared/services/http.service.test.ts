@@ -23,24 +23,15 @@ function captureGamesParams() {
 }
 
 describe('HttpService.getAll', () => {
-  it('sends the page with the other params', async () => {
+  it('sends the params as query params', async () => {
     const params = captureGamesParams()
 
     await createHttpService(API_ENDPOINTS.games).getAll({
       schema: GameSchema,
-      pageParam: 2,
-      params: { genres: '4' },
+      params: { genres: '4', page: 2 },
     })
 
-    expect(params()?.get('page')).toBe('2')
     expect(params()?.get('genres')).toBe('4')
-  })
-
-  it('leaves the page out when none is given', async () => {
-    const params = captureGamesParams()
-
-    await createHttpService(API_ENDPOINTS.games).getAll({ schema: GameSchema })
-
-    expect(params()?.has('page')).toBe(false)
+    expect(params()?.get('page')).toBe('2')
   })
 })

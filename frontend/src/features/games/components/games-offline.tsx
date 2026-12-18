@@ -37,7 +37,7 @@ function GamesOfflinePanel() {
 function GamesOfflineNotice() {
   return (
     <Alert
-      data-testId="offline-notice"
+      data-testid="offline-notice"
       variant="warning"
       role="status"
       className="mb-4"

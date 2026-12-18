@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http } from 'msw/http'
 import { describe, expect, it } from 'vitest'
@@ -8,6 +8,8 @@ import { API_PATHS, paginatedPages } from '@/tests/msw/handlers'
 import { server } from '@/tests/msw/server'
 import {
   createGames,
+  gameItems,
+  loadMoreButton,
   renderWithRouter,
   settle,
   trackGamesRequests,
@@ -33,10 +35,6 @@ function mockPagedGamesByGenre() {
     ),
   )
 }
-
-const gameItems = () =>
-  within(screen.getByRole('list', { name: 'Games' })).getAllByRole('listitem')
-const loadMoreButton = () => screen.getByRole('button', { name: /Load more/ })
 
 describe('/', () => {
   setupIndexRoute()

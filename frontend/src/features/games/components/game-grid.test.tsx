@@ -17,7 +17,8 @@ import {
 
 import { GameGrid, GameGridSkeleton } from './game-grid'
 
-vi.mock('@/features/games/services', () => ({
+vi.mock('@/features/games/services', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/games/services')>()),
   createGamesInfiniteQueryOptions: vi.fn(),
 }))
 

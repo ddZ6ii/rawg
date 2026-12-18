@@ -79,8 +79,6 @@ const sortSelect = () => screen.getByRole('combobox', { name: 'Sort By' })
 const findSortSelect = () => screen.findByRole('combobox', { name: 'Sort By' })
 const searchBox = () => screen.getByRole('searchbox', { name: 'Search' })
 const findSearchBox = () => screen.findByRole('searchbox', { name: 'Search' })
-const gamesRegion = () =>
-  screen.getByRole('list', { name: 'Games' }).closest('[aria-busy]')
 const queryGamesSkeleton = () =>
   screen
     .queryByRole('list', { name: 'Games' })
@@ -126,7 +124,6 @@ export {
   findPlatformSelect,
   findSearchBox,
   findSortSelect,
-  gamesRegion,
   genreButton,
   goBack,
   goForward,
