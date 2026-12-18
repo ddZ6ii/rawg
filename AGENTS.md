@@ -2,7 +2,7 @@
 
 pnpm monorepo: React 19 + Vite frontend, Express 5 backend proxy (holds `RAWG_API_KEY` server-side, LRU response cache), and `@rawg/shared` (types/schemas used by both apps).
 
-Build `@rawg/shared` before tests or typecheck (`pnpm --filter @rawg/shared run build`). `pnpm run check` is the done gate.
+`pnpm run check` is the done gate; it builds `@rawg/shared` first. Running lint, tests or typecheck on their own needs that build first (`pnpm --filter @rawg/shared run build`).
 
 ## Conventions
 

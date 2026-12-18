@@ -26,6 +26,10 @@ jobs:
       - name: Format code
         run: pnpm run format:check
 
+      # Type-aware lint resolves @rawg/shared types from its compiled dist/
+      - name: Build shared package
+        run: pnpm --filter @rawg/shared run build
+
       - name: Lint code
         run: pnpm run lint
 

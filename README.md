@@ -74,7 +74,7 @@ flowchart TD
 
     subgraph CI["ci.yml"]
         direction TB
-        CQ["code-quality<br/>format:check + lint"] --> T["test"]
+        CQ["code-quality<br/>format:check + shared build + lint"] --> T["test"]
         AA["audit-actions<br/>zizmor"] --> T
         CL["check-licences<br/>license-checker-rseidelsohn"] --> T
         AD["audit-deps<br/>audit-ci"] --> T
