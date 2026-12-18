@@ -1,1 +1,1 @@
-export { createGamesQueryOptions } from './game.service'
+export { createGamesInfiniteQueryOptions } from './game.service'

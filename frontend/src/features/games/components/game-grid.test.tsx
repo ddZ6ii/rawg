@@ -1,12 +1,12 @@
-import { queryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { Game, GamesPaginatedResponse } from '@rawg/shared'
 
-import { createGamesQueryOptions } from '@/features/games/services'
+import { createGamesInfiniteQueryOptions } from '@/features/games/services'
 import type { GameQuery } from '@/features/games/types'
-import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
+import { EMPTY_GAME_QUERY, GAMES_PAGE_SIZE } from '@/features/games/utilities'
 import {
   createGame,
   createGenre,
@@ -18,7 +18,7 @@ import {
 import { GameGrid, GameGridSkeleton } from './game-grid'
 
 vi.mock('@/features/games/services', () => ({
-  createGamesQueryOptions: vi.fn(),
+  createGamesInfiniteQueryOptions: vi.fn(),
 }))
 
 const action = createGenre({ id: 1, name: 'Action' })
@@ -26,19 +26,21 @@ const pc = createPlatform({ id: 1, name: 'PC', slug: 'pc' })
 const portal2 = createGame({ name: 'Portal 2' })
 
 function mockGames(games: Game[]) {
-  vi.mocked(createGamesQueryOptions).mockImplementation(
+  vi.mocked(createGamesInfiniteQueryOptions).mockImplementation(
     ({ select } = {}) =>
-      queryOptions({
+      infiniteQueryOptions({
         queryKey: ['games', 'test'],
         queryFn: (): Promise<GamesPaginatedResponse> =>
           Promise.resolve(toPaginatedResponse(games)),
+        initialPageParam: 1,
+        getNextPageParam: () => undefined,
         select,
-      }) as unknown as ReturnType<typeof createGamesQueryOptions>,
+      }) as unknown as ReturnType<typeof createGamesInfiniteQueryOptions>,
   )
 }
 
 function renderGameGrid(gameQuery: GameQuery) {
-  return render(<GameGrid gameQuery={gameQuery} />, {
+  return render(<GameGrid isPending={false} gameQuery={gameQuery} />, {
     wrapper: RenderWithProvider,
   })
 }
@@ -63,8 +65,8 @@ describe('GameGrid', () => {
     renderGameGrid(EMPTY_GAME_QUERY)
 
     await screen.findByText('Portal 2')
-    expect(createGamesQueryOptions).toHaveBeenCalledWith(
-      expect.objectContaining({ options: {} }),
+    expect(createGamesInfiniteQueryOptions).toHaveBeenCalledWith(
+      expect.objectContaining({ options: { page_size: GAMES_PAGE_SIZE } }),
     )
   })
 
@@ -73,9 +75,9 @@ describe('GameGrid', () => {
     renderGameGrid({ ...EMPTY_GAME_QUERY, genre: action })
 
     await screen.findByText('Portal 2')
-    expect(createGamesQueryOptions).toHaveBeenCalledWith(
+    expect(createGamesInfiniteQueryOptions).toHaveBeenCalledWith(
       expect.objectContaining({
-        options: { genres: '1' },
+        options: { genres: '1', page_size: GAMES_PAGE_SIZE },
       }),
     )
   })
@@ -85,9 +87,9 @@ describe('GameGrid', () => {
     renderGameGrid({ ...EMPTY_GAME_QUERY, platform: pc })
 
     await screen.findByText('Portal 2')
-    expect(createGamesQueryOptions).toHaveBeenCalledWith(
+    expect(createGamesInfiniteQueryOptions).toHaveBeenCalledWith(
       expect.objectContaining({
-        options: { parent_platforms: '1' },
+        options: { parent_platforms: '1', page_size: GAMES_PAGE_SIZE },
       }),
     )
   })
@@ -97,9 +99,9 @@ describe('GameGrid', () => {
     renderGameGrid({ ...EMPTY_GAME_QUERY, sortOrder: '-released' })
 
     await screen.findByText('Portal 2')
-    expect(createGamesQueryOptions).toHaveBeenCalledWith(
+    expect(createGamesInfiniteQueryOptions).toHaveBeenCalledWith(
       expect.objectContaining({
-        options: { ordering: '-released' },
+        options: { ordering: '-released', page_size: GAMES_PAGE_SIZE },
       }),
     )
   })
@@ -109,9 +111,9 @@ describe('GameGrid', () => {
     renderGameGrid({ ...EMPTY_GAME_QUERY, search: 'portal' })
 
     await screen.findByText('Portal 2')
-    expect(createGamesQueryOptions).toHaveBeenCalledWith(
+    expect(createGamesInfiniteQueryOptions).toHaveBeenCalledWith(
       expect.objectContaining({
-        options: { search: 'portal' },
+        options: { search: 'portal', page_size: GAMES_PAGE_SIZE },
       }),
     )
   })
@@ -126,13 +128,14 @@ describe('GameGrid', () => {
     })
 
     await screen.findByText('Portal 2')
-    expect(createGamesQueryOptions).toHaveBeenCalledWith(
+    expect(createGamesInfiniteQueryOptions).toHaveBeenCalledWith(
       expect.objectContaining({
         options: {
           genres: '1',
           parent_platforms: '1',
           search: 'portal',
           ordering: 'name',
+          page_size: GAMES_PAGE_SIZE,
         },
       }),
     )
@@ -143,7 +146,7 @@ describe('GameGridSkeleton', () => {
   it('renders the default number of skeleton items', () => {
     render(<GameGridSkeleton />)
 
-    expect(document.querySelectorAll('li')).toHaveLength(20)
+    expect(document.querySelectorAll('li')).toHaveLength(GAMES_PAGE_SIZE)
   })
 
   it('renders a custom number of skeleton items', () => {

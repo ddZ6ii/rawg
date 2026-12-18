@@ -6,11 +6,13 @@ import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { GameQuery } from '@/features/games/types'
-import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
-import { API_PATHS, paginated } from '@/tests/msw/handlers'
+import { EMPTY_GAME_QUERY, GAMES_PAGE_SIZE } from '@/features/games/utilities'
+import { API_PATHS, paginated, paginatedPages } from '@/tests/msw/handlers'
 import { server } from '@/tests/msw/server'
 import {
   createGame,
+  createGames,
+  createGate,
   createGenre,
   RenderWithProvider,
   silenceConsoleErrors,
@@ -37,8 +39,8 @@ describe('GamesResultsCount + GameGrid', () => {
 
     render(
       <>
-        <GamesResultsCount gameQuery={EMPTY_GAME_QUERY} />
-        <GameGrid gameQuery={EMPTY_GAME_QUERY} />
+        <GamesResultsCount isPending={false} gameQuery={EMPTY_GAME_QUERY} />
+        <GameGrid isPending={false} gameQuery={EMPTY_GAME_QUERY} />
       </>,
       { wrapper: RenderWithProvider },
     )
@@ -188,7 +190,7 @@ describe('GamesResults error and offline states', () => {
 
     setOnline(false)
 
-    const status = screen.getByRole('status')
+    const status = screen.getByTestId('offline-notice')
 
     expect(status).toHaveTextContent('You’re offline.')
     expect(status).toHaveTextContent(
@@ -218,7 +220,201 @@ describe('GamesResults error and offline states', () => {
 
     expect(await screen.findByText('Portal 2')).toBeInTheDocument()
     await waitFor(() => {
-      expect(screen.queryByRole('status')).not.toBeInTheDocument()
+      expect(screen.queryByText(/You’re offline/)).not.toBeInTheDocument()
     })
+  })
+})
+
+const GAMES_COUNT = GAMES_PAGE_SIZE + 6
+const LAST_GAME = `Game ${String(GAMES_COUNT)}`
+
+/**
+ * Answers the games requests one page at a time. Before answering page 2,
+ * awaits `onPage2()`: return a response to answer with it instead.
+ */
+function mockPage2(onPage2: () => Promise<Response | undefined>) {
+  const respondWithPage = paginatedPages(createGames(GAMES_COUNT))
+  server.use(
+    http.get(API_PATHS.games, async ({ request }) => {
+      if (new URL(request.url).searchParams.get('page') === '2') {
+        const response = await onPage2()
+        if (response) return response
+      }
+      return respondWithPage({ request })
+    }),
+  )
+}
+
+/** Holds a response until the gate opens, then answers it as usual. */
+const until = (released: Promise<void>) => async () => {
+  await released
+  return undefined
+}
+
+function renderPagedResults({ isPending = false } = {}) {
+  return render(
+    <>
+      <GamesResultsCount isPending={false} gameQuery={EMPTY_GAME_QUERY} />
+      <GamesResults
+        gameQuery={EMPTY_GAME_QUERY}
+        isPending={isPending}
+        onClearFiltersAndSearch={() => undefined}
+      />
+    </>,
+    { wrapper: RenderWithProvider },
+  )
+}
+
+const gameItems = () =>
+  within(screen.getByRole('list', { name: 'Games' })).getAllByRole('listitem')
+const loadMoreButton = () => screen.getByRole('button', { name: /Load more/ })
+const queryLoadMoreButton = () =>
+  screen.queryByRole('button', { name: /Load more/ })
+const gamesRegion = () =>
+  screen.getByRole('list', { name: 'Games' }).closest('[aria-busy]')
+
+describe('Load more', () => {
+  it('appends the next page, and is hidden on the last page', async () => {
+    server.use(
+      http.get(API_PATHS.games, paginatedPages(createGames(GAMES_COUNT))),
+    )
+    const user = userEvent.setup()
+    renderPagedResults()
+    await screen.findByText('Game 1')
+    expect(gameItems()).toHaveLength(GAMES_PAGE_SIZE)
+
+    await user.click(loadMoreButton())
+
+    expect(await screen.findByText(LAST_GAME)).toBeInTheDocument()
+    expect(gameItems()).toHaveLength(GAMES_COUNT)
+    expect(screen.getByText('Game 1')).toBeInTheDocument()
+    expect(queryLoadMoreButton()).not.toBeInTheDocument()
+  })
+
+  it('is not shown when the first page is the last', async () => {
+    server.use(http.get(API_PATHS.games, paginatedPages(createGames(3))))
+    renderPagedResults()
+
+    await screen.findByText('Game 3')
+
+    expect(queryLoadMoreButton()).not.toBeInTheDocument()
+  })
+
+  it('keeps the results count, and updates how many are shown', async () => {
+    server.use(
+      http.get(API_PATHS.games, paginatedPages(createGames(GAMES_COUNT))),
+    )
+    const user = userEvent.setup()
+    renderPagedResults()
+    expect(
+      await screen.findByText(`${String(GAMES_COUNT)} results found`),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        `Showing ${String(GAMES_PAGE_SIZE)} of ${String(GAMES_COUNT)} results`,
+      ),
+    ).toBeInTheDocument()
+
+    await user.click(loadMoreButton())
+    await screen.findByText(LAST_GAME)
+
+    expect(
+      screen.getByText(`${String(GAMES_COUNT)} results found`),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        `Showing ${String(GAMES_COUNT)} of ${String(GAMES_COUNT)} results`,
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('requests the next page once, however many clicks while it loads', async () => {
+    const gate = createGate()
+    mockPage2(until(gate.released))
+    const requests = trackGamesRequests()
+    const user = userEvent.setup()
+    renderPagedResults()
+    await screen.findByText('Game 1')
+
+    await user.click(loadMoreButton())
+    const loading = await screen.findByRole('button', { name: /Loading…/ })
+    expect(loading).toHaveAttribute('aria-disabled', 'true')
+    await user.click(loading)
+    gate.release()
+
+    await screen.findByText(LAST_GAME)
+    expect(requests.map((params) => params.get('page'))).toEqual(['1', '2'])
+  })
+
+  it('leaves the games undimmed while the next page loads', async () => {
+    const gate = createGate()
+    mockPage2(until(gate.released))
+    const user = userEvent.setup()
+    renderPagedResults()
+    await screen.findByText('Game 1')
+
+    await user.click(loadMoreButton())
+    await screen.findByRole('button', { name: /Loading…/ })
+
+    expect(gamesRegion()).toHaveAttribute('aria-busy', 'false')
+  })
+
+  it('dims the games while a new Game query loads', async () => {
+    renderPagedResults({ isPending: true })
+
+    await screen.findByText('Game')
+
+    expect(gamesRegion()).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('shows a next-page error inline, keeps the games, and recovers on Retry', async () => {
+    const gate = createGate()
+    let page2Requests = 0
+    mockPage2(async () => {
+      page2Requests++
+      if (page2Requests === 1) return new HttpResponse(null, { status: 500 })
+      return until(gate.released)()
+    })
+    const user = userEvent.setup()
+    renderPagedResults()
+    await screen.findByText('Game 1')
+
+    await user.click(loadMoreButton())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Couldn’t load more games.',
+    )
+    expect(gameItems()).toHaveLength(GAMES_PAGE_SIZE)
+
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+
+    // While the retry is in flight: the spinner, not the stale error
+    expect(
+      await screen.findByRole('button', { name: /Loading…/ }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    gate.release()
+
+    expect(await screen.findByText(LAST_GAME)).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('offers no Retry when retrying can’t help', async () => {
+    mockPage2(() => Promise.resolve(new HttpResponse(null, { status: 404 })))
+    const user = userEvent.setup()
+    renderPagedResults()
+    await screen.findByText('Game 1')
+
+    await user.click(loadMoreButton())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Couldn’t load more games.',
+    )
+    expect(
+      screen.queryByRole('button', { name: 'Retry' }),
+    ).not.toBeInTheDocument()
+    expect(queryLoadMoreButton()).not.toBeInTheDocument()
+    expect(gameItems()).toHaveLength(GAMES_PAGE_SIZE)
   })
 })

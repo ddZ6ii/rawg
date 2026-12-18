@@ -15,6 +15,13 @@ function createGame(overrides: Partial<Game> = {}): Game {
   }
 }
 
+/** `count` games with ids 1 to `count`, named "{name} 1", "{name} 2"… */
+function createGames(count: number, name = 'Game'): Game[] {
+  return Array.from({ length: count }, (_, index) =>
+    createGame({ id: index + 1, name: `${name} ${String(index + 1)}` }),
+  )
+}
+
 function createGenre(overrides: Partial<Genre> = {}): Genre {
   return {
     id: 1,
@@ -39,4 +46,10 @@ function toPaginatedResponse<T>(results: T[], count = results.length) {
   return { count, next: null, previous: null, results }
 }
 
-export { createGame, createGenre, createPlatform, toPaginatedResponse }
+export {
+  createGame,
+  createGames,
+  createGenre,
+  createPlatform,
+  toPaginatedResponse,
+}

@@ -2,6 +2,8 @@ import type { GamesParams } from '@rawg/shared'
 
 import type { GameQuery } from '@/features/games/types'
 
+import { GAMES_PAGE_SIZE } from './page-size'
+
 /**
  * Converts a Game query to RAWG `/games` request params.
  * Genre and Platform are sent as ids. Unset values are left out, so they never
@@ -17,5 +19,6 @@ export function toGamesParams(query: GameQuery): GamesParams {
     ...(query.platform && { parent_platforms: query.platform.id.toString() }),
     ...(query.sortOrder && { ordering: query.sortOrder }),
     ...(query.search && { search: query.search }),
+    page_size: GAMES_PAGE_SIZE,
   }
 }

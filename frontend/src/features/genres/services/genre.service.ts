@@ -42,7 +42,8 @@ export function createGenresQueryOptions<TData = Genre[]>({
       Object.keys(params).length > 0
         ? [...GENRE_KEYS.all, params]
         : GENRE_KEYS.all,
-    queryFn: ({ signal }) => genreService.getAll(GenreSchema, signal, params),
+    queryFn: ({ signal }) =>
+      genreService.getAll({ schema: GenreSchema, signal, params }),
     select: (response) =>
       (select ? select(response.results) : response.results) as TData,
     ...withStaticSnapshot(initialData),

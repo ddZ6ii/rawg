@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { GamesSearchSchema } from '@/features/games/schemas'
-import { createGamesQueryOptions } from '@/features/games/services'
+import { createGamesInfiniteQueryOptions } from '@/features/games/services'
 import {
   toGameQuery,
   toGamesParams,
@@ -29,9 +29,13 @@ export const Route = createFileRoute('/')({
     // in-flight query and the Suspense fallback (`GameGridSkeleton`) shows, instead
     // of the router holding the previous page until the data arrives.
     context.queryClient
-      .query(createGamesQueryOptions({ options: toGamesParams(gameQuery) }))
+      .infiniteQuery(
+        createGamesInfiniteQueryOptions({
+          options: toGamesParams(gameQuery),
+        }),
+      )
       .catch(() => {
-        // A failed fetch must not reject the loader: the page's `useSuspenseQuery`
+        // A failed fetch must not reject the loader: the page's `useSuspenseInfiniteQuery`
         // rethrows it to the nearest error boundary at render time
       })
   },

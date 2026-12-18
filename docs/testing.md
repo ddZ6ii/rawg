@@ -16,7 +16,7 @@ Vitest in `frontend` and `backend` (`@rawg/shared` has no tests of its own: the 
 | `render-with-provider`     | wrapper that provides a test `QueryClient`                                |
 | `render-with-router`       | render the real route tree at a given URL                                 |
 | `render-hook-with-router`  | render a hook inside a minimal `/` route                                  |
-| `fixtures`                 | `createGame`/`createGenre`/`createPlatform`, `toPaginatedResponse`        |
+| `fixtures`                 | `createGame(s)`/`createGenre`/`createPlatform`, `toPaginatedResponse`     |
 | `track-games-requests`     | record the query params of every games request, in order                  |
 | `set-viewport-width`       | make `max-width` media queries match a given width                        |
 | `mock-resizable-viewport`  | a viewport that changes width mid-test                                    |
@@ -25,7 +25,7 @@ Vitest in `frontend` and `backend` (`@rawg/shared` has no tests of its own: the 
 
 ### API mocks (MSW)
 
-- `frontend/src/tests/msw/handlers.ts` holds the API paths (built from `shared/services/api-endpoints.ts`), a `paginated()` resolver and the default fixture-based handlers. It imports no Vitest, Node or `@/` alias modules, so other runners can reuse it.
+- `frontend/src/tests/msw/handlers.ts` holds the API paths (built from `shared/services/api-endpoints.ts`), the `paginated()` resolver (one page holding every result) and `paginatedPages()` (pages by the request's `page` and `page_size`, with `next` set while more remain), and the default fixture-based handlers. It imports no Vitest, Node or `@/` alias modules, so other runners can reuse it.
 - `frontend/src/tests/msw/server.ts` is the Node server started in the test setup.
 - Override a handler for one test: `server.use(http.get(API_PATHS.games, paginated([...])))`.
 - An unhandled request fails the test.

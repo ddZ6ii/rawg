@@ -82,7 +82,9 @@ const findSearchBox = () => screen.findByRole('searchbox', { name: 'Search' })
 const gamesRegion = () =>
   screen.getByRole('list', { name: 'Games' }).closest('[aria-busy]')
 const queryGamesSkeleton = () =>
-  gamesRegion()?.querySelector('[data-slot="skeleton"]') ?? null
+  screen
+    .queryByRole('list', { name: 'Games' })
+    ?.querySelector('[data-slot="skeleton"]') ?? null
 
 /** Goes one history entry back, as the browser's Back button does. */
 function goBack(router: ReturnType<typeof createAppRouter>) {
