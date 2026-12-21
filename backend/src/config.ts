@@ -62,4 +62,4 @@ function parseEnv(env: NodeJS.ProcessEnv): {
   }
 }
 
-export { type AppConfig, parseEnv }
+export { type AppConfig, DEFAULT_APP_CONFIG, parseEnv }

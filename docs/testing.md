@@ -51,6 +51,10 @@ test ──supertest──► app on 127.0.0.1:<random port>   (MSW passes it th
 - To assert on what reached RAWG (key, `page`, `page_size`), capture `request.url` in a `server.use` handler. To count the requests that reached RAWG (none, or one when the cache should serve the rest), call `countRequests(RAWG_API_URLS.games)` (`backend/src/tests/utilities/count-requests.ts`) inside the test and read the count with the getter it returns. It registers a `request:start` listener, which the setup removes after each test.
 - `createRawgGamesResponse(overrides?)` (`backend/src/tests/utilities/fixtures.ts`) builds a `/games` response as RAWG sends it, with the API key in `next` and `background_image: ''`.
 
+### App tests
+
+Behaviour set up in `createApp` for every route, such as the per-IP rate limit and `trust proxy`, is tested in `backend/src/app.test.ts`, the same way as route tests. Pass limits and settings as `createApp` options (`createApp({ perIpPerMin: 1, trustProxyHops: 2 })`), never through `process.env`. Each app has its own limiter store, so tests don't share a bucket. supertest connects from `127.0.0.1`, which stands in for the nearest proxy: set `X-Forwarded-For` to the header that proxy would forward.
+
 ### API mocks (MSW)
 
 - `backend/src/tests/msw/handlers.ts` holds the default handlers. The first passes loopback (`127.0.0.1`) requests through: MSW intercepts every Node HTTP request, including supertest's own request to the app. The others answer RAWG requests, using the URLs from `RAWG_API_URLS` (`backend/src/lib/rawg-client.ts`).
