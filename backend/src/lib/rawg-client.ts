@@ -5,7 +5,7 @@ const RAWG_API_BASE_URL = 'https://api.rawg.io/api'
 const RAWG_API_ENDPOINTS = {
   games: '/games',
   genres: '/genres',
-  platforms: '/platforms',
+  platforms: '/platforms/lists/parents',
 } as const
 
 const RAWG_API_URLS = {

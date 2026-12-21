@@ -3,8 +3,10 @@ import supertest from 'supertest'
 import { describe, expect, it } from 'vitest'
 
 import { createApp } from '../app.js'
+import { cache } from '../lib/cache.js'
 import { RAWG_API_URLS } from '../lib/rawg-client.js'
 import { server } from '../tests/msw/server.js'
+import { countRequests } from '../tests/utilities/count-requests.js'
 import {
   createRawgGamesResponse,
   TEST_API_KEY,
@@ -79,16 +81,14 @@ describe('GET /games', () => {
     'page_size=1.5',
   ])('rejects %s with a 400 without calling RAWG', async (query) => {
     const testApp = createApp()
-    let rawgRequestCount = 0
-    server.events.on('request:start', ({ request }) => {
-      if (request.url.startsWith(RAWG_API_URLS.games)) rawgRequestCount++
-    })
+    const rawgRequestCount = countRequests(RAWG_API_URLS.games)
 
     const response = await supertest(testApp).get(`/games?${query}`)
 
     expect(response.status).toBe(400)
     expect(response.body).toStrictEqual({ error: 'Invalid query parameters' })
-    expect(rawgRequestCount).toBe(0)
+    expect(rawgRequestCount()).toBe(0)
+    expect(cache.size).toBe(0)
   })
 
   it('serves a second identical request from cache', async () => {
@@ -100,16 +100,64 @@ describe('GET /games', () => {
       ),
     )
 
-    let gamesRequestCount = 0
-    server.events.on('request:start', ({ request }) => {
-      if (request.url.includes(RAWG_API_URLS.games)) gamesRequestCount++
-    })
+    const gamesRequestCount = countRequests(RAWG_API_URLS.games)
 
     const response1 = await supertest(testApp).get('/games')
     const response2 = await supertest(testApp).get('/games')
 
     expect(response1.body).toStrictEqual(response2.body)
-    expect(gamesRequestCount).toBe(1)
+    expect(gamesRequestCount()).toBe(1)
+  })
+
+  it('serves the same params in a different order from cache', async () => {
+    const testApp = createApp()
+    const rawgRequestCount = countRequests(RAWG_API_URLS.games)
+
+    const response1 = await supertest(testApp).get(
+      '/games?page=2&ordering=name',
+    )
+    const response2 = await supertest(testApp).get(
+      '/games?ordering=name&page=2',
+    )
+
+    expect(response2.status).toBe(200)
+    expect(response2.body).toStrictEqual(response1.body)
+    expect(rawgRequestCount()).toBe(1)
+  })
+
+  it('serves a differently formatted number from cache', async () => {
+    const testApp = createApp()
+    const rawgRequestCount = countRequests(RAWG_API_URLS.games)
+
+    const response1 = await supertest(testApp).get('/games?page=2')
+    const response2 = await supertest(testApp).get('/games?page=02')
+
+    expect(response2.status).toBe(200)
+    expect(response2.body).toStrictEqual(response1.body)
+    expect(rawgRequestCount()).toBe(1)
+  })
+
+  it('ignores unknown params when caching', async () => {
+    const testApp = createApp()
+    const rawgRequestCount = countRequests(RAWG_API_URLS.games)
+
+    const response1 = await supertest(testApp).get('/games?page=2')
+    const response2 = await supertest(testApp).get('/games?page=2&x=1')
+
+    expect(response2.status).toBe(200)
+    expect(response2.body).toStrictEqual(response1.body)
+    expect(rawgRequestCount()).toBe(1)
+  })
+
+  it('calls RAWG again for different params', async () => {
+    const testApp = createApp()
+    const rawgRequestCount = countRequests(RAWG_API_URLS.games)
+
+    await supertest(testApp).get('/games?page=2')
+    const response = await supertest(testApp).get('/games?page=3')
+
+    expect(response.status).toBe(200)
+    expect(rawgRequestCount()).toBe(2)
   })
 
   it('relays a RAWG server error as an upstream error', async () => {
