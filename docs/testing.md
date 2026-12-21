@@ -48,7 +48,7 @@ test ──supertest──► app on 127.0.0.1:<random port>   (MSW passes it th
 ```
 
 - `RAWG_API_KEY` is set in `backend/vitest.config.ts` (`test.env`), not in a test file: `rawgClient` reads it at import time, before a test file's code runs. Tests use it as `TEST_API_KEY`.
-- To assert on what reached RAWG (key, `page`, `page_size`), capture `request.url` in a `server.use` handler. To assert that RAWG was not called, count requests with a `server.events.on('request:start', …)` listener registered inside the test.
+- To assert on what reached RAWG (key, `page`, `page_size`), capture `request.url` in a `server.use` handler. To count the requests that reached RAWG (none, or one when the cache should serve the rest), call `countRequests(RAWG_API_URLS.games)` (`backend/src/tests/utilities/count-requests.ts`) inside the test and read the count with the getter it returns. It registers a `request:start` listener, which the setup removes after each test.
 - `createRawgGamesResponse(overrides?)` (`backend/src/tests/utilities/fixtures.ts`) builds a `/games` response as RAWG sends it, with the API key in `next` and `background_image: ''`.
 
 ### API mocks (MSW)
