@@ -15,6 +15,11 @@ export function errorHandler(
     return
   }
 
+  if (axios.isAxiosError(error) && error.code === 'ETIMEDOUT') {
+    res.status(504).json({ error: 'Upstream RAWG API request timed out' })
+    return
+  }
+
   if (axios.isAxiosError(error)) {
     const status = error.response?.status ?? 502
     res.status(status).json({ error: 'Upstream RAWG API request failed' })

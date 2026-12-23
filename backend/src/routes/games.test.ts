@@ -1,10 +1,11 @@
+import { delay } from 'msw'
 import { http, HttpResponse } from 'msw/http'
 import supertest from 'supertest'
 import { describe, expect, it } from 'vitest'
 
 import { createApp } from '../app.js'
 import { cache } from '../lib/cache.js'
-import { RAWG_API_URLS } from '../lib/rawg-client.js'
+import { RAWG_API_URLS, rawgClient } from '../lib/rawg-client.js'
 import { server } from '../tests/msw/server.js'
 import { countRequests } from '../tests/utilities/count-requests.js'
 import {
@@ -175,5 +176,31 @@ describe('GET /games', () => {
     expect(response.body).toStrictEqual({
       error: 'Upstream RAWG API request failed',
     })
+  })
+
+  it('answers 504 when RAWG does not respond in time', async () => {
+    const testApp = createApp()
+    const { timeout } = rawgClient.defaults
+    // Shrunk so the test doesn't wait for the real timeout
+    rawgClient.defaults.timeout = 20
+
+    server.use(
+      http.get(RAWG_API_URLS.games, async () => {
+        await delay(200)
+        return HttpResponse.json(createRawgGamesResponse())
+      }),
+    )
+
+    try {
+      const response = await supertest(testApp).get('/games')
+
+      expect(response.status).toBe(504)
+      expect(response.body).toStrictEqual({
+        error: 'Upstream RAWG API request timed out',
+      })
+      expect(cache.size).toBe(0)
+    } finally {
+      rawgClient.defaults.timeout = timeout
+    }
   })
 })

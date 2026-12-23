@@ -12,6 +12,7 @@ describe('getErrorKind', () => {
   it('returns server for HttpError with 5xx status', () => {
     expect(getErrorKind(createHttpError(500))).toBe('server')
     expect(getErrorKind(createHttpError(503))).toBe('server')
+    expect(getErrorKind(createHttpError(504))).toBe('server')
   })
 
   it('returns server for ValidationError', () => {
@@ -42,6 +43,7 @@ describe('isRetryableError', () => {
   it('returns true for HttpError with 5xx status', () => {
     expect(isRetryableError(createHttpError(500))).toBe(true)
     expect(isRetryableError(createHttpError(503))).toBe(true)
+    expect(isRetryableError(createHttpError(504))).toBe(true)
   })
 
   it('returns false for HttpError with 4xx status', () => {
@@ -77,6 +79,9 @@ describe('getErrorMessage', () => {
 
   it('returns server-issues message for 5xx', () => {
     expect(getErrorMessage(createHttpError(500))).toBe(
+      'The server is having issues. Please try again shortly.',
+    )
+    expect(getErrorMessage(createHttpError(504))).toBe(
       'The server is having issues. Please try again shortly.',
     )
   })
