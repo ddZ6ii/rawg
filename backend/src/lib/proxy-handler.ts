@@ -3,11 +3,18 @@ import * as z from 'zod/mini'
 
 import { InvalidInputError } from '@rawg/shared'
 
+import { QuotaExceededError } from '../errors/quota-exceeded.error.js'
 import { stripApiKey } from '../utilities/strip-api-key.js'
 import { cache, toCacheKey } from './cache.js'
+import type { DailyQuota } from './daily-quota.js'
 import { RAWG_API_ENDPOINTS, rawgClient } from './rawg-client.js'
 
-type ProxyHandlerOptions = {
+/** App-level dependencies every proxy handler shares (one instance per app). */
+type ProxyDeps = {
+  quota: DailyQuota
+}
+
+type ProxyHandlerOptions = ProxyDeps & {
   paramsSchema: z.core.$ZodType<Record<string, unknown>>
   upstream: (typeof RAWG_API_ENDPOINTS)[keyof typeof RAWG_API_ENDPOINTS]
   resultSchema: z.core.$ZodType<{
@@ -18,13 +25,13 @@ type ProxyHandlerOptions = {
 
 /**
  * Builds an Express handler that proxies a GET to a RAWG endpoint: validates
- * the query, serves it from the cache when present, otherwise fetches
- * `upstream`, parses the response, strips the API key from `next`/`previous`,
- * caches and returns it. Invalid queries throw `InvalidInputError` (400).
+ * the query, serves it from the cache when present, otherwise reserves a call
+ * from `quota`, fetches `upstream`, parses the response, strips the API key
+ * from `next`/`previous`, caches and returns it. Invalid queries throw
+ * `InvalidInputError` (400); a spent quota throws `QuotaExceededError` (503).
+ * Pass the app's single `quota` to every handler, so all routes share one cap.
  */
-export function createProxyHandler(
-  options: ProxyHandlerOptions,
-): RequestHandler {
+function createProxyHandler(options: ProxyHandlerOptions): RequestHandler {
   return async (req, res) => {
     const parsedQuery = z.safeParse(options.paramsSchema, req.query)
 
@@ -41,6 +48,11 @@ export function createProxyHandler(
       return
     }
 
+    const result = options.quota.tryConsume()
+    if (!result.ok) {
+      throw new QuotaExceededError(result.retryAfterSec)
+    }
+
     const { data } = await rawgClient.get<unknown>(options.upstream, {
       params,
     })
@@ -54,3 +66,5 @@ export function createProxyHandler(
     res.json(parsed)
   }
 }
+
+export { createProxyHandler, type ProxyDeps }

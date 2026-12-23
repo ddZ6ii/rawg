@@ -6,14 +6,16 @@ import {
   PlatformsParamsSchema,
 } from '@rawg/shared'
 
-import { createProxyHandler } from '../lib/proxy-handler.js'
+import { createProxyHandler, type ProxyDeps } from '../lib/proxy-handler.js'
 import { RAWG_API_ENDPOINTS } from '../lib/rawg-client.js'
 
-export const platformsRouter: RouterType = Router().get(
-  '/platforms',
-  createProxyHandler({
-    paramsSchema: PlatformsParamsSchema,
-    resultSchema: PaginatedResponseSchema(PlatformSchema),
-    upstream: RAWG_API_ENDPOINTS.platforms,
-  }),
-)
+export const createPlatformsRouter = (deps: ProxyDeps): RouterType =>
+  Router().get(
+    '/platforms',
+    createProxyHandler({
+      ...deps,
+      paramsSchema: PlatformsParamsSchema,
+      resultSchema: PaginatedResponseSchema(PlatformSchema),
+      upstream: RAWG_API_ENDPOINTS.platforms,
+    }),
+  )

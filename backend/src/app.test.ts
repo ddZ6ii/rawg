@@ -2,6 +2,8 @@ import supertest from 'supertest'
 import { describe, expect, it } from 'vitest'
 
 import { createApp } from './app.js'
+import { RAWG_API_URLS } from './lib/rawg-client.js'
+import { countRequests } from './tests/utilities/count-requests.js'
 
 // supertest connects from 127.0.0.1, which plays the nginx gateway. With 2
 // trusted hops the XFF header nginx forwards is "<client>, <caddy>": the
@@ -23,7 +25,7 @@ describe('per-IP rate limit', () => {
 
     expect(response.status).toBe(429)
     expect(response.body).toStrictEqual({
-      error: 'Too many requests, please try again later.',
+      error: 'Too many requests, please try again later',
     })
     expect(Number(response.headers['retry-after'])).toBeGreaterThan(0)
     expect(Number(response.headers['retry-after'])).toBeLessThanOrEqual(60)
@@ -70,5 +72,68 @@ describe('per-IP rate limit', () => {
 
     expect(first.status).toBe(200)
     expect(second.status).toBe(429)
+  })
+})
+
+describe('daily RAWG call cap', () => {
+  it('returns 503 with Retry-After until UTC midnight once the cap is spent', async () => {
+    const timestamp = Date.UTC(2026, 0, 15, 23, 59, 30) // Jan 15, 23:59:30 UTC
+    const testApp = createApp({ dailyCallCap: 1, now: () => timestamp })
+
+    await supertest(testApp).get('/games?page=1').expect(200)
+    const response = await supertest(testApp).get('/games?page=2')
+
+    expect(response.status).toBe(503)
+    expect(response.headers['retry-after']).toBe('30')
+    expect(response.body).toStrictEqual({
+      error: 'Daily upstream request limit reached, try again later',
+    })
+  })
+
+  it('serves cached responses without RAWG calls once the cap is spent', async () => {
+    const timestamp = Date.UTC(2026, 0, 15, 23, 59, 30) // Jan 15, 23:59:30 UTC
+    const testApp = createApp({ dailyCallCap: 1, now: () => timestamp })
+
+    const countGamesRequests = countRequests(RAWG_API_URLS.games)
+
+    await supertest(testApp).get('/games?page=1').expect(200)
+    await supertest(testApp).get('/games?page=2').expect(503)
+    await supertest(testApp).get('/games?page=1').expect(200)
+    expect(countGamesRequests()).toBe(1)
+  })
+
+  it('does not spend the cap on a query rejected as invalid', async () => {
+    const testApp = createApp({ dailyCallCap: 1 })
+
+    //  Rejected by validation, before the quota is reached
+    await supertest(testApp).get('/games?page=0').expect(400)
+
+    await supertest(testApp).get('/games').expect(200)
+  })
+
+  it('shares one cap across all routes', async () => {
+    const timestamp = Date.UTC(2026, 0, 15, 23, 59, 30) // Jan 15, 23:59:30 UTC
+    const testApp = createApp({ dailyCallCap: 2, now: () => timestamp })
+
+    await supertest(testApp).get('/games').expect(200)
+    await supertest(testApp).get('/genres').expect(200)
+    const response = await supertest(testApp).get('/platforms')
+    expect(response.status).toBe(503)
+    expect(response.headers['retry-after']).toBe('30')
+    expect(response.body).toStrictEqual({
+      error: 'Daily upstream request limit reached, try again later',
+    })
+  })
+
+  it('resets the daily cap at midnight', async () => {
+    let timestamp = Date.UTC(2026, 0, 15, 23, 59, 30) // Jan 15, 23:59:30 UTC
+    const testApp = createApp({ dailyCallCap: 1, now: () => timestamp })
+
+    await supertest(testApp).get('/games?page=1').expect(200)
+    await supertest(testApp).get('/games?page=2').expect(503)
+
+    timestamp = Date.UTC(2026, 0, 16) // Jan 16, 00:00 UTC
+
+    await supertest(testApp).get('/games?page=2').expect(200)
   })
 })

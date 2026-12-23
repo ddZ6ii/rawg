@@ -9,6 +9,6 @@ export function createRateLimiter({ limit }: { limit: number }) {
     limit,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
-    message: { error: 'Too many requests, please try again later.' },
+    message: { error: 'Too many requests, please try again later' },
   })
 }

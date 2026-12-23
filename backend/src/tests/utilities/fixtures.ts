@@ -1,4 +1,8 @@
-import type { GamesPaginatedResponse } from '@rawg/shared'
+import type {
+  GamesPaginatedResponse,
+  GenresPaginatedResponse,
+  PlatformsPaginatedResponse,
+} from '@rawg/shared'
 
 import { RAWG_API_URLS } from '../../lib/rawg-client.js'
 
@@ -33,4 +37,54 @@ function createRawgGamesResponse(
   }
 }
 
-export { createRawgGamesResponse, TEST_API_KEY }
+/** A RAWG `/genres` response as RAWG sends it, with the API key in `next`. */
+function createRawgGenresResponse(
+  overrides: Partial<GenresPaginatedResponse> = {},
+) {
+  const next = new URL(RAWG_API_URLS.genres)
+  next.searchParams.set('key', TEST_API_KEY)
+
+  return {
+    count: 1,
+    next: next.href,
+    previous: null,
+    results: [
+      {
+        id: 1,
+        name: 'Genre',
+        image_background: null,
+        slug: 'genre',
+      },
+    ],
+    ...overrides,
+  }
+}
+
+/** A RAWG `/platforms` response as RAWG sends it, with the API key in `next`. */
+function createRawgPlatformsResponse(
+  overrides: Partial<PlatformsPaginatedResponse> = {},
+) {
+  const next = new URL(RAWG_API_URLS.platforms)
+  next.searchParams.set('key', TEST_API_KEY)
+
+  return {
+    count: 1,
+    next: next.href,
+    previous: null,
+    results: [
+      {
+        id: 1,
+        name: 'Platform',
+        slug: 'platform',
+      },
+    ],
+    ...overrides,
+  }
+}
+
+export {
+  createRawgGamesResponse,
+  createRawgGenresResponse,
+  createRawgPlatformsResponse,
+  TEST_API_KEY,
+}
