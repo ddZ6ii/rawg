@@ -21,3 +21,6 @@ services:
       dockerfile: backend/Dockerfile
       target: prod
     env_file: backend/.env
+    environment:
+      # One proxy (the gateway) in front of the backend in this topology
+      TRUST_PROXY_HOPS: 1
