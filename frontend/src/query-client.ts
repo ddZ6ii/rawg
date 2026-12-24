@@ -1,6 +1,6 @@
 import { type DefaultOptions, QueryClient } from '@tanstack/react-query'
 
-import { isRetryableError } from '@/shared'
+import { shouldAutoRetry } from '@/shared'
 
 export function createQueryClient(overrides?: DefaultOptions['queries']) {
   return new QueryClient({
@@ -11,7 +11,7 @@ export function createQueryClient(overrides?: DefaultOptions['queries']) {
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
         retry: (failureCount, error) =>
-          isRetryableError(error) && failureCount < 3,
+          shouldAutoRetry(error) && failureCount < 3,
         throwOnError: false,
         ...overrides,
       },

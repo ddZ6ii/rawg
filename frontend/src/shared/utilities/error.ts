@@ -31,6 +31,17 @@ function isRetryableError(error: unknown): boolean {
   return kind === 'network' || kind === 'server'
 }
 
+/** Whether TanStack Query should retry a failed query on its own. */
+function shouldAutoRetry(error: unknown): boolean {
+  // Retry-After means "not before then"; a 504 already waited 10 s upstream
+  if (
+    error instanceof HttpError &&
+    (error.retryAt !== undefined || error.status === 504)
+  )
+    return false
+  return isRetryableError(error)
+}
+
 /** One sentence telling the user why the request failed. */
 function getErrorMessage(error: unknown): string {
   if (error instanceof ValidationError)
@@ -52,4 +63,25 @@ function getErrorMessage(error: unknown): string {
   return 'An unexpected error occurred.'
 }
 
-export { type ErrorKind, getErrorKind, getErrorMessage, isRetryableError }
+type TryAgain =
+  { kind: 'now' } | { kind: 'after'; retryAt: number } | { kind: 'never' }
+
+/** Whether the user can retry from a Try again button, and from when. */
+function getTryAgain(error: unknown): TryAgain {
+  if (error instanceof HttpError && error.retryAt !== undefined)
+    // 429 clears in seconds; the daily cap lasts until UTC midnight
+    return error.status === 429
+      ? { kind: 'after', retryAt: error.retryAt }
+      : { kind: 'never' }
+  return isRetryableError(error) ? { kind: 'now' } : { kind: 'never' }
+}
+
+export {
+  type ErrorKind,
+  getErrorKind,
+  getErrorMessage,
+  getTryAgain,
+  isRetryableError,
+  shouldAutoRetry,
+  type TryAgain,
+}

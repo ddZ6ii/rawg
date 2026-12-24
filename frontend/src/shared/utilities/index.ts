@@ -4,7 +4,10 @@ export {
   type ErrorKind,
   getErrorKind,
   getErrorMessage,
+  getTryAgain,
   isRetryableError,
+  shouldAutoRetry,
+  type TryAgain,
 } from './error'
 export { formatNumber } from './format-number'
 export { getCroppedImage } from './get-cropped-image'

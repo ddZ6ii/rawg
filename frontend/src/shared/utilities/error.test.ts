@@ -1,8 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { createHttpError, createValidationError } from '@/tests/utilities'
 
-import { getErrorKind, getErrorMessage, isRetryableError } from './error'
+import {
+  getErrorKind,
+  getErrorMessage,
+  getTryAgain,
+  isRetryableError,
+  shouldAutoRetry,
+} from './error'
 
 describe('getErrorKind', () => {
   it('returns network for HttpError with no status (offline, DNS, timeout)', () => {
@@ -97,5 +103,130 @@ describe('getErrorMessage', () => {
       'An unexpected error occurred.',
     )
     expect(getErrorMessage('oops')).toBe('An unexpected error occurred.')
+  })
+})
+
+describe('shouldAutoRetry', () => {
+  it('returns false for ValidationError', () => {
+    expect(shouldAutoRetry(createValidationError())).toBe(false)
+  })
+
+  it('returns true for HttpError with no status', () => {
+    expect(shouldAutoRetry(createHttpError())).toBe(true)
+  })
+
+  it.each([500, 502, 503])(
+    'returns true for HttpError with %i status and no Retry-After',
+    (status) => {
+      expect(shouldAutoRetry(createHttpError(status))).toBe(true)
+    },
+  )
+
+  it('returns false for HttpError with 504 status (timeout)', () => {
+    expect(shouldAutoRetry(createHttpError(504))).toBe(false)
+  })
+
+  it('returns false for HttpError with 429 status and Retry-After (rate limit)', () => {
+    expect(shouldAutoRetry(createHttpError(429, { retryAfter: '30' }))).toBe(
+      false,
+    )
+  })
+
+  it('returns false for HttpError with 503 status and Retry-After (daily cap)', () => {
+    expect(shouldAutoRetry(createHttpError(503, { retryAfter: '30' }))).toBe(
+      false,
+    )
+  })
+
+  it('returns false for HttpError with 500 status and Retry-After', () => {
+    expect(shouldAutoRetry(createHttpError(500, { retryAfter: '30' }))).toBe(
+      false,
+    )
+  })
+
+  it('returns true for HttpError with other 5xx status', () => {
+    expect(shouldAutoRetry(createHttpError(501))).toBe(true)
+  })
+
+  it.each([404, 429])(
+    'returns false for HttpError with %i status and no Retry-After',
+    (status) => {
+      expect(shouldAutoRetry(createHttpError(status))).toBe(false)
+    },
+  )
+
+  it('returns false for unknown errors', () => {
+    expect(shouldAutoRetry(new Error('unknown'))).toBe(false)
+  })
+})
+
+describe('getTryAgain', () => {
+  it('returns never for ValidationError', () => {
+    expect(getTryAgain(createValidationError())).toStrictEqual({
+      kind: 'never',
+    })
+  })
+
+  it('returns now for HttpError with no status', () => {
+    expect(getTryAgain(createHttpError())).toStrictEqual({
+      kind: 'now',
+    })
+  })
+
+  it.each([500, 502, 503])(
+    'returns now for HttpError with %i status and no Retry-After',
+    (status) => {
+      expect(getTryAgain(createHttpError(status))).toStrictEqual({
+        kind: 'now',
+      })
+    },
+  )
+
+  it('returns now for HttpError with 504 status (timeout)', () => {
+    expect(getTryAgain(createHttpError(504))).toStrictEqual({ kind: 'now' })
+  })
+
+  it('returns after retryAt for HttpError with 429 status and Retry-After (rate limit)', () => {
+    const NOW = Date.UTC(2026, 11, 24, 12)
+    try {
+      vi.useFakeTimers({ now: NOW })
+
+      expect(
+        getTryAgain(createHttpError(429, { retryAfter: '30' })),
+      ).toStrictEqual({ kind: 'after', retryAt: NOW + 30_000 })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('returns never for HttpError with 503 status and Retry-After (daily cap)', () => {
+    expect(
+      getTryAgain(createHttpError(503, { retryAfter: '30' })),
+    ).toStrictEqual({ kind: 'never' })
+  })
+
+  it('returns never for HttpError with 500 status and Retry-After', () => {
+    expect(
+      getTryAgain(createHttpError(500, { retryAfter: '30' })),
+    ).toStrictEqual({ kind: 'never' })
+  })
+
+  it('returns now for HttpError with other 5xx status', () => {
+    expect(getTryAgain(createHttpError(501))).toStrictEqual({ kind: 'now' })
+  })
+
+  it.each([404, 429])(
+    'returns never for HttpError with %i status and no Retry-After',
+    (status) => {
+      expect(getTryAgain(createHttpError(status))).toStrictEqual({
+        kind: 'never',
+      })
+    },
+  )
+
+  it('returns never for unknown errors', () => {
+    expect(getTryAgain(new Error('unknown'))).toStrictEqual({
+      kind: 'never',
+    })
   })
 })
