@@ -64,6 +64,15 @@ describe('isRetryableError', () => {
   })
 })
 
+describe('test environment', () => {
+  // Guards `env` in vite.config.ts: without it, local time assertions depend on the machine
+  it('runs in the UTC time zone and en-US locale', () => {
+    const { timeZone, locale } = Intl.DateTimeFormat().resolvedOptions()
+    expect(timeZone).toBe('UTC')
+    expect(locale).toBe('en-US')
+  })
+})
+
 describe('getErrorMessage', () => {
   it('returns generic server message for ValidationError', () => {
     expect(getErrorMessage(createValidationError())).toBe(
@@ -80,6 +89,53 @@ describe('getErrorMessage', () => {
   it('returns not-found message for 404', () => {
     expect(getErrorMessage(createHttpError(404))).toBe(
       'We couldn’t find what you were looking for.',
+    )
+  })
+
+  it('returns rate-limit message for 429', () => {
+    expect(getErrorMessage(createHttpError(429))).toBe(
+      'Too many requests. Please wait a moment and try again.',
+    )
+  })
+
+  it('returns daily-limit message for 503 with Retry-After', () => {
+    const NOW = Date.UTC(2026, 11, 24, 9) // Dec 24, 09:00 UTC
+    const untilMidnight = String(15 * 60 * 60)
+
+    try {
+      vi.useFakeTimers({ now: NOW })
+      expect(
+        getErrorMessage(createHttpError(503, { retryAfter: untilMidnight })),
+      ).toBe(
+        'Daily limit reached. New searches will be available tomorrow after 12:00 AM.',
+      )
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('says today when the reset falls on the same local day', () => {
+    const NOW = Date.UTC(2026, 11, 24, 14) // 09:00 in New York
+    try {
+      // Node applies a new TZ at once, unlike the locale (see vite.config.ts)
+      vi.stubEnv('TZ', 'America/New_York')
+      vi.useFakeTimers({ now: NOW })
+      expect(
+        getErrorMessage(
+          createHttpError(503, { retryAfter: String(10 * 3600) }),
+        ),
+      ).toBe(
+        'Daily limit reached. New searches will be available today after 07:00 PM.',
+      )
+    } finally {
+      vi.useRealTimers()
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it('returns server-issues message for 503 without Retry-After', () => {
+    expect(getErrorMessage(createHttpError(503))).toBe(
+      'The server is having issues. Please try again shortly.',
     )
   })
 
@@ -187,7 +243,7 @@ describe('getTryAgain', () => {
   })
 
   it('returns after retryAt for HttpError with 429 status and Retry-After (rate limit)', () => {
-    const NOW = Date.UTC(2026, 11, 24, 12)
+    const NOW = Date.UTC(2026, 11, 24, 12) // Dec 24, 12:00 UTC
     try {
       vi.useFakeTimers({ now: NOW })
 

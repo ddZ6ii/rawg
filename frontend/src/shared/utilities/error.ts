@@ -42,6 +42,18 @@ function shouldAutoRetry(error: unknown): boolean {
   return isRetryableError(error)
 }
 
+/** A reset time within the next 24 h, as "today/tomorrow after HH:MM" in local time. */
+function formatResetTime(timestamp: number): string {
+  const date = new Date(timestamp)
+  const day =
+    date.toDateString() === new Date().toDateString() ? 'today' : 'tomorrow'
+  const time = new Intl.DateTimeFormat(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)
+  return `${day} after ${time}`
+}
+
 /** One sentence telling the user why the request failed. */
 function getErrorMessage(error: unknown): string {
   if (error instanceof ValidationError)
@@ -53,6 +65,12 @@ function getErrorMessage(error: unknown): string {
 
     if (error.status === 404)
       return 'We couldn’t find what you were looking for.'
+
+    if (error.status === 429)
+      return 'Too many requests. Please wait a moment and try again.'
+
+    if (error.status === 503 && error.retryAt !== undefined)
+      return `Daily limit reached. New searches will be available ${formatResetTime(error.retryAt)}.`
 
     if (error.status >= 500)
       return 'The server is having issues. Please try again shortly.'
