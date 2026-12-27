@@ -1,6 +1,6 @@
 # Retry rules for failed requests
 
-A failed request raises two questions. Should TanStack Query send it again on its own (auto-retry: up to 3 more attempts, with its backoff)? Can the user send it again from the Retry button (games error panel, Load more, inline errors, platform select), and from when? One rule used to answer both (`isRetryableError`). The backend's rate limits made the answers differ: some errors mean "not before this time", and some cost a RAWG call on every attempt. `shouldAutoRetry` and `getTryAgain` (`shared/utilities/error.ts`) answer them separately, following the table below; the buttons read the second through `useTryAgain` (`shared/hooks`). Where the error is shown is decided in [0002](0002-single-error-location-on-the-games-page.md).
+A failed request raises two questions. Should TanStack Query send it again on its own (auto-retry: up to 3 more attempts, with its backoff)? Can the user send it again from the Retry button (games error panel, Load more, inline errors, platform select), and from when? One rule used to answer both (`isRetryableError`). The backend's rate limits ([0005](0005-rate-limiting.md)) made the answers differ: some errors mean "not before this time", and some cost a RAWG call on every attempt. `shouldAutoRetry` and `getTryAgain` (`shared/utilities/error.ts`) answer them separately, following the table below; the buttons read the second through `useTryAgain` (`shared/hooks`). Where the error is shown is decided in [0002](0002-single-error-location-on-the-games-page.md).
 
 ## Errors and what happens
 
