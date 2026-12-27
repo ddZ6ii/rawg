@@ -334,8 +334,11 @@ describe('GamesResults rate limits', () => {
     expect(requests).toHaveLength(2)
   })
 
-  it('shows the reset time and no retry on the daily-cap 503', async () => {
-    respondWithStatus(503, { 'Retry-After': String(12 * 60 * 60) })
+  it.each([
+    ['daily-cap 503', 503],
+    ['per-IP daily-limit 429', 429],
+  ])('shows the reset time and no retry on the %s', async (_, status) => {
+    respondWithStatus(status, { 'Retry-After': String(12 * 60 * 60) })
     const requests = trackGamesRequests()
     renderWithAutoRetry()
 

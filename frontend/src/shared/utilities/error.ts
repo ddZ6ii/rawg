@@ -66,11 +66,14 @@ function getErrorMessage(error: unknown): string {
     if (error.status === 404)
       return 'We couldn’t find what you were looking for.'
 
-    if (error.status === 429)
-      return 'Too many requests. Please wait a moment and try again.'
-
-    if (error.status === 503 && error.retryAt !== undefined)
+    if (error.isDailyLimit && error.retryAt !== undefined)
       return `Daily limit reached. New searches will be available ${formatResetTime(error.retryAt)}.`
+
+    // Without a known wait there is no Retry button, so don't suggest a short one
+    if (error.status === 429)
+      return error.retryAt === undefined
+        ? 'Too many requests. Please try again later.'
+        : 'Too many requests. Please wait a moment and try again.'
 
     if (error.status >= 500)
       return 'The server is having issues. Please try again shortly.'
@@ -87,8 +90,8 @@ type TryAgain =
 /** Whether the user can retry from a Retry button, and from when. */
 function getTryAgain(error: unknown): TryAgain {
   if (error instanceof HttpError && error.retryAt !== undefined)
-    // 429 clears in seconds; the daily cap lasts until UTC midnight
-    return error.status === 429
+    // The per-minute 429 clears in seconds; a daily limit lasts until UTC midnight
+    return error.status === 429 && !error.isDailyLimit
       ? { kind: 'after', retryAt: error.retryAt }
       : { kind: 'never' }
   return isRetryableError(error) ? { kind: 'now' } : { kind: 'never' }

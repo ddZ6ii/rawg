@@ -19,6 +19,12 @@ export function errorHandler(
 
   if (error instanceof QuotaExceededError) {
     res.set('Retry-After', String(error.retryAfterSec))
+    if (error.scope === 'client') {
+      res
+        .status(429)
+        .json({ error: 'Daily limit reached for this client, try again later' })
+      return
+    }
     res
       .status(503)
       .json({ error: 'Daily upstream request limit reached, try again later' })

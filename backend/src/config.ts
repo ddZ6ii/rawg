@@ -2,6 +2,7 @@ import * as z from 'zod/mini'
 
 const DEFAULT_APP_CONFIG = {
   dailyCallCap: 600,
+  dailyCallCapPerIp: 100,
   perIpPerMin: 60,
   trustProxyHops: 0,
 } as const
@@ -27,6 +28,10 @@ const EnvSchema = z.object({
   // Only checked here: `rawgClient` reads it from process.env itself
   RAWG_API_KEY: nonBlank,
   RAWG_DAILY_CALL_CAP: z._default(positiveInt, DEFAULT_APP_CONFIG.dailyCallCap),
+  RAWG_DAILY_CALL_CAP_PER_IP: z._default(
+    positiveInt,
+    DEFAULT_APP_CONFIG.dailyCallCapPerIp,
+  ),
   TRUST_PROXY_HOPS: z._default(
     nonNegativeInt,
     DEFAULT_APP_CONFIG.trustProxyHops,
@@ -36,6 +41,7 @@ const EnvSchema = z.object({
 /** Rate-limit and proxy settings passed to `createApp`. */
 type AppConfig = {
   dailyCallCap: number
+  dailyCallCapPerIp: number
   perIpPerMin: number
   trustProxyHops: number
 }
@@ -63,6 +69,7 @@ function parseEnv(env: NodeJS.ProcessEnv): {
   return {
     config: {
       dailyCallCap: parsed.RAWG_DAILY_CALL_CAP,
+      dailyCallCapPerIp: parsed.RAWG_DAILY_CALL_CAP_PER_IP,
       perIpPerMin: parsed.RATE_LIMIT_PER_IP_PER_MIN,
       trustProxyHops: parsed.TRUST_PROXY_HOPS,
     },

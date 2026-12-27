@@ -8,7 +8,12 @@ const REQUIRED_ENV = { RAWG_API_KEY: 'test-key' }
 describe('parseEnv', () => {
   it('applies defaults when only the required var is set', () => {
     expect(parseEnv(REQUIRED_ENV)).toEqual({
-      config: { dailyCallCap: 600, perIpPerMin: 60, trustProxyHops: 0 },
+      config: {
+        dailyCallCap: 600,
+        dailyCallCapPerIp: 100,
+        perIpPerMin: 60,
+        trustProxyHops: 0,
+      },
       port: 3000,
     })
   })
@@ -20,10 +25,16 @@ describe('parseEnv', () => {
         PORT: '8080',
         RATE_LIMIT_PER_IP_PER_MIN: '30',
         RAWG_DAILY_CALL_CAP: '100',
+        RAWG_DAILY_CALL_CAP_PER_IP: '20',
         TRUST_PROXY_HOPS: '2',
       }),
     ).toEqual({
-      config: { dailyCallCap: 100, perIpPerMin: 30, trustProxyHops: 2 },
+      config: {
+        dailyCallCap: 100,
+        dailyCallCapPerIp: 20,
+        perIpPerMin: 30,
+        trustProxyHops: 2,
+      },
       port: 8080,
     })
   })
@@ -51,6 +62,9 @@ describe('parseEnv', () => {
     ['RATE_LIMIT_PER_IP_PER_MIN', ''],
     ['RAWG_DAILY_CALL_CAP', '-1'],
     ['RAWG_DAILY_CALL_CAP', 'abc'],
+    ['RAWG_DAILY_CALL_CAP_PER_IP', '0'],
+    ['RAWG_DAILY_CALL_CAP_PER_IP', 'abc'],
+    ['RAWG_DAILY_CALL_CAP_PER_IP', ''],
     ['TRUST_PROXY_HOPS', '-1'],
     ['TRUST_PROXY_HOPS', '1.5'],
     ['TRUST_PROXY_HOPS', ''],

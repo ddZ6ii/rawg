@@ -20,7 +20,8 @@ export const createApp = (
 
   const limiter = createRateLimiter({ limit: config.perIpPerMin })
   const quota = createDailyQuota({
-    limit: config.dailyCallCap,
+    appLimit: config.dailyCallCap,
+    clientLimit: config.dailyCallCapPerIp,
     now: config.now,
   })
   const deps = { quota }
