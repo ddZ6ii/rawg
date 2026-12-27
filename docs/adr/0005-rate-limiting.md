@@ -33,7 +33,7 @@ There is one backend instance, so a shared store would add a service to run for 
 
 ## A RAWG call is given up after 10 s
 
-The backend then answers 504. The limit stays under the frontend's 15 s timeout, so the browser receives an error that says what happened instead of giving up first and reporting a network error.
+The backend then answers 504. The 10 s cover the whole call, up to the end of the body (`AbortSignal.timeout`): axios's own `timeout` restarts on every byte, so a response that trickles in could outlast it. The limit stays under the frontend's 15 s timeout, so the browser receives an error that says what happened instead of giving up first and reporting a network error.
 
 ## Consequences
 

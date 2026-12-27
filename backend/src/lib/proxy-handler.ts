@@ -7,7 +7,11 @@ import { QuotaExceededError } from '../errors/quota-exceeded.error.js'
 import { stripApiKey } from '../utilities/strip-api-key.js'
 import { cache, toCacheKey } from './cache.js'
 import type { DailyQuota } from './daily-quota.js'
-import { RAWG_API_ENDPOINTS, rawgClient } from './rawg-client.js'
+import {
+  RAWG_API_ENDPOINTS,
+  RAWG_TIMEOUT_MS,
+  rawgClient,
+} from './rawg-client.js'
 
 /** App-level dependencies every proxy handler shares (one instance per app). */
 type ProxyDeps = {
@@ -55,6 +59,7 @@ function createProxyHandler(options: ProxyHandlerOptions): RequestHandler {
 
     const { data } = await rawgClient.get<unknown>(options.upstream, {
       params,
+      signal: AbortSignal.timeout(RAWG_TIMEOUT_MS),
     })
     const parsed = z.parse(options.resultSchema, data)
 

@@ -25,7 +25,8 @@ export function errorHandler(
     return
   }
 
-  if (axios.isAxiosError(error) && error.code === 'ETIMEDOUT') {
+  // The only signal on a RAWG call is its deadline, so a cancel is a timeout
+  if (axios.isCancel(error)) {
     res.status(504).json({ error: 'Upstream RAWG API request timed out' })
     return
   }
