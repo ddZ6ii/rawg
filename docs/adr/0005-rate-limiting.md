@@ -12,7 +12,7 @@ request ─► per-IP limit ─► validate ─► cache ─► daily cap ─►
 
 The daily cap has to sit after the cache lookup, since a cached response costs nothing, and only the backend knows whether the cache has the answer. The per-IP limit could run in nginx, but it stays next to the cap: one place to read, configured by env vars, and tested with the rest of the app. The nginx config in this repo is only a reference copy of the one deployed from another repo, so a limit there couldn't be tested here.
 
-The per-IP limit needs the real client address, which Express reads from `X-Forwarded-For` by trusting exactly `TRUST_PROXY_HOPS` proxies. A wrong count breaks the limit without any error: too low and all clients share one bucket, too high and a client can forge its address.
+The per-IP limit needs the real client address, which Express reads from `X-Forwarded-For` by trusting exactly `TRUST_PROXY_HOPS` proxies. A wrong count breaks the limit without any error: too low and all clients share one bucket, too high and a client can forge its address. The count alone isn't enough: every proxy in the chain must also pass on the addresses it received. In production that means Caddy has to trust Cloudflare (`trusted_proxies`), or it replaces the visitor's address with Cloudflare's.
 
 ## 429 for the client, 503 for the cap
 

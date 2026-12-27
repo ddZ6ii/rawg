@@ -46,19 +46,19 @@ The backend reads these from `backend/.env` (`pnpm dev` and the local Docker smo
 | `PORT`                      | `3000`     | Port the backend listens on                                                                                                  |
 | `RATE_LIMIT_PER_IP_PER_MIN` | `60`       | Requests per client IP per minute; past it, `429` + `Retry-After`                                                            |
 | `RAWG_DAILY_CALL_CAP`       | `600`      | RAWG calls (cache misses) per UTC day, across all routes; past it, uncached queries get `503` + `Retry-After` until midnight |
-| `TRUST_PROXY_HOPS`          | `0`        | Number of our own proxies in front of the backend, used to find the real client IP for the per-IP limit                      |
+| `TRUST_PROXY_HOPS`          | `0`        | Number of proxies in front of the backend, used to find the real client IP for the per-IP limit                              |
 
 `RAWG_DAILY_CALL_CAP=600` keeps a 31-day month (18,600 calls) under the RAWG free tier's 20,000 requests per month. The counters live in memory, so a restart resets them.
 
 `TRUST_PROXY_HOPS` must match the setup. Too low and every client shares one rate-limit bucket; too high and a client can pick its own IP with a forged `X-Forwarded-For`:
 
-| Setup              | Path to the backend       | Value                            |
-| ------------------ | ------------------------- | -------------------------------- |
-| `pnpm dev`         | Vite proxy (sends no XFF) | `0`                              |
-| Local Docker       | nginx gateway             | `1`, set in `docker-compose.yml` |
-| Staging/production | Caddy → nginx gateway     | `2`                              |
+| Setup              | Path to the backend                | Value                            |
+| ------------------ | ---------------------------------- | -------------------------------- |
+| `pnpm dev`         | Vite proxy (sends no XFF)          | `0`                              |
+| Local Docker       | nginx gateway                      | `1`, set in `docker-compose.yml` |
+| Staging/production | Cloudflare → Caddy → nginx gateway | `3`                              |
 
-The staging/production values are set in the VPS backend env, outside this repo.
+The staging/production value is set on the VPS, outside this repo. It only works if Caddy lists Cloudflare's IP ranges in `trusted_proxies`: by default Caddy drops the `X-Forwarded-For` it receives, and the backend then sees Cloudflare's address instead of the visitor's, whatever the hop count.
 
 ## Routing and URL state
 
