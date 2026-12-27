@@ -38,7 +38,7 @@ Runs three processes natively — `@rawg/shared` in watch mode (`tsc -b --watch`
 
 ## Backend environment
 
-The backend reads these from `backend/.env` (`pnpm dev` and the local Docker smoke test) or from the server's environment (staging/production). An invalid value stops the backend at startup with an error naming the variable.
+The backend reads these from `backend/.env` (`pnpm dev` and the local Docker smoke test) or from the server's environment (staging/production). A missing `RAWG_API_KEY`, or an invalid or blank value, stops the backend at startup with an error naming the variable.
 
 | Variable                    | Default    | Meaning                                                                                                                      |
 | --------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |

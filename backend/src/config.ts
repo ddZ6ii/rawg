@@ -8,8 +8,13 @@ const DEFAULT_APP_CONFIG = {
 
 const DEFAULT_PORT = 3000
 
+const nonBlank = z.string().check(z.trim(), z.minLength(1))
 const positiveInt = z.coerce.number().check(z.int(), z.gt(0))
-const nonNegativeInt = z.coerce.number().check(z.int(), z.gte(0))
+// Number('') is 0, a valid value here: a blank var must fail, not pass as 0
+const nonNegativeInt = z.pipe(
+  nonBlank,
+  z.coerce.number<string>().check(z.int(), z.gte(0)),
+)
 const port = z.coerce.number().check(z.int(), z.gte(1), z.lte(65535))
 
 // Keyed by the env var names, so a validation error names the variable to fix.
@@ -19,6 +24,8 @@ const EnvSchema = z.object({
     positiveInt,
     DEFAULT_APP_CONFIG.perIpPerMin,
   ),
+  // Only checked here: `rawgClient` reads it from process.env itself
+  RAWG_API_KEY: nonBlank,
   RAWG_DAILY_CALL_CAP: z._default(positiveInt, DEFAULT_APP_CONFIG.dailyCallCap),
   TRUST_PROXY_HOPS: z._default(
     nonNegativeInt,
@@ -34,8 +41,9 @@ type AppConfig = {
 }
 
 /**
- * Parses the backend env vars, applying defaults to unset ones. Throws an
- * `Error` listing every invalid variable by name, so startup fails loudly.
+ * Parses the backend env vars, applying defaults to unset ones (`RAWG_API_KEY`
+ * has none and is required). Throws an `Error` listing every missing or invalid
+ * variable by name, so startup fails loudly.
  */
 function parseEnv(env: NodeJS.ProcessEnv): {
   config: AppConfig
