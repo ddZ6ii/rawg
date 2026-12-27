@@ -1,5 +1,7 @@
-import { act, renderHook } from '@testing-library/react'
+import { renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { advanceTimers } from '@/tests/utilities'
 
 import { useSecondsUntil } from './use-seconds-until'
 
@@ -29,22 +31,16 @@ describe('useSecondsUntil', () => {
   it('counts down from 30s down to 0', () => {
     const { result } = renderHook(() => useSecondsUntil(NOW + 30_000))
     expect(result.current).toBe(30)
-    act(() => {
-      vi.advanceTimersByTime(1_000)
-    })
+    advanceTimers(1_000)
     expect(result.current).toBe(29)
-    act(() => {
-      vi.advanceTimersByTime(29_000)
-    })
+    advanceTimers(29_000)
     expect(result.current).toBe(0)
   })
 
   it('removes the timer when it stops at 0', () => {
     const { result } = renderHook(() => useSecondsUntil(NOW + 1_000))
     expect(result.current).toBe(1)
-    act(() => {
-      vi.advanceTimersByTime(1_000)
-    })
+    advanceTimers(1_000)
     expect(result.current).toBe(0)
     expect(vi.getTimerCount()).toBe(0)
   })
@@ -52,13 +48,9 @@ describe('useSecondsUntil', () => {
   it('reaches 0 at the deadline, not at the next whole second after mount', () => {
     const { result } = renderHook(() => useSecondsUntil(NOW + 1_500))
     expect(result.current).toBe(2)
-    act(() => {
-      vi.advanceTimersByTime(500)
-    })
+    advanceTimers(500)
     expect(result.current).toBe(1)
-    act(() => {
-      vi.advanceTimersByTime(1_000)
-    })
+    advanceTimers(1_000)
     expect(result.current).toBe(0)
   })
 
@@ -80,9 +72,7 @@ describe('useSecondsUntil', () => {
     expect(result.current).toBe(1)
     expect(vi.getTimerCount()).toBe(1)
 
-    act(() => {
-      vi.advanceTimersByTime(250)
-    })
+    advanceTimers(250)
     expect(result.current).toBe(1)
 
     unmount()

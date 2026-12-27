@@ -326,7 +326,8 @@ describe('GamesResults rate limits', () => {
     advanceTimers(30_000)
     expect(requests).toHaveLength(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    // findBy: under load, the clock can move before the countdown subscribes to it
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }))
 
     expect(await screen.findByText('Portal 2')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
