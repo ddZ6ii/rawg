@@ -1,5 +1,6 @@
 export { ButtonLink } from './button-link'
 export { CollapsibleLabelButton } from './collapsible-label-button'
+export { CountdownButton } from './countdown-button'
 export { DrawerNested } from './drawer-nested'
 export { ErrorIcon } from './error-icon'
 export { ErrorView } from './error-view'

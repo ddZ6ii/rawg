@@ -2,6 +2,7 @@ import { RefreshCcw, X } from 'lucide-react'
 
 import {
   Button,
+  CountdownButton,
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -9,12 +10,13 @@ import {
   EmptyMedia,
   EmptyTitle,
   ErrorIcon,
+  useTryAgain,
 } from '@/shared'
-import { getErrorMessage, isRetryableError } from '@/shared/utilities'
+import { getErrorMessage } from '@/shared/utilities'
 
 /**
  * The games results slot when the games request fails: what failed, why, and
- * the ways out. "Try again" shows only when retrying can help; "Clear search
+ * the ways out. "Retry" shows only when retrying can help; "Clear search
  * and filters" only when `onClearFiltersAndSearch` is given.
  */
 export function GamesErrorPanel({
@@ -26,6 +28,8 @@ export function GamesErrorPanel({
   onRetry: () => void
   onClearFiltersAndSearch?: () => void
 }) {
+  const { isShown: canRetry, secondsLeft } = useTryAgain(error)
+
   // The raw message, not `getErrorMessage`: that one hides it for plain errors
   const devMessage = error instanceof Error ? error.message : String(error)
 
@@ -47,11 +51,11 @@ export function GamesErrorPanel({
         </pre>
       )}
       <EmptyContent className="flex-row flex-wrap justify-center gap-2">
-        {isRetryableError(error) && (
-          <Button onClick={onRetry}>
+        {canRetry && (
+          <CountdownButton secondsLeft={secondsLeft} onClick={onRetry}>
             <RefreshCcw aria-hidden />
-            Try again
-          </Button>
+            Retry
+          </CountdownButton>
         )}
         {onClearFiltersAndSearch && (
           <Button variant="outline" onClick={onClearFiltersAndSearch}>

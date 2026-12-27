@@ -248,10 +248,10 @@ describe('GamesToolbar', () => {
       const drawer = await screen.findByRole('dialog', { name: 'Filter By' })
 
       expect(
-        within(drawer).getByRole('button', { name: /platform/i }),
+        within(drawer).getByRole('button', { name: /^platform/i }),
       ).toHaveTextContent('PC')
       expect(
-        within(drawer).getByRole('button', { name: /genre/i }),
+        within(drawer).getByRole('button', { name: /^genre/i }),
       ).toHaveTextContent('All Genres')
     })
 
@@ -302,7 +302,7 @@ describe('GamesToolbar', () => {
       const { selectGenre } = renderToolbar()
 
       await user.click(filtersButton())
-      await user.click(await screen.findByRole('button', { name: /genre/i }))
+      await user.click(await screen.findByRole('button', { name: /^genre/i }))
       await user.click(await screen.findByRole('button', { name: 'Action' }))
 
       expect(selectGenre).toHaveBeenCalledWith(action)
@@ -373,7 +373,7 @@ describe('GamesToolbar', () => {
       expect(await screen.findByRole('alert')).toHaveTextContent(
         'Couldn’t load platforms.',
       )
-      const field = screen.getByRole('button', { name: 'Platform' })
+      const field = screen.getByRole('button', { name: 'Platform unavailable' })
       expect(field).toBeDisabled()
       expect(field).toHaveTextContent('Unavailable')
     })

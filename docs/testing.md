@@ -8,21 +8,22 @@ Vitest in `frontend` and `backend` (`@rawg/shared` has no tests of its own: the 
 
 `frontend/src/tests/setup.ts` is the Vitest setup file. After each test it also restores every `vi.spyOn` spy (`vi.restoreAllMocks()`), so a spy never leaks into the next test. Helpers live in `frontend/src/tests/utilities/` (import them from `@/tests/utilities`):
 
-| Helper                     | Use                                                                       |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `create-errors`            | `createHttpError(status?)`/`createValidationError()` for error handling   |
-| `create-gate`              | hold a mocked response until the test releases it                         |
-| `create-test-query-client` | production query defaults without retries, so failures fail fast          |
-| `render-with-provider`     | wrapper that provides a test `QueryClient`                                |
-| `render-with-router`       | render the real route tree at a given URL                                 |
-| `render-hook-with-router`  | render a hook inside a minimal `/` route                                  |
-| `fixtures`                 | `createGame(s)`/`createGenre`/`createPlatform`, `toPaginatedResponse`     |
-| `games-queries`            | `gameItems`, `(query)LoadMoreButton`, `gamesRegion` for the games grid    |
-| `track-games-requests`     | record the query params of every games request, in order                  |
-| `set-viewport-width`       | make `max-width` media queries match a given width                        |
-| `mock-resizable-viewport`  | a viewport that changes width mid-test                                    |
-| `settle`                   | give a navigation, scroll or commit that shouldn't happen the chance to   |
-| `silence-console-errors`   | `silenceConsoleErrors()` hides React's logs for errors a boundary catches |
+| Helper                     | Use                                                                        |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `advance-timers`           | `advanceTimers(ms)`/`advanceAsyncTimers(ms)`: move the fake clock in `act` |
+| `create-errors`            | `createHttpError(status?, { retryAfter? })`/`createValidationError()`      |
+| `create-gate`              | hold a mocked response until the test releases it                          |
+| `create-test-query-client` | production query defaults without retries, so failures fail fast           |
+| `render-with-provider`     | wrapper that provides a test `QueryClient`                                 |
+| `render-with-router`       | render the real route tree at a given URL                                  |
+| `render-hook-with-router`  | render a hook inside a minimal `/` route                                   |
+| `fixtures`                 | `createGame(s)`/`createGenre`/`createPlatform`, `toPaginatedResponse`      |
+| `games-queries`            | `gameItems`, `(query)LoadMoreButton`, `gamesRegion` for the games grid     |
+| `track-games-requests`     | record the query params of every games request, in order                   |
+| `set-viewport-width`       | make `max-width` media queries match a given width                         |
+| `mock-resizable-viewport`  | a viewport that changes width mid-test                                     |
+| `settle`                   | give a navigation, scroll or commit that shouldn't happen the chance to    |
+| `silence-console-errors`   | `silenceConsoleErrors()` hides React's logs for errors a boundary catches  |
 
 ### API mocks (MSW)
 
@@ -49,7 +50,11 @@ test ──supertest──► app on 127.0.0.1:<random port>   (MSW passes it th
 
 - `RAWG_API_KEY` is set in `backend/vitest.config.ts` (`test.env`), not in a test file: `rawgClient` reads it at import time, before a test file's code runs. Tests use it as `TEST_API_KEY`.
 - To assert on what reached RAWG (key, `page`, `page_size`), capture `request.url` in a `server.use` handler. To count the requests that reached RAWG (none, or one when the cache should serve the rest), call `countRequests(RAWG_API_URLS.games)` (`backend/src/tests/utilities/count-requests.ts`) inside the test and read the count with the getter it returns. It registers a `request:start` listener, which the setup removes after each test.
-- `createRawgGamesResponse(overrides?)` (`backend/src/tests/utilities/fixtures.ts`) builds a `/games` response as RAWG sends it, with the API key in `next` and `background_image: ''`.
+- `createRawgGamesResponse(overrides?)`, `createRawgGenresResponse(overrides?)` and `createRawgPlatformsResponse(overrides?)` (`backend/src/tests/utilities/fixtures.ts`) build a `/games`, `/genres` or `/platforms` response as RAWG sends it, with the API key in `next` (and `background_image: ''` for games).
+
+### App tests
+
+Behaviour set up in `createApp` for every route, such as the per-IP rate limit, `trust proxy` and the daily RAWG call cap, is tested in `backend/src/app.test.ts`, the same way as route tests. Pass limits and settings as `createApp` options (`createApp({ perIpPerMin: 1, trustProxyHops: 2 })`), never through `process.env`. Each app has its own limiter store and daily quota, so tests don't share a bucket or a cap. To control the cap's clock, pass `now` (`let t = Date.UTC(…)`, `createApp({ dailyCallCap: 1, now: () => t })`) and move `t` to cross UTC midnight. supertest connects from `127.0.0.1`, which stands in for the nearest proxy: set `X-Forwarded-For` to the header that proxy would forward.
 
 ### API mocks (MSW)
 

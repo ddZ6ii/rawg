@@ -1,10 +1,11 @@
 import { RefreshCcw } from 'lucide-react'
 
+import { useTryAgain } from '@/shared/hooks'
 import { cn } from '@/shared/lib'
-import { isRetryableError } from '@/shared/utilities'
 
+import { CountdownButton } from './countdown-button'
 import { ErrorIcon } from './error-icon'
-import { Alert, AlertTitle, Button } from './ui'
+import { Alert, AlertTitle } from './ui'
 
 /**
  * Compact warning alert for a small widget: "Couldn’t load {resource}." with a
@@ -27,6 +28,8 @@ export function InlineError({
   /** `link` for tight spaces such as the genres sidebar. */
   retryStyle?: 'button' | 'link'
 }) {
+  const { isShown: canRetry, secondsLeft } = useTryAgain(error)
+
   const isLinkVariant = retryStyle === 'link'
 
   return (
@@ -37,12 +40,12 @@ export function InlineError({
         <AlertTitle className="col-start-1 line-clamp-none">
           Couldn’t load {resource}.
         </AlertTitle>
-        {isRetryableError(error) && (
-          <Button
-            type="button"
+        {canRetry && (
+          <CountdownButton
+            secondsLeft={secondsLeft}
+            size="xs"
             variant={isLinkVariant ? 'link' : 'default'}
             onClick={onRetry}
-            size="xs"
             className={cn(
               'justify-self-start',
               isLinkVariant && '-ml-2 underline underline-offset-4',
@@ -50,7 +53,7 @@ export function InlineError({
           >
             {!isLinkVariant && <RefreshCcw aria-hidden />}
             Retry
-          </Button>
+          </CountdownButton>
         )}
       </div>
     </Alert>

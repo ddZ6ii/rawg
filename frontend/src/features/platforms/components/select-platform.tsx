@@ -8,7 +8,7 @@ import { paginatedPlatformsByName } from '@/features/platforms/data'
 import { createPlatformsQueryOptions } from '@/features/platforms/services'
 import { ALL_PLATFORMS_LABEL } from '@/features/platforms/utilities'
 import {
-  Button,
+  CountdownButton,
   ErrorIcon,
   Field,
   FieldLabel,
@@ -20,8 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
   Spinner,
+  useTryAgain,
 } from '@/shared'
-import { isRetryableError } from '@/shared/utilities'
 
 const NO_SELECTION = {
   name: ALL_PLATFORMS_LABEL,
@@ -142,8 +142,10 @@ function SelectPlatformError({
 }) {
   const triggerId = useId()
   const reasonId = useId()
+  const { isShown: canRetry, secondsLeft } = useTryAgain(error)
 
-  const canRetry = isRetryableError(error)
+  // aria-label replaces the button's text, so it needs its own countdown
+  const countdown = secondsLeft > 0 ? ` (${secondsLeft.toString()}s)` : ''
 
   return (
     <PlatformField htmlFor={triggerId}>
@@ -151,22 +153,30 @@ function SelectPlatformError({
         Couldn’t load platforms.
       </span>
 
-      <Button
-        type="button"
+      <CountdownButton
+        secondsLeft={secondsLeft}
         id={triggerId}
         disabled={!canRetry}
         aria-describedby={reasonId}
-        aria-label={canRetry ? 'Retry loading platforms' : undefined}
+        aria-label={
+          canRetry
+            ? `Retry loading platforms${countdown}`
+            : 'Platform unavailable'
+        }
         variant="outline"
         className="h-10 min-w-48 justify-start"
-        onClick={canRetry ? onRetry : undefined}
+        onClick={onRetry}
       >
         {canRetry ? <RefreshCcw aria-hidden /> : <ErrorIcon error={error} />}
         {canRetry ? 'Retry loading' : 'Unavailable'}
         {canRetry && (
-          <TriangleAlertIcon aria-hidden className="text-destructive ml-auto" />
+          // order-last: the countdown is rendered after it
+          <TriangleAlertIcon
+            aria-hidden
+            className="text-destructive order-last ml-auto"
+          />
         )}
-      </Button>
+      </CountdownButton>
     </PlatformField>
   )
 }

@@ -36,6 +36,30 @@ pnpm dev
 
 Runs three processes natively — `@rawg/shared` in watch mode (`tsc -b --watch`, recompiles on save), frontend on `http://localhost:5173` (proxying `/api` to the backend), backend on `http://localhost:3000`. Edits to `packages/shared/src` are picked up live by both apps with no manual rebuild or restart: the backend's `tsx watch` reacts to the recompiled output automatically, and the frontend's Vite dev server is configured (`optimizeDeps.exclude` + `server.watch`) to always serve `@rawg/shared` fresh from disk instead of a stale pre-bundled cache. See [Docker](#docker-local-smoke-test) below for validating the full gateway → frontend/backend topology used in staging/production.
 
+## Backend environment
+
+The backend reads these from `backend/.env` (`pnpm dev` and the local Docker smoke test) or from the server's environment (staging/production). A missing `RAWG_API_KEY`, or an invalid or blank value, stops the backend at startup with an error naming the variable.
+
+| Variable                    | Default    | Meaning                                                                                                                      |
+| --------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `RAWG_API_KEY`              | (required) | RAWG API key, kept server-side                                                                                               |
+| `PORT`                      | `3000`     | Port the backend listens on                                                                                                  |
+| `RATE_LIMIT_PER_IP_PER_MIN` | `60`       | Requests per client IP per minute; past it, `429` + `Retry-After`                                                            |
+| `RAWG_DAILY_CALL_CAP`       | `600`      | RAWG calls (cache misses) per UTC day, across all routes; past it, uncached queries get `503` + `Retry-After` until midnight |
+| `TRUST_PROXY_HOPS`          | `0`        | Number of proxies in front of the backend, used to find the real client IP for the per-IP limit                              |
+
+`RAWG_DAILY_CALL_CAP=600` keeps a 31-day month (18,600 calls) under the RAWG free tier's 20,000 requests per month. The counters live in memory, so a restart resets them.
+
+`TRUST_PROXY_HOPS` must match the setup. Too low and every client shares one rate-limit bucket; too high and a client can pick its own IP with a forged `X-Forwarded-For`:
+
+| Setup              | Path to the backend                | Value                            |
+| ------------------ | ---------------------------------- | -------------------------------- |
+| `pnpm dev`         | Vite proxy (sends no XFF)          | `0`                              |
+| Local Docker       | nginx gateway                      | `1`, set in `docker-compose.yml` |
+| Staging/production | Cloudflare → Caddy → nginx gateway | `3`                              |
+
+The staging/production value is set on the VPS, outside this repo. It only works if Caddy lists Cloudflare's IP ranges in `trusted_proxies`: by default Caddy drops the `X-Forwarded-For` it receives, and the backend then sees Cloudflare's address instead of the visitor's, whatever the hop count.
+
 ## Routing and URL state
 
 Routes are files in `frontend/src/routes/` (TanStack Router, file-based, one code-split chunk per route); `/` is the games list and any other path shows a 404 page inside the app layout. The Game query (Genre, Platform, Search term, Sort order) lives in the address, so a view can be reloaded, shared, bookmarked and stepped through with Back and Forward:
@@ -205,5 +229,7 @@ The gateway's host port defaults to `8000`; override with `GATEWAY_PORT`:
 ```bash
 GATEWAY_PORT=9000 docker compose up --build -d
 ```
+
+The backend reads `backend/.env`, except `TRUST_PROXY_HOPS`: `docker-compose.yml` sets it to `1` (the gateway), so rate-limit buckets are per client as in production (see [Backend environment](#backend-environment)).
 
 Only `gateway` is published to the host — `frontend` and `backend` stay reachable exclusively through it, mirroring how only `gateway` is exposed to the outside on the real VPS deployment (see details about [VPS setup](https://github.com/ddZ6ii/vps-infra/blob/main/docs/vps-setup.md)). See [`docs/audit-docker-images.md`](docs/audit-docker-images.md) for details on both images and their vulnerability scanning.

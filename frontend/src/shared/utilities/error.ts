@@ -31,6 +31,29 @@ function isRetryableError(error: unknown): boolean {
   return kind === 'network' || kind === 'server'
 }
 
+/** Whether TanStack Query should retry a failed query on its own. */
+function shouldAutoRetry(error: unknown): boolean {
+  // Retry-After means "not before then"; a 504 already waited 10 s upstream
+  if (
+    error instanceof HttpError &&
+    (error.retryAt !== undefined || error.status === 504)
+  )
+    return false
+  return isRetryableError(error)
+}
+
+/** A reset time within the next 24 h, as "today/tomorrow after HH:MM" in local time. */
+function formatResetTime(timestamp: number): string {
+  const date = new Date(timestamp)
+  const day =
+    date.toDateString() === new Date().toDateString() ? 'today' : 'tomorrow'
+  const time = new Intl.DateTimeFormat(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)
+  return `${day} after ${time}`
+}
+
 /** One sentence telling the user why the request failed. */
 function getErrorMessage(error: unknown): string {
   if (error instanceof ValidationError)
@@ -43,6 +66,12 @@ function getErrorMessage(error: unknown): string {
     if (error.status === 404)
       return 'We couldn’t find what you were looking for.'
 
+    if (error.status === 429)
+      return 'Too many requests. Please wait a moment and try again.'
+
+    if (error.status === 503 && error.retryAt !== undefined)
+      return `Daily limit reached. New searches will be available ${formatResetTime(error.retryAt)}.`
+
     if (error.status >= 500)
       return 'The server is having issues. Please try again shortly.'
 
@@ -52,4 +81,23 @@ function getErrorMessage(error: unknown): string {
   return 'An unexpected error occurred.'
 }
 
-export { type ErrorKind, getErrorKind, getErrorMessage, isRetryableError }
+type TryAgain =
+  { kind: 'now' } | { kind: 'after'; retryAt: number } | { kind: 'never' }
+
+/** Whether the user can retry from a Retry button, and from when. */
+function getTryAgain(error: unknown): TryAgain {
+  if (error instanceof HttpError && error.retryAt !== undefined)
+    // 429 clears in seconds; the daily cap lasts until UTC midnight
+    return error.status === 429
+      ? { kind: 'after', retryAt: error.retryAt }
+      : { kind: 'never' }
+  return isRetryableError(error) ? { kind: 'now' } : { kind: 'never' }
+}
+
+export {
+  type ErrorKind,
+  getErrorKind,
+  getErrorMessage,
+  getTryAgain,
+  shouldAutoRetry,
+}

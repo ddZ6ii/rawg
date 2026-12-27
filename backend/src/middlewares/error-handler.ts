@@ -4,6 +4,8 @@ import * as z from 'zod/mini'
 
 import { InvalidInputError } from '@rawg/shared'
 
+import { QuotaExceededError } from '../errors/quota-exceeded.error.js'
+
 export function errorHandler(
   error: unknown,
   _req: Request,
@@ -12,6 +14,20 @@ export function errorHandler(
 ) {
   if (error instanceof InvalidInputError) {
     res.status(400).json({ error: error.message })
+    return
+  }
+
+  if (error instanceof QuotaExceededError) {
+    res.set('Retry-After', String(error.retryAfterSec))
+    res
+      .status(503)
+      .json({ error: 'Daily upstream request limit reached, try again later' })
+    return
+  }
+
+  // The only signal on a RAWG call is its deadline, so a cancel is a timeout
+  if (axios.isCancel(error)) {
+    res.status(504).json({ error: 'Upstream RAWG API request timed out' })
     return
   }
 

@@ -1,7 +1,8 @@
 import { createApp } from './app.js'
+import { parseEnv } from './config.js'
 
-const app = createApp()
-const port = Number(process.env.PORT) || 3000
+const { port, config } = parseEnv(process.env)
+const app = createApp(config)
 
 app.listen(port, () => {
   console.log(`Backend listening on ${String(port)}...`)

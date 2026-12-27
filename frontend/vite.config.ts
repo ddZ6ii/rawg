@@ -49,5 +49,11 @@ export default defineConfig({
     setupFiles: './src/tests/setup.ts',
     // Node ≥25 ships a global localStorage that replaces jsdom's (undefined without --localstorage-file)
     execArgv: ['--no-experimental-webstorage'],
+    env: {
+      // Local times are formatted in the machine's zone and locale: pin both so tests give the same result everywhere.
+      // Node reads LC_ALL only at startup: this works because the default `forks` pool starts each worker as a new process
+      TZ: 'UTC',
+      LC_ALL: 'en_US.UTF-8',
+    },
   },
 })

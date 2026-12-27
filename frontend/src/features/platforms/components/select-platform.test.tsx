@@ -1,19 +1,25 @@
 import { queryOptions } from '@tanstack/react-query'
 import {
+  fireEvent,
   render,
   screen,
   waitForElementToBeRemoved,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Suspense } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Platform } from '@rawg/shared'
 
 import { createPlatformsQueryOptions } from '@/features/platforms/services'
-import { createPlatform, RenderWithProvider } from '@/tests/utilities'
+import {
+  advanceTimers,
+  createHttpError,
+  createPlatform,
+  RenderWithProvider,
+} from '@/tests/utilities'
 
-import { SelectPlatform } from './select-platform'
+import { SelectPlatform, SelectPlatformError } from './select-platform'
 
 vi.mock('@/features/platforms/services', () => ({
   createPlatformsQueryOptions: vi.fn(),
@@ -47,6 +53,12 @@ function renderSelectPlatform(selectedPlatform: Platform | null = null) {
     { wrapper: RenderWithProvider },
   )
   return { ...view, onSelectPlatform }
+}
+
+function renderSelectPlatformError(error: unknown) {
+  const retry = vi.fn()
+  const view = render(<SelectPlatformError error={error} onRetry={retry} />)
+  return { ...view, retry }
 }
 
 describe('SelectPlatform', () => {
@@ -107,5 +119,63 @@ describe('SelectPlatform', () => {
     await waitForElementToBeRemoved(() => screen.queryByText('loading'))
 
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  })
+})
+
+describe('SelectPlatformError', () => {
+  const NOW = Date.UTC(2026, 11, 25, 12) // Dec 25, 12:00 UTC
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: NOW })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('shows a retry button with a 30s delay on a 429 with Retry-After', () => {
+    const { retry } = renderSelectPlatformError(
+      createHttpError(429, { retryAfter: '30' }),
+    )
+
+    let retryBtn = screen.getByRole('button', {
+      name: 'Retry loading platforms (30s)', // a string avoids escaping
+    })
+
+    expect(retryBtn).toBeInTheDocument()
+    expect(retryBtn).toHaveAttribute('aria-disabled', 'true')
+    expect(retryBtn).toHaveTextContent('Retry loading (30s)')
+
+    advanceTimers(5_000)
+
+    retryBtn = screen.getByRole('button', {
+      name: 'Retry loading platforms (25s)',
+    })
+
+    expect(retryBtn).toBeInTheDocument()
+    fireEvent.click(retryBtn)
+    expect(retry).not.toHaveBeenCalled()
+
+    advanceTimers(25_000)
+
+    retryBtn = screen.getByRole('button', {
+      name: 'Retry loading platforms',
+    })
+    expect(retryBtn).toBeInTheDocument()
+    fireEvent.click(retryBtn)
+    expect(retry).toHaveBeenCalledOnce()
+  })
+
+  it('does not show a retry button for a 503 with Retry-After (cap limit)', () => {
+    renderSelectPlatformError(createHttpError(503, { retryAfter: '43200' }))
+
+    expect(
+      screen.queryByRole('button', {
+        name: /retry/i,
+      }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Platform unavailable' }),
+    ).toBeDisabled()
   })
 })

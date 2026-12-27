@@ -1,15 +1,25 @@
 import { onlineManager } from '@tanstack/react-query'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
-import { useState } from 'react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { Suspense, useState } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { GameQuery } from '@/features/games/types'
 import { EMPTY_GAME_QUERY, GAMES_PAGE_SIZE } from '@/features/games/utilities'
+import { createQueryClient } from '@/query-client'
+import { AppProviders } from '@/shared'
 import { API_PATHS, paginated, paginatedPages } from '@/tests/msw/handlers'
 import { server } from '@/tests/msw/server'
 import {
+  advanceTimers,
   createGame,
   createGames,
   createGate,
@@ -78,9 +88,12 @@ function renderGamesResults(initialQuery: GameQuery = EMPTY_GAME_QUERY) {
   })
 }
 
-function respondWithStatus(status: number) {
+function respondWithStatus(status: number, headers?: Record<string, string>) {
   server.use(
-    http.get(API_PATHS.games, () => new HttpResponse(null, { status })),
+    http.get(
+      API_PATHS.games,
+      () => new HttpResponse(null, { status, headers }),
+    ),
   )
 }
 
@@ -116,7 +129,7 @@ describe('GamesResults error and offline states', () => {
     server.use(
       http.get(API_PATHS.games, paginated([createGame({ name: 'Portal 2' })])),
     )
-    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
 
     expect(await screen.findByText('Portal 2')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -130,7 +143,7 @@ describe('GamesResults error and offline states', () => {
       'Something went wrong with that request.',
     )
     expect(
-      screen.queryByRole('button', { name: 'Try again' }),
+      screen.queryByRole('button', { name: 'Retry' }),
     ).not.toBeInTheDocument()
   })
 
@@ -269,6 +282,73 @@ function renderPagedResults({ isPending = false } = {}) {
   )
 }
 
+describe('GamesResults rate limits', () => {
+  beforeEach(() => {
+    silenceConsoleErrors()
+    // shouldAdvanceTime: the clock also follows real time, or MSW and findBy* would hang
+    vi.useFakeTimers({
+      now: Date.UTC(2026, 11, 25, 12), // Dec 25, 12:00 UTC
+      shouldAdvanceTime: true,
+    })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  /** Uses the production auto-retry rule, which `RenderWithProvider` turns off. */
+  function renderWithAutoRetry() {
+    return render(
+      <AppProviders queryClient={createQueryClient()}>
+        <Suspense fallback={null}>
+          <StatefulGamesResults initialQuery={EMPTY_GAME_QUERY} />
+        </Suspense>
+      </AppProviders>,
+    )
+  }
+
+  it('counts down on a 429 without auto-retrying, then lets the user retry', async () => {
+    respondWithStatus(429, { 'Retry-After': '30' })
+    const requests = trackGamesRequests()
+    renderWithAutoRetry()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many requests. Please wait a moment and try again.',
+    )
+    // Not exactly 30s: the clock keeps running
+    expect(
+      screen.getByRole('button', { name: /^Retry \(\d+s\)$/ }),
+    ).toHaveAttribute('aria-disabled', 'true')
+
+    server.use(
+      http.get(API_PATHS.games, paginated([createGame({ name: 'Portal 2' })])),
+    )
+    advanceTimers(30_000)
+    expect(requests).toHaveLength(1)
+
+    // findBy: under load, the clock can move before the countdown subscribes to it
+    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }))
+
+    expect(await screen.findByText('Portal 2')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(requests).toHaveLength(2)
+  })
+
+  it('shows the reset time and no retry on the daily-cap 503', async () => {
+    respondWithStatus(503, { 'Retry-After': String(12 * 60 * 60) })
+    const requests = trackGamesRequests()
+    renderWithAutoRetry()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Daily limit reached. New searches will be available tomorrow after 12:00 AM.',
+    )
+    expect(
+      screen.queryByRole('button', { name: /retry/i }),
+    ).not.toBeInTheDocument()
+    expect(requests).toHaveLength(1)
+  })
+})
+
 describe('Load more', () => {
   it('appends the next page, and is hidden on the last page', async () => {
     server.use(
@@ -333,7 +413,7 @@ describe('Load more', () => {
     await screen.findByText('Game 1')
 
     await user.click(loadMoreButton())
-    const loading = await screen.findByRole('button', { name: /Loading…/ })
+    const loading = await screen.findByRole('button', { name: 'Loading…' })
     expect(loading).toHaveAttribute('aria-disabled', 'true')
     await user.click(loading)
     gate.release()
@@ -350,7 +430,7 @@ describe('Load more', () => {
     await screen.findByText('Game 1')
 
     await user.click(loadMoreButton())
-    await screen.findByRole('button', { name: /Loading…/ })
+    await screen.findByRole('button', { name: 'Loading…' })
 
     expect(gamesRegion()).toHaveAttribute('aria-busy', 'false')
   })
@@ -386,7 +466,7 @@ describe('Load more', () => {
 
     // isFetchNextPageError stays true until the retry settles: the error must hide meanwhile
     expect(
-      await screen.findByRole('button', { name: /Loading…/ }),
+      await screen.findByRole('button', { name: 'Loading…' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
@@ -396,7 +476,29 @@ describe('Load more', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('offers no Retry when retrying can’t help', async () => {
+  it('keeps focus on the button when Retry turns into Loading…', async () => {
+    const gate = createGate()
+    let page2Requests = 0
+    mockPage2(async () => {
+      page2Requests++
+      if (page2Requests === 1) return new HttpResponse(null, { status: 500 })
+      return until(gate.released)()
+    })
+    const user = userEvent.setup()
+    renderPagedResults()
+    await screen.findByText('Game 1')
+    await user.click(loadMoreButton())
+
+    await user.click(await screen.findByRole('button', { name: 'Retry' }))
+
+    expect(
+      await screen.findByRole('button', { name: 'Loading…' }),
+    ).toHaveFocus()
+    gate.release()
+    await screen.findByText(LAST_GAME)
+  })
+
+  it('gives the reason and no Retry when retrying can’t help', async () => {
     mockPage2(() => Promise.resolve(new HttpResponse(null, { status: 404 })))
     const user = userEvent.setup()
     renderPagedResults()
@@ -405,10 +507,10 @@ describe('Load more', () => {
     await user.click(loadMoreButton())
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Couldn’t load more games.',
+      'Couldn’t load more games. We couldn’t find what you were looking for.',
     )
     expect(
-      screen.queryByRole('button', { name: 'Retry' }),
+      screen.queryByRole('button', { name: /retry/i }),
     ).not.toBeInTheDocument()
     expect(queryLoadMoreButton()).not.toBeInTheDocument()
     expect(gameItems()).toHaveLength(GAMES_PAGE_SIZE)

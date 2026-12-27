@@ -17,6 +17,6 @@ Every request asks for 24 games (`GAMES_PAGE_SIZE`, sent as `page_size`). RAWG f
 
 ## A next-Page error is shown inline
 
-A failed request for the next Page is the one exception to [0002](0002-single-error-location-on-the-games-page.md), which reports every failed request in the games results slot. The games already loaded are still valid, so replacing them with an error panel would lose them for nothing. The message is shown where the Load more button was: "Couldn’t load more games.", with Retry when retrying can help (`InlineError`, in a live region). The Pages already loaded stay on screen.
+A failed request for the next Page is the one exception to [0002](0002-single-error-location-on-the-games-page.md), which reports every failed request in the games results slot. The games already loaded are still valid, so replacing them with an error panel would lose them for nothing. The message is shown where the Load more button was: "Couldn’t load more games.", with Retry when retrying can help, or followed by the reason (`getErrorMessage`) when it can't, since nothing else on the page explains the failure (`LoadMoreFooter`, in a live region). The Pages already loaded stay on screen.
 
 This needs no special handling: a suspense query only throws to its error boundary when it has no data (see 0002), and an infinite query keeps its loaded Pages when fetching the next one fails. The grid shows the error when `isFetchNextPageError` is true, not whenever `error` is set, so a failure from a different fetch of the same query can't show up as a Load more error.

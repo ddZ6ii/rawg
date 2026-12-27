@@ -5,11 +5,11 @@ const gameItems = () =>
   within(screen.getByRole('list', { name: 'Games' })).getAllByRole('listitem')
 
 /** The Load more button under the games grid; throws when absent. */
-const loadMoreButton = () => screen.getByRole('button', { name: /Load more/ })
+const loadMoreButton = () => screen.getByRole('button', { name: 'Load more' })
 
 /** The Load more button under the games grid, or `null` when absent. */
 const queryLoadMoreButton = () =>
-  screen.queryByRole('button', { name: /Load more/ })
+  screen.queryByRole('button', { name: 'Load more' })
 
 /** The games grid's wrapper, whose `aria-busy` marks a pending Game query. */
 const gamesRegion = () =>

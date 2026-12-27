@@ -1,6 +1,7 @@
+import { delay } from 'msw'
 import { http, HttpResponse } from 'msw/http'
 import supertest from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createApp } from '../app.js'
 import { cache } from '../lib/cache.js'
@@ -174,6 +175,69 @@ describe('GET /games', () => {
     expect(response.status).toBe(503)
     expect(response.body).toStrictEqual({
       error: 'Upstream RAWG API request failed',
+    })
+  })
+
+  describe('RAWG call deadline', () => {
+    // Shrunk so the tests don't wait for the real deadline
+    function shrinkDeadline(ms: number) {
+      const timeout = AbortSignal.timeout.bind(AbortSignal)
+      return vi
+        .spyOn(AbortSignal, 'timeout')
+        .mockImplementation(() => timeout(ms))
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    it('answers 504 when RAWG does not respond in time', async () => {
+      const deadline = shrinkDeadline(20)
+      server.use(
+        http.get(RAWG_API_URLS.games, async () => {
+          await delay(200)
+          return HttpResponse.json(createRawgGamesResponse())
+        }),
+      )
+
+      const response = await supertest(createApp()).get('/games')
+
+      expect(response.status).toBe(504)
+      expect(response.body).toStrictEqual({
+        error: 'Upstream RAWG API request timed out',
+      })
+      expect(cache.size).toBe(0)
+      expect(deadline).toHaveBeenCalledExactlyOnceWith(10_000)
+    })
+
+    it('answers 504 when RAWG keeps sending data past the deadline', async () => {
+      shrinkDeadline(100)
+      const body = JSON.stringify(createRawgGamesResponse())
+      const chunkSize = Math.ceil(body.length / 20)
+      server.use(
+        http.get(RAWG_API_URLS.games, () => {
+          // 20 chunks, 20 ms apart: never idle for long, 400 ms in total
+          const stream = new ReadableStream<Uint8Array>({
+            async start(controller) {
+              for (let i = 0; i < body.length; i += chunkSize) {
+                controller.enqueue(
+                  new TextEncoder().encode(body.slice(i, i + chunkSize)),
+                )
+                await delay(20)
+              }
+              controller.close()
+            },
+          })
+          return new HttpResponse(stream, {
+            headers: { 'Content-Type': 'application/json' },
+          })
+        }),
+      )
+
+      const response = await supertest(createApp()).get('/games')
+
+      expect(response.status).toBe(504)
+      expect(cache.size).toBe(0)
     })
   })
 })

@@ -6,14 +6,16 @@ import {
   PaginatedResponseSchema,
 } from '@rawg/shared'
 
-import { createProxyHandler } from '../lib/proxy-handler.js'
+import { createProxyHandler, type ProxyDeps } from '../lib/proxy-handler.js'
 import { RAWG_API_ENDPOINTS } from '../lib/rawg-client.js'
 
-export const genresRouter: RouterType = Router().get(
-  '/genres',
-  createProxyHandler({
-    paramsSchema: GenresParamsSchema,
-    resultSchema: PaginatedResponseSchema(GenreSchema),
-    upstream: RAWG_API_ENDPOINTS.genres,
-  }),
-)
+export const createGenresRouter = (deps: ProxyDeps): RouterType =>
+  Router().get(
+    '/genres',
+    createProxyHandler({
+      ...deps,
+      paramsSchema: GenresParamsSchema,
+      resultSchema: PaginatedResponseSchema(GenreSchema),
+      upstream: RAWG_API_ENDPOINTS.genres,
+    }),
+  )
