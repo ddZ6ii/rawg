@@ -6,7 +6,6 @@ export {
   getErrorMessage,
   getTryAgain,
   shouldAutoRetry,
-  type TryAgain,
 } from './error'
 export { formatNumber } from './format-number'
 export { getCroppedImage } from './get-cropped-image'

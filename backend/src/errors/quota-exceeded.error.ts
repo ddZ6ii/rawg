@@ -2,8 +2,8 @@
 export class QuotaExceededError extends Error {
   readonly retryAfterSec: number
 
-  constructor(retryAfterSec: number, message = 'Daily RAWG call cap reached') {
-    super(message)
+  constructor(retryAfterSec: number) {
+    super('Daily RAWG call cap reached')
     this.name = 'QuotaExceededError'
     this.retryAfterSec = retryAfterSec
   }

@@ -84,7 +84,7 @@ function getErrorMessage(error: unknown): string {
 type TryAgain =
   { kind: 'now' } | { kind: 'after'; retryAt: number } | { kind: 'never' }
 
-/** Whether the user can retry from a Try again button, and from when. */
+/** Whether the user can retry from a Retry button, and from when. */
 function getTryAgain(error: unknown): TryAgain {
   if (error instanceof HttpError && error.retryAt !== undefined)
     // 429 clears in seconds; the daily cap lasts until UTC midnight
@@ -100,5 +100,4 @@ export {
   getErrorMessage,
   getTryAgain,
   shouldAutoRetry,
-  type TryAgain,
 }
