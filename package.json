@@ -34,7 +34,7 @@
     "@types/node": "^24.19.4",
     "commitizen": "^4.3.2",
     "concurrently": "^9.2.5",
-    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
     "cz-conventional-changelog": "^3.3.0",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.2.0",
