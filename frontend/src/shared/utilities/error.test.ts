@@ -6,7 +6,6 @@ import {
   getErrorKind,
   getErrorMessage,
   getTryAgain,
-  isRetryableError,
   shouldAutoRetry,
 } from './error'
 
@@ -34,33 +33,6 @@ describe('getErrorKind', () => {
     expect(getErrorKind(new Error('oops'))).toBe('unknown')
     expect(getErrorKind('oops')).toBe('unknown')
     expect(getErrorKind(undefined)).toBe('unknown')
-  })
-})
-
-describe('isRetryableError', () => {
-  it('returns false for ValidationError', () => {
-    expect(isRetryableError(createValidationError())).toBe(false)
-  })
-
-  it('returns true for HttpError with no status', () => {
-    expect(isRetryableError(createHttpError(undefined))).toBe(true)
-  })
-
-  it('returns true for HttpError with 5xx status', () => {
-    expect(isRetryableError(createHttpError(500))).toBe(true)
-    expect(isRetryableError(createHttpError(503))).toBe(true)
-    expect(isRetryableError(createHttpError(504))).toBe(true)
-  })
-
-  it('returns false for HttpError with 4xx status', () => {
-    expect(isRetryableError(createHttpError(400))).toBe(false)
-    expect(isRetryableError(createHttpError(404))).toBe(false)
-  })
-
-  it('returns false for unknown errors', () => {
-    expect(isRetryableError(new Error('oops'))).toBe(false)
-    expect(isRetryableError('oops')).toBe(false)
-    expect(isRetryableError(undefined)).toBe(false)
   })
 })
 

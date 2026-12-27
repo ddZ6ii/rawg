@@ -85,7 +85,7 @@ describe('SortMenu', () => {
     await user.pointer({ keys: '[TouchA]', target: trigger })
     await user.pointer({
       keys: '[TouchA]',
-      target: await screen.findByRole('menuitemradio', { name: /name/i }),
+      target: await screen.findByRole('menuitemradio', { name: 'Name' }),
     })
 
     await waitFor(() => {

@@ -42,9 +42,7 @@ describe('GamesResults', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Couldn’t load games',
     )
-    expect(
-      screen.getByRole('button', { name: 'Try again' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
   })
 
   it('shows an empty state when no game matches', async () => {

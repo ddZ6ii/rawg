@@ -1,6 +1,6 @@
 # Retry rules for failed requests
 
-A failed request raises two questions. Should TanStack Query send it again on its own (auto-retry: up to 3 more attempts, with its backoff)? Can the user send it again from the retry button (Try again on the games error panel, Retry on Load more, the inline errors and the platform select), and from when? One rule used to answer both (`isRetryableError`). The backend's rate limits made the answers differ: some errors mean "not before this time", and some cost a RAWG call on every attempt. `shouldAutoRetry` and `getTryAgain` (`shared/utilities/error.ts`) answer them separately, following the table below. Where the error is shown is decided in [0002](0002-single-error-location-on-the-games-page.md).
+A failed request raises two questions. Should TanStack Query send it again on its own (auto-retry: up to 3 more attempts, with its backoff)? Can the user send it again from the Retry button (games error panel, Load more, inline errors, platform select), and from when? One rule used to answer both (`isRetryableError`). The backend's rate limits made the answers differ: some errors mean "not before this time", and some cost a RAWG call on every attempt. `shouldAutoRetry` and `getTryAgain` (`shared/utilities/error.ts`) answer them separately, following the table below; the buttons read the second through `useTryAgain` (`shared/hooks`). Where the error is shown is decided in [0002](0002-single-error-location-on-the-games-page.md).
 
 ## Errors and what happens
 
@@ -25,7 +25,7 @@ Load more shows its own message ("Couldn’t load more games.", see [0003](0003-
 
 - **`Retry-After` wins over the status.** A response with `Retry-After` in seconds gets a `retryAt`, and is never auto-retried: an attempt before then gets the same error back. An HTTP-date or an invalid value counts as no header: the backend only sends seconds.
 - **`retryAt` is a time, not a delay** (epoch ms, set when the response arrives). The error stays in the query cache and can be rendered much later; a delay would restart on every render.
-- **429: the button waits.** The window ends within a minute. The button stays on screen, disabled and counting down to `retryAt`, so the user knows when it will work. An enabled button would fail again if pressed early.
+- **429: the button waits.** The window ends within a minute. The button stays on screen, disabled and counting down to `retryAt` ("Retry (30s)"), so the user knows when it will work. An enabled button would fail again if pressed early.
 - **Daily-cap 503: no button.** The cap lasts until UTC midnight, hours away, so a button would be useless all that time. The message gives the reset in the user's local time, since UTC midnight is rarely local midnight, with "today" or "tomorrow": the reset can fall on the same local day (7 PM in New York) or the next, and a bare time would leave that open. Game queries already cached still load: only a request that needs RAWG fails.
 - **Two 503s, told apart by `Retry-After` only.** The backend passes RAWG's status through but not its headers, so a RAWG 503 never has one.
 - **504: no auto-retry, but a button.** The backend already waited 10 s. Three auto-retries would keep the skeleton up for 40 s or more and spend up to 4 RAWG calls against the daily cap. The user decides whether to wait again.

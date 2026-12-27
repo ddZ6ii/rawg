@@ -12,13 +12,7 @@ import {
 } from '@/features/games/services'
 import type { GameQuery } from '@/features/games/types'
 import { toGamesParams } from '@/features/games/utilities'
-import {
-  Button,
-  ErrorIcon,
-  formatNumber,
-  isRetryableError,
-  Spinner,
-} from '@/shared'
+import { Button, ErrorIcon, formatNumber, Spinner, useTryAgain } from '@/shared'
 
 const selectShown = (
   data: InfiniteData<GamesPaginatedResponse, number>,
@@ -66,12 +60,15 @@ export function LoadMoreFooter({ gameQuery }: { gameQuery: GameQuery }) {
     }),
   )
 
+  const { isShown, secondsLeft } = useTryAgain(error)
+
+  const hasToWait = secondsLeft > 0
+  const hasError = isFetchNextPageError && !isFetchingNextPage
+  const canRetry = !hasError || isShown
+
   // cancelRefetch: false ignores clicks while any fetch of this query runs,
   // so a refetch can't race the next Page
   const loadMore = () => void fetchNextPage({ cancelRefetch: false })
-
-  const hasError = isFetchNextPageError && !isFetchingNextPage
-  const canRetry = !hasError || isRetryableError(error)
 
   return (
     <div className="mt-6 space-y-3 text-center">
@@ -92,18 +89,27 @@ export function LoadMoreFooter({ gameQuery }: { gameQuery: GameQuery }) {
           {canRetry && (
             <Button
               type="button"
-              aria-disabled={isFetching}
-              onClick={loadMore}
+              aria-disabled={isFetching || hasToWait}
+              onClick={hasToWait ? undefined : loadMore}
               className="mx-auto aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
             >
               {hasError ? (
                 <>
                   <RefreshCcw aria-hidden />
-                  Retry
+                  Retry{' '}
+                  {hasToWait && (
+                    <span className="tabular-nums">
+                      ({secondsLeft.toString()}s)
+                    </span>
+                  )}
                 </>
               ) : (
                 <>
-                  {isFetchingNextPage ? <Spinner /> : <PlusIcon aria-hidden />}
+                  {isFetchingNextPage ? (
+                    <Spinner aria-hidden />
+                  ) : (
+                    <PlusIcon aria-hidden />
+                  )}
                   {isFetchingNextPage ? 'Loading…' : 'Load more'}
                 </>
               )}

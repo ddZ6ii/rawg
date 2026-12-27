@@ -116,7 +116,7 @@ describe('GamesResults error and offline states', () => {
     server.use(
       http.get(API_PATHS.games, paginated([createGame({ name: 'Portal 2' })])),
     )
-    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
 
     expect(await screen.findByText('Portal 2')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -130,7 +130,7 @@ describe('GamesResults error and offline states', () => {
       'Something went wrong with that request.',
     )
     expect(
-      screen.queryByRole('button', { name: 'Try again' }),
+      screen.queryByRole('button', { name: 'Retry' }),
     ).not.toBeInTheDocument()
   })
 
@@ -333,7 +333,7 @@ describe('Load more', () => {
     await screen.findByText('Game 1')
 
     await user.click(loadMoreButton())
-    const loading = await screen.findByRole('button', { name: /Loading…/ })
+    const loading = await screen.findByRole('button', { name: 'Loading…' })
     expect(loading).toHaveAttribute('aria-disabled', 'true')
     await user.click(loading)
     gate.release()
@@ -350,7 +350,7 @@ describe('Load more', () => {
     await screen.findByText('Game 1')
 
     await user.click(loadMoreButton())
-    await screen.findByRole('button', { name: /Loading…/ })
+    await screen.findByRole('button', { name: 'Loading…' })
 
     expect(gamesRegion()).toHaveAttribute('aria-busy', 'false')
   })
@@ -386,7 +386,7 @@ describe('Load more', () => {
 
     // isFetchNextPageError stays true until the retry settles: the error must hide meanwhile
     expect(
-      await screen.findByRole('button', { name: /Loading…/ }),
+      await screen.findByRole('button', { name: 'Loading…' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 

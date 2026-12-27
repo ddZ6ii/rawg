@@ -1,7 +1,7 @@
 import { RefreshCcw } from 'lucide-react'
 
+import { useTryAgain } from '@/shared/hooks'
 import { cn } from '@/shared/lib'
-import { isRetryableError } from '@/shared/utilities'
 
 import { ErrorIcon } from './error-icon'
 import { Alert, AlertTitle, Button } from './ui'
@@ -27,6 +27,9 @@ export function InlineError({
   /** `link` for tight spaces such as the genres sidebar. */
   retryStyle?: 'button' | 'link'
 }) {
+  const { isShown: canRetry, secondsLeft } = useTryAgain(error)
+
+  const hasToWait = secondsLeft > 0
   const isLinkVariant = retryStyle === 'link'
 
   return (
@@ -37,19 +40,23 @@ export function InlineError({
         <AlertTitle className="col-start-1 line-clamp-none">
           Couldn’t load {resource}.
         </AlertTitle>
-        {isRetryableError(error) && (
+        {canRetry && (
           <Button
             type="button"
-            variant={isLinkVariant ? 'link' : 'default'}
-            onClick={onRetry}
             size="xs"
+            variant={isLinkVariant ? 'link' : 'default'}
+            aria-disabled={hasToWait}
+            onClick={hasToWait ? undefined : onRetry}
             className={cn(
-              'justify-self-start',
+              'justify-self-start aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
               isLinkVariant && '-ml-2 underline underline-offset-4',
             )}
           >
             {!isLinkVariant && <RefreshCcw aria-hidden />}
-            Retry
+            Retry{' '}
+            {hasToWait && (
+              <span className="tabular-nums">({secondsLeft.toString()}s)</span>
+            )}
           </Button>
         )}
       </div>

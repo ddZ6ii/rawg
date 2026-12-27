@@ -5,7 +5,6 @@ export {
   getErrorKind,
   getErrorMessage,
   getTryAgain,
-  isRetryableError,
   shouldAutoRetry,
   type TryAgain,
 } from './error'

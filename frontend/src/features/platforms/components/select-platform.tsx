@@ -20,8 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
   Spinner,
+  useTryAgain,
 } from '@/shared'
-import { isRetryableError } from '@/shared/utilities'
 
 const NO_SELECTION = {
   name: ALL_PLATFORMS_LABEL,
@@ -142,8 +142,10 @@ function SelectPlatformError({
 }) {
   const triggerId = useId()
   const reasonId = useId()
+  const { isShown: canRetry, secondsLeft } = useTryAgain(error)
 
-  const canRetry = isRetryableError(error)
+  const hasToWait = secondsLeft > 0
+  const countdown = hasToWait ? ` (${secondsLeft.toString()}s)` : ''
 
   return (
     <PlatformField htmlFor={triggerId}>
@@ -155,14 +157,23 @@ function SelectPlatformError({
         type="button"
         id={triggerId}
         disabled={!canRetry}
+        aria-disabled={hasToWait}
         aria-describedby={reasonId}
-        aria-label={canRetry ? 'Retry loading platforms' : undefined}
+        aria-label={
+          canRetry
+            ? `Retry loading platforms${countdown}`
+            : 'Platform unavailable'
+        }
         variant="outline"
-        className="h-10 min-w-48 justify-start"
-        onClick={canRetry ? onRetry : undefined}
+        className="h-10 min-w-48 justify-start aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+        onClick={canRetry && !hasToWait ? onRetry : undefined}
       >
         {canRetry ? <RefreshCcw aria-hidden /> : <ErrorIcon error={error} />}
-        {canRetry ? 'Retry loading' : 'Unavailable'}
+        {canRetry ? (
+          <span className="tabular-nums">Retry loading{countdown}</span>
+        ) : (
+          'Unavailable'
+        )}
         {canRetry && (
           <TriangleAlertIcon aria-hidden className="text-destructive ml-auto" />
         )}

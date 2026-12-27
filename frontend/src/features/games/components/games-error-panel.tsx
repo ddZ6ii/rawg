@@ -9,12 +9,13 @@ import {
   EmptyMedia,
   EmptyTitle,
   ErrorIcon,
+  useTryAgain,
 } from '@/shared'
-import { getErrorMessage, isRetryableError } from '@/shared/utilities'
+import { getErrorMessage } from '@/shared/utilities'
 
 /**
  * The games results slot when the games request fails: what failed, why, and
- * the ways out. "Try again" shows only when retrying can help; "Clear search
+ * the ways out. "Retry" shows only when retrying can help; "Clear search
  * and filters" only when `onClearFiltersAndSearch` is given.
  */
 export function GamesErrorPanel({
@@ -26,6 +27,9 @@ export function GamesErrorPanel({
   onRetry: () => void
   onClearFiltersAndSearch?: () => void
 }) {
+  const { isShown: canRetry, secondsLeft } = useTryAgain(error)
+
+  const hasToWait = secondsLeft > 0
   // The raw message, not `getErrorMessage`: that one hides it for plain errors
   const devMessage = error instanceof Error ? error.message : String(error)
 
@@ -47,10 +51,17 @@ export function GamesErrorPanel({
         </pre>
       )}
       <EmptyContent className="flex-row flex-wrap justify-center gap-2">
-        {isRetryableError(error) && (
-          <Button onClick={onRetry}>
+        {canRetry && (
+          <Button
+            aria-disabled={hasToWait}
+            onClick={hasToWait ? undefined : onRetry}
+            className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          >
             <RefreshCcw aria-hidden />
-            Try again
+            Retry{' '}
+            {hasToWait && (
+              <span className="tabular-nums">({secondsLeft.toString()}s)</span>
+            )}
           </Button>
         )}
         {onClearFiltersAndSearch && (

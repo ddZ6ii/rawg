@@ -1,0 +1,116 @@
+import { infiniteQueryOptions } from '@tanstack/react-query'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { GamesPaginatedResponse } from '@rawg/shared'
+
+import { createGamesInfiniteQueryOptions } from '@/features/games/services'
+import type { GameQuery } from '@/features/games/types'
+import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
+import {
+  advanceAsyncTimers,
+  advanceTimers,
+  createGame,
+  createHttpError,
+  RenderWithProvider,
+  toPaginatedResponse,
+} from '@/tests/utilities'
+
+import { LoadMoreFooter } from './load-more-footer'
+
+vi.mock('@/features/games/services', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/games/services')>()),
+  createGamesInfiniteQueryOptions: vi.fn(),
+}))
+
+const portal2 = createGame({ name: 'Portal 2' })
+const halfLife = createGame({ name: 'Half Life' })
+
+function mockGames() {
+  const queryFn = vi.fn<() => Promise<GamesPaginatedResponse>>()
+
+  vi.mocked(createGamesInfiniteQueryOptions).mockImplementation(
+    ({ select } = {}) =>
+      infiniteQueryOptions({
+        queryKey: ['games', 'test'],
+        queryFn,
+        initialPageParam: 1,
+        getNextPageParam: () => 2,
+        select,
+      }) as unknown as ReturnType<typeof createGamesInfiniteQueryOptions>,
+  )
+
+  return queryFn
+}
+
+function renderLoadMoreFooter(gameQuery: GameQuery) {
+  return render(<LoadMoreFooter gameQuery={gameQuery} />, {
+    wrapper: RenderWithProvider,
+  })
+}
+
+describe('LoadMoreFooter', () => {
+  const NOW = Date.UTC(2026, 11, 25, 12) // Dec 25, 12:00 UTC
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: NOW })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('shows a retry button with a 30s delay on a 429 with Retry-After', async () => {
+    const queryFn = mockGames()
+      .mockResolvedValueOnce(toPaginatedResponse([portal2]))
+      .mockRejectedValueOnce(createHttpError(429, { retryAfter: '30' }))
+      .mockResolvedValueOnce(toPaginatedResponse([halfLife]))
+
+    renderLoadMoreFooter(EMPTY_GAME_QUERY)
+    await advanceAsyncTimers()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
+    await advanceAsyncTimers()
+
+    expect(
+      screen.queryByRole('button', { name: 'Load more' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Retry (30s)' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(queryFn).toHaveBeenCalledTimes(2) // page 1 + failed page 2
+
+    advanceTimers(5_000)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry (25s)' }))
+    await advanceAsyncTimers()
+    expect(queryFn).toHaveBeenCalledTimes(2)
+
+    advanceTimers(25_000)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await advanceAsyncTimers()
+
+    expect(queryFn).toHaveBeenCalledTimes(3)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(/^Showing 2 of/)
+  })
+
+  it('does not show a retry button for a 503 with Retry-After (cap limit)', async () => {
+    mockGames()
+      .mockResolvedValueOnce(toPaginatedResponse([portal2]))
+      .mockRejectedValueOnce(createHttpError(503, { retryAfter: '43200' }))
+
+    renderLoadMoreFooter(EMPTY_GAME_QUERY)
+    await advanceAsyncTimers()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
+    await advanceAsyncTimers()
+
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /retry/i }),
+    ).not.toBeInTheDocument()
+  })
+})

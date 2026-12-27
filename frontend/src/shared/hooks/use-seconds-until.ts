@@ -39,6 +39,8 @@ export function useSecondsUntil(timestamp = 0): number {
     [timestamp],
   )
 
+  const getSnapshot = useCallback(() => secondsUntil(timestamp), [timestamp])
+
   // The snapshot reads the clock, so it can change between two reads; it's a number, so React only re-renders
-  return useSyncExternalStore(subscribe, () => secondsUntil(timestamp))
+  return useSyncExternalStore(subscribe, getSnapshot)
 }
