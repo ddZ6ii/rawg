@@ -64,9 +64,9 @@ describe('getErrorMessage', () => {
     )
   })
 
-  it('returns rate-limit message for 429', () => {
+  it('returns try-later message for 429 without Retry-After', () => {
     expect(getErrorMessage(createHttpError(429))).toBe(
-      'Too many requests. Please wait a moment and try again.',
+      'Too many requests. Please try again later.',
     )
   })
 

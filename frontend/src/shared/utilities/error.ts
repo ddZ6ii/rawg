@@ -69,8 +69,11 @@ function getErrorMessage(error: unknown): string {
     if (error.isDailyLimit && error.retryAt !== undefined)
       return `Daily limit reached. New searches will be available ${formatResetTime(error.retryAt)}.`
 
+    // Without a known wait there is no Retry button, so don't suggest a short one
     if (error.status === 429)
-      return 'Too many requests. Please wait a moment and try again.'
+      return error.retryAt === undefined
+        ? 'Too many requests. Please try again later.'
+        : 'Too many requests. Please wait a moment and try again.'
 
     if (error.status >= 500)
       return 'The server is having issues. Please try again shortly.'
