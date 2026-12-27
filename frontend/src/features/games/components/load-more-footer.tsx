@@ -13,7 +13,7 @@ import {
 import type { GameQuery } from '@/features/games/types'
 import { toGamesParams } from '@/features/games/utilities'
 import {
-  Button,
+  CountdownButton,
   ErrorIcon,
   formatNumber,
   getErrorMessage,
@@ -69,7 +69,6 @@ export function LoadMoreFooter({ gameQuery }: { gameQuery: GameQuery }) {
 
   const { isShown, secondsLeft } = useTryAgain(error)
 
-  const hasToWait = secondsLeft > 0
   const hasError = isFetchNextPageError && !isFetchingNextPage
   const canRetry = !hasError || isShown
 
@@ -98,21 +97,17 @@ export function LoadMoreFooter({ gameQuery }: { gameQuery: GameQuery }) {
           )}
 
           {canRetry && (
-            <Button
-              type="button"
-              aria-disabled={isFetching || hasToWait}
-              onClick={hasToWait ? undefined : loadMore}
-              className="mx-auto aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            // One element for every label, so it keeps focus when they change
+            <CountdownButton
+              secondsLeft={secondsLeft}
+              aria-disabled={isFetching}
+              onClick={loadMore}
+              className="mx-auto"
             >
               {hasError ? (
                 <>
                   <RefreshCcw aria-hidden />
-                  Retry{' '}
-                  {hasToWait && (
-                    <span className="tabular-nums">
-                      ({secondsLeft.toString()}s)
-                    </span>
-                  )}
+                  Retry
                 </>
               ) : (
                 <>
@@ -124,7 +119,7 @@ export function LoadMoreFooter({ gameQuery }: { gameQuery: GameQuery }) {
                   {isFetchingNextPage ? 'Loading…' : 'Load more'}
                 </>
               )}
-            </Button>
+            </CountdownButton>
           )}
         </div>
       )}

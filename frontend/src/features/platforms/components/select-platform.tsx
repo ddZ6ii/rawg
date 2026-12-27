@@ -8,7 +8,7 @@ import { paginatedPlatformsByName } from '@/features/platforms/data'
 import { createPlatformsQueryOptions } from '@/features/platforms/services'
 import { ALL_PLATFORMS_LABEL } from '@/features/platforms/utilities'
 import {
-  Button,
+  CountdownButton,
   ErrorIcon,
   Field,
   FieldLabel,
@@ -144,8 +144,8 @@ function SelectPlatformError({
   const reasonId = useId()
   const { isShown: canRetry, secondsLeft } = useTryAgain(error)
 
-  const hasToWait = secondsLeft > 0
-  const countdown = hasToWait ? ` (${secondsLeft.toString()}s)` : ''
+  // aria-label replaces the button's text, so it needs its own countdown
+  const countdown = secondsLeft > 0 ? ` (${secondsLeft.toString()}s)` : ''
 
   return (
     <PlatformField htmlFor={triggerId}>
@@ -153,11 +153,10 @@ function SelectPlatformError({
         Couldn’t load platforms.
       </span>
 
-      <Button
-        type="button"
+      <CountdownButton
+        secondsLeft={secondsLeft}
         id={triggerId}
         disabled={!canRetry}
-        aria-disabled={hasToWait}
         aria-describedby={reasonId}
         aria-label={
           canRetry
@@ -165,19 +164,19 @@ function SelectPlatformError({
             : 'Platform unavailable'
         }
         variant="outline"
-        className="h-10 min-w-48 justify-start aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-        onClick={canRetry && !hasToWait ? onRetry : undefined}
+        className="h-10 min-w-48 justify-start"
+        onClick={onRetry}
       >
         {canRetry ? <RefreshCcw aria-hidden /> : <ErrorIcon error={error} />}
-        {canRetry ? (
-          <span className="tabular-nums">Retry loading{countdown}</span>
-        ) : (
-          'Unavailable'
-        )}
+        {canRetry ? 'Retry loading' : 'Unavailable'}
         {canRetry && (
-          <TriangleAlertIcon aria-hidden className="text-destructive ml-auto" />
+          // order-last: the countdown is rendered after it
+          <TriangleAlertIcon
+            aria-hidden
+            className="text-destructive order-last ml-auto"
+          />
         )}
-      </Button>
+      </CountdownButton>
     </PlatformField>
   )
 }

@@ -476,6 +476,28 @@ describe('Load more', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  it('keeps focus on the button when Retry turns into Loading…', async () => {
+    const gate = createGate()
+    let page2Requests = 0
+    mockPage2(async () => {
+      page2Requests++
+      if (page2Requests === 1) return new HttpResponse(null, { status: 500 })
+      return until(gate.released)()
+    })
+    const user = userEvent.setup()
+    renderPagedResults()
+    await screen.findByText('Game 1')
+    await user.click(loadMoreButton())
+
+    await user.click(await screen.findByRole('button', { name: 'Retry' }))
+
+    expect(
+      await screen.findByRole('button', { name: 'Loading…' }),
+    ).toHaveFocus()
+    gate.release()
+    await screen.findByText(LAST_GAME)
+  })
+
   it('gives the reason and no Retry when retrying can’t help', async () => {
     mockPage2(() => Promise.resolve(new HttpResponse(null, { status: 404 })))
     const user = userEvent.setup()

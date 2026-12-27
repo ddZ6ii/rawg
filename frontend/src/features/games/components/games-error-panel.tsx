@@ -2,6 +2,7 @@ import { RefreshCcw, X } from 'lucide-react'
 
 import {
   Button,
+  CountdownButton,
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -29,7 +30,6 @@ export function GamesErrorPanel({
 }) {
   const { isShown: canRetry, secondsLeft } = useTryAgain(error)
 
-  const hasToWait = secondsLeft > 0
   // The raw message, not `getErrorMessage`: that one hides it for plain errors
   const devMessage = error instanceof Error ? error.message : String(error)
 
@@ -52,17 +52,10 @@ export function GamesErrorPanel({
       )}
       <EmptyContent className="flex-row flex-wrap justify-center gap-2">
         {canRetry && (
-          <Button
-            aria-disabled={hasToWait}
-            onClick={hasToWait ? undefined : onRetry}
-            className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-          >
+          <CountdownButton secondsLeft={secondsLeft} onClick={onRetry}>
             <RefreshCcw aria-hidden />
-            Retry{' '}
-            {hasToWait && (
-              <span className="tabular-nums">({secondsLeft.toString()}s)</span>
-            )}
-          </Button>
+            Retry
+          </CountdownButton>
         )}
         {onClearFiltersAndSearch && (
           <Button variant="outline" onClick={onClearFiltersAndSearch}>

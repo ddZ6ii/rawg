@@ -3,8 +3,9 @@ import { RefreshCcw } from 'lucide-react'
 import { useTryAgain } from '@/shared/hooks'
 import { cn } from '@/shared/lib'
 
+import { CountdownButton } from './countdown-button'
 import { ErrorIcon } from './error-icon'
-import { Alert, AlertTitle, Button } from './ui'
+import { Alert, AlertTitle } from './ui'
 
 /**
  * Compact warning alert for a small widget: "Couldn’t load {resource}." with a
@@ -29,7 +30,6 @@ export function InlineError({
 }) {
   const { isShown: canRetry, secondsLeft } = useTryAgain(error)
 
-  const hasToWait = secondsLeft > 0
   const isLinkVariant = retryStyle === 'link'
 
   return (
@@ -41,23 +41,19 @@ export function InlineError({
           Couldn’t load {resource}.
         </AlertTitle>
         {canRetry && (
-          <Button
-            type="button"
+          <CountdownButton
+            secondsLeft={secondsLeft}
             size="xs"
             variant={isLinkVariant ? 'link' : 'default'}
-            aria-disabled={hasToWait}
-            onClick={hasToWait ? undefined : onRetry}
+            onClick={onRetry}
             className={cn(
-              'justify-self-start aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+              'justify-self-start',
               isLinkVariant && '-ml-2 underline underline-offset-4',
             )}
           >
             {!isLinkVariant && <RefreshCcw aria-hidden />}
-            Retry{' '}
-            {hasToWait && (
-              <span className="tabular-nums">({secondsLeft.toString()}s)</span>
-            )}
-          </Button>
+            Retry
+          </CountdownButton>
         )}
       </div>
     </Alert>
