@@ -1,6 +1,6 @@
 type DailyQuotaOptions = {
-  limit: number
-  limitPerClient: number
+  appLimit: number
+  clientLimit: number
   now?: () => number
 }
 
@@ -25,8 +25,8 @@ function nextUtcMidnightAt(timestamp: number): number {
 }
 
 /**
- * Daily limits on outgoing calls: `limit` for the whole app and
- * `limitPerClient` for each client, both reset at UTC midnight. Create one per
+ * Daily limits on outgoing calls: `appLimit` for the whole app and
+ * `clientLimit` for each client, both reset at UTC midnight. Create one per
  * app and share it across routes. Call `tryConsume(clientKey)` right before
  * each upstream call (never for cache hits): it reserves the call, or returns
  * `ok: false` with the `scope` of the spent limit and `retryAfterSec` until the
@@ -34,8 +34,8 @@ function nextUtcMidnightAt(timestamp: number): number {
  * is injectable for tests.
  */
 function createDailyQuota({
-  limit,
-  limitPerClient,
+  appLimit,
+  clientLimit,
   now = Date.now,
 }: DailyQuotaOptions): DailyQuota {
   let count = 0
@@ -55,12 +55,12 @@ function createDailyQuota({
       const clientCount = countByClient.get(clientKey) ?? 0
       const retryAfterSec = Math.ceil((windowEnd - timestamp) / 1000)
 
-      if (clientCount >= limitPerClient)
+      if (clientCount >= clientLimit)
         return { ok: false, scope: 'client', retryAfterSec }
 
-      if (count >= limit) return { ok: false, scope: 'app', retryAfterSec }
+      if (count >= appLimit) return { ok: false, scope: 'app', retryAfterSec }
 
-      // Only allowed calls are recorded, so the map never outgrows `limit`
+      // Only allowed calls are recorded, so the map never outgrows `appLimit`
       countByClient.set(clientKey, clientCount + 1)
       count++
       return { ok: true }
