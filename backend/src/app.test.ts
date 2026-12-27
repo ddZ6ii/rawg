@@ -137,3 +137,93 @@ describe('daily RAWG call cap', () => {
     await supertest(testApp).get('/games?page=2').expect(200)
   })
 })
+
+describe('daily RAWG call limit per IP', () => {
+  const NOW = Date.UTC(2026, 0, 15, 23, 59, 30) // Jan 15, 23:59:30 UTC
+
+  /** An app where each client gets one RAWG call a day, behind two proxies. */
+  function createOneCallApp(options: Parameters<typeof createApp>[0] = {}) {
+    return createApp({
+      dailyCallCapPerIp: 1,
+      now: () => NOW,
+      trustProxyHops: 2,
+      ...options,
+    })
+  }
+
+  function getAs(
+    clientIp: string,
+    path: string,
+    testApp: ReturnType<typeof createApp>,
+  ) {
+    return supertest(testApp)
+      .get(path)
+      .set('X-Forwarded-For', forwardedFor(clientIp))
+  }
+
+  it('returns 429 with Retry-After until UTC midnight, and still serves other clients', async () => {
+    const testApp = createOneCallApp()
+
+    await getAs('10.0.0.1', '/games?page=1', testApp).expect(200)
+    const refused = await getAs('10.0.0.1', '/games?page=2', testApp)
+
+    expect(refused.status).toBe(429)
+    expect(refused.headers['retry-after']).toBe('30')
+    expect(refused.body).toStrictEqual({
+      error: 'Daily limit reached for this client, try again later',
+    })
+    await getAs('10.0.0.2', '/games?page=2', testApp).expect(200)
+  })
+
+  it('neither counts nor refuses cached responses', async () => {
+    const testApp = createOneCallApp()
+
+    await getAs('10.0.0.1', '/games?page=1', testApp).expect(200)
+
+    // Client 2 reads client 1's cached page, then still has its own call
+    await getAs('10.0.0.2', '/games?page=1', testApp).expect(200)
+    await getAs('10.0.0.2', '/games?page=2', testApp).expect(200)
+
+    // Client 1 has no call left, but the cache still answers
+    await getAs('10.0.0.1', '/games?page=2', testApp).expect(200)
+  })
+
+  it('shares one limit across all routes', async () => {
+    const testApp = createOneCallApp({ dailyCallCapPerIp: 2 })
+
+    await getAs('10.0.0.1', '/games', testApp).expect(200)
+    await getAs('10.0.0.1', '/genres', testApp).expect(200)
+    await getAs('10.0.0.1', '/platforms', testApp).expect(429)
+  })
+
+  it('does not count a refused call against the daily cap', async () => {
+    const testApp = createOneCallApp({ dailyCallCap: 2 })
+
+    await getAs('10.0.0.1', '/games?page=1', testApp).expect(200)
+    await getAs('10.0.0.1', '/games?page=2', testApp).expect(429)
+    await getAs('10.0.0.1', '/games?page=3', testApp).expect(429)
+
+    await getAs('10.0.0.2', '/games?page=2', testApp).expect(200)
+  })
+
+  it('shares one limit across an IPv6 /56 subnet', async () => {
+    const testApp = createOneCallApp()
+
+    await getAs('2001:db8:0:1::1', '/games?page=1', testApp).expect(200)
+
+    await getAs('2001:db8:0:2::1', '/games?page=2', testApp).expect(429)
+    await getAs('2001:db8:0:100::1', '/games?page=2', testApp).expect(200)
+  })
+
+  it('resets at UTC midnight', async () => {
+    let timestamp = NOW
+    const testApp = createOneCallApp({ now: () => timestamp })
+
+    await getAs('10.0.0.1', '/games?page=1', testApp).expect(200)
+    await getAs('10.0.0.1', '/games?page=2', testApp).expect(429)
+
+    timestamp = Date.UTC(2026, 0, 16) // Jan 16, 00:00 UTC
+
+    await getAs('10.0.0.1', '/games?page=2', testApp).expect(200)
+  })
+})

@@ -1,4 +1,5 @@
 import type { RequestHandler } from 'express'
+import { ipKeyGenerator } from 'express-rate-limit'
 import * as z from 'zod/mini'
 
 import { InvalidInputError } from '@rawg/shared'
@@ -30,10 +31,11 @@ type ProxyHandlerOptions = ProxyDeps & {
 /**
  * Builds an Express handler that proxies a GET to a RAWG endpoint: validates
  * the query, serves it from the cache when present, otherwise reserves a call
- * from `quota`, fetches `upstream`, parses the response, strips the API key
- * from `next`/`previous`, caches and returns it. Invalid queries throw
- * `InvalidInputError` (400); a spent quota throws `QuotaExceededError` (503).
- * Pass the app's single `quota` to every handler, so all routes share one cap.
+ * from `quota` for the client's IP, fetches `upstream`, parses the response,
+ * strips the API key from `next`/`previous`, caches and returns it. Invalid
+ * queries throw `InvalidInputError` (400); a spent quota throws
+ * `QuotaExceededError` (429 for the client's limit, 503 for the app's). Pass
+ * the app's single `quota` to every handler, so all routes share its limits.
  */
 function createProxyHandler(options: ProxyHandlerOptions): RequestHandler {
   return async (req, res) => {
@@ -52,9 +54,11 @@ function createProxyHandler(options: ProxyHandlerOptions): RequestHandler {
       return
     }
 
-    const result = options.quota.tryConsume()
+    // Same key as the per-minute limiter: IPv6 clients are grouped by subnet.
+    // `req.ip` is only undefined once the client has disconnected.
+    const result = options.quota.tryConsume(ipKeyGenerator(req.ip ?? ''))
     if (!result.ok) {
-      throw new QuotaExceededError(result.retryAfterSec)
+      throw new QuotaExceededError(result.scope, result.retryAfterSec)
     }
 
     const { data } = await rawgClient.get<unknown>(options.upstream, {

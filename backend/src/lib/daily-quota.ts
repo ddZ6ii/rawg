@@ -1,12 +1,17 @@
 type DailyQuotaOptions = {
   limit: number
+  limitPerClient: number
   now?: () => number
 }
 
-type ConsumeResult = { ok: true } | { ok: false; retryAfterSec: number }
+/** Whose limit is spent: one client's, or the whole app's. */
+type QuotaScope = 'client' | 'app'
+
+type ConsumeResult =
+  { ok: true } | { ok: false; scope: QuotaScope; retryAfterSec: number }
 
 type DailyQuota = {
-  tryConsume: () => ConsumeResult
+  tryConsume: (clientKey: string) => ConsumeResult
 }
 
 /** The next UTC midnight after `timestamp`, as epoch ms. */
@@ -20,39 +25,47 @@ function nextUtcMidnightAt(timestamp: number): number {
 }
 
 /**
- * Daily cap on outgoing calls: `limit` per UTC day, reset at UTC midnight.
- * Create one per app and share it across routes. Call `tryConsume()` right
- * before each upstream call (never for cache hits): it reserves the call, or
- * returns `ok: false` with `retryAfterSec` until the reset, for `Retry-After`.
- * `now` is injectable for tests.
+ * Daily limits on outgoing calls: `limit` for the whole app and
+ * `limitPerClient` for each client, both reset at UTC midnight. Create one per
+ * app and share it across routes. Call `tryConsume(clientKey)` right before
+ * each upstream call (never for cache hits): it reserves the call, or returns
+ * `ok: false` with the `scope` of the spent limit and `retryAfterSec` until the
+ * reset, for `Retry-After`. A refused call counts against neither limit. `now`
+ * is injectable for tests.
  */
 function createDailyQuota({
   limit,
+  limitPerClient,
   now = Date.now,
 }: DailyQuotaOptions): DailyQuota {
   let count = 0
   let windowEnd = 0
+  const countByClient = new Map<string, number>()
 
   return {
-    tryConsume() {
+    tryConsume(clientKey: string): ConsumeResult {
       const timestamp = now()
 
       if (timestamp >= windowEnd) {
         count = 0
+        countByClient.clear()
         windowEnd = nextUtcMidnightAt(timestamp)
       }
 
-      if (count >= limit) {
-        return {
-          ok: false,
-          retryAfterSec: Math.ceil((windowEnd - timestamp) / 1000),
-        }
-      }
+      const clientCount = countByClient.get(clientKey) ?? 0
+      const retryAfterSec = Math.ceil((windowEnd - timestamp) / 1000)
 
+      if (clientCount >= limitPerClient)
+        return { ok: false, scope: 'client', retryAfterSec }
+
+      if (count >= limit) return { ok: false, scope: 'app', retryAfterSec }
+
+      // Only allowed calls are recorded, so the map never outgrows `limit`
+      countByClient.set(clientKey, clientCount + 1)
       count++
       return { ok: true }
     },
   }
 }
 
-export { createDailyQuota, type DailyQuota }
+export { createDailyQuota, type DailyQuota, type QuotaScope }

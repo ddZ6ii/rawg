@@ -40,17 +40,18 @@ Runs three processes natively — `@rawg/shared` in watch mode (`tsc -b --watch`
 
 The backend reads these from `backend/.env` (`pnpm dev` and the local Docker smoke test) or from the server's environment (staging/production). A missing `RAWG_API_KEY`, or an invalid or blank value, stops the backend at startup with an error naming the variable.
 
-| Variable                    | Default    | Meaning                                                                                                                      |
-| --------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `RAWG_API_KEY`              | (required) | RAWG API key, kept server-side                                                                                               |
-| `PORT`                      | `3000`     | Port the backend listens on                                                                                                  |
-| `RATE_LIMIT_PER_IP_PER_MIN` | `60`       | Requests per client IP per minute; past it, `429` + `Retry-After`                                                            |
-| `RAWG_DAILY_CALL_CAP`       | `600`      | RAWG calls (cache misses) per UTC day, across all routes; past it, uncached queries get `503` + `Retry-After` until midnight |
-| `TRUST_PROXY_HOPS`          | `0`        | Number of proxies in front of the backend, used to find the real client IP for the per-IP limit                              |
+| Variable                     | Default    | Meaning                                                                                                                                                  |
+| ---------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RAWG_API_KEY`               | (required) | RAWG API key, kept server-side                                                                                                                           |
+| `PORT`                       | `3000`     | Port the backend listens on                                                                                                                              |
+| `RATE_LIMIT_PER_IP_PER_MIN`  | `60`       | Requests per client IP per minute; past it, `429` + `Retry-After`                                                                                        |
+| `RAWG_DAILY_CALL_CAP`        | `600`      | RAWG calls (cache misses) per UTC day, across all routes; past it, uncached queries get `503` + `Retry-After` until midnight                             |
+| `RAWG_DAILY_CALL_CAP_PER_IP` | `100`      | RAWG calls (cache misses) per client IP per UTC day, across all routes; past it, that client's uncached queries get `429` + `Retry-After` until midnight |
+| `TRUST_PROXY_HOPS`           | `0`        | Number of proxies in front of the backend, used to find the real client IP for the per-IP limits                                                         |
 
 `RAWG_DAILY_CALL_CAP=600` keeps a 31-day month (18,600 calls) under the RAWG free tier's 20,000 requests per month. The counters live in memory, so a restart resets them.
 
-`TRUST_PROXY_HOPS` must match the setup. Too low and every client shares one rate-limit bucket; too high and a client can pick its own IP with a forged `X-Forwarded-For`:
+`TRUST_PROXY_HOPS` must match the setup. Too low and every client shares one bucket, so the whole site gets a single client's limits; too high and a client can pick its own IP with a forged `X-Forwarded-For`:
 
 | Setup              | Path to the backend                | Value                            |
 | ------------------ | ---------------------------------- | -------------------------------- |

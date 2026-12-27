@@ -86,6 +86,28 @@ describe('getErrorMessage', () => {
     }
   })
 
+  it('returns daily-limit message for 429 with a Retry-After over a minute', () => {
+    const NOW = Date.UTC(2026, 11, 24, 9) // Dec 24, 09:00 UTC
+    try {
+      vi.useFakeTimers({ now: NOW })
+      expect(
+        getErrorMessage(
+          createHttpError(429, { retryAfter: String(15 * 60 * 60) }),
+        ),
+      ).toBe(
+        'Daily limit reached. New searches will be available tomorrow after 12:00 AM.',
+      )
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('returns rate-limit message for 429 with a Retry-After of a minute', () => {
+    expect(getErrorMessage(createHttpError(429, { retryAfter: '60' }))).toBe(
+      'Too many requests. Please wait a moment and try again.',
+    )
+  })
+
   it('says today when the reset falls on the same local day', () => {
     const NOW = Date.UTC(2026, 11, 24, 14) // 09:00 in New York
     try {
@@ -222,6 +244,30 @@ describe('getTryAgain', () => {
       expect(
         getTryAgain(createHttpError(429, { retryAfter: '30' })),
       ).toStrictEqual({ kind: 'after', retryAt: NOW + 30_000 })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('returns after retryAt for a 429 with a Retry-After of exactly a minute', () => {
+    expect(
+      getTryAgain(createHttpError(429, { retryAfter: '60' })),
+    ).toMatchObject({ kind: 'after' })
+  })
+
+  it('returns never for a 429 with a Retry-After over a minute (daily limit)', () => {
+    expect(
+      getTryAgain(createHttpError(429, { retryAfter: '61' })),
+    ).toStrictEqual({ kind: 'never' })
+  })
+
+  it('still returns never for a daily-limit 429 once less than a minute is left', () => {
+    try {
+      vi.useFakeTimers({ now: Date.UTC(2026, 11, 24, 23, 58) })
+      const error = createHttpError(429, { retryAfter: '120' })
+      vi.advanceTimersByTime(90_000)
+
+      expect(getTryAgain(error)).toStrictEqual({ kind: 'never' })
     } finally {
       vi.useRealTimers()
     }

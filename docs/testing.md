@@ -54,7 +54,7 @@ test ──supertest──► app on 127.0.0.1:<random port>   (MSW passes it th
 
 ### App tests
 
-Behaviour set up in `createApp` for every route, such as the per-IP rate limit, `trust proxy` and the daily RAWG call cap, is tested in `backend/src/app.test.ts`, the same way as route tests. Pass limits and settings as `createApp` options (`createApp({ perIpPerMin: 1, trustProxyHops: 2 })`), never through `process.env`. Each app has its own limiter store and daily quota, so tests don't share a bucket or a cap. To control the cap's clock, pass `now` (`let t = Date.UTC(…)`, `createApp({ dailyCallCap: 1, now: () => t })`) and move `t` to cross UTC midnight. supertest connects from `127.0.0.1`, which stands in for the nearest proxy: set `X-Forwarded-For` to the header that proxy would forward.
+Behaviour set up in `createApp` for every route, such as the per-IP rate limit, `trust proxy` and the daily RAWG call limits, is tested in `backend/src/app.test.ts`, the same way as route tests. Pass limits and settings as `createApp` options (`createApp({ perIpPerMin: 1, trustProxyHops: 2 })`), never through `process.env`. Each app has its own limiter store and daily quota, so tests don't share a bucket or a cap. To control the clock of the daily limits, pass `now` (`let t = Date.UTC(…)`, `createApp({ dailyCallCap: 1, now: () => t })`) and move `t` to cross UTC midnight. supertest connects from `127.0.0.1`, which stands in for the nearest proxy: set `X-Forwarded-For` to the header that proxy would forward.
 
 ### API mocks (MSW)
 
