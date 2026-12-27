@@ -476,7 +476,7 @@ describe('Load more', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('offers no Retry when retrying can’t help', async () => {
+  it('gives the reason and no Retry when retrying can’t help', async () => {
     mockPage2(() => Promise.resolve(new HttpResponse(null, { status: 404 })))
     const user = userEvent.setup()
     renderPagedResults()
@@ -485,10 +485,10 @@ describe('Load more', () => {
     await user.click(loadMoreButton())
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Couldn’t load more games.',
+      'Couldn’t load more games. We couldn’t find what you were looking for.',
     )
     expect(
-      screen.queryByRole('button', { name: 'Retry' }),
+      screen.queryByRole('button', { name: /retry/i }),
     ).not.toBeInTheDocument()
     expect(queryLoadMoreButton()).not.toBeInTheDocument()
     expect(gameItems()).toHaveLength(GAMES_PAGE_SIZE)

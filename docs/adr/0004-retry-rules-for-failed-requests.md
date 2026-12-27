@@ -19,7 +19,7 @@ A failed request raises two questions. Should TanStack Query send it again on it
 | 504                                      | RAWG doesn't answer within 10 s (`RAWG_TIMEOUT_MS`)                                                                                                | No         | Now                                | The server is having issues. Please try again shortly.                                                  |
 | Anything else                            | Not a request error (a render bug, for example)                                                                                                    | No         | None                               | An unexpected error occurred.                                                                           |
 
-Load more shows its own message ("Couldn’t load more games.", see [0003](0003-load-more-pagination.md#a-next-page-error-is-shown-inline)) but follows the same retry rules.
+Load more shows its own message ("Couldn’t load more games.", see [0003](0003-load-more-pagination.md#a-next-page-error-is-shown-inline)) but follows the same retry rules. Without a Retry button, it adds the message from the table: "Couldn’t load more games. Daily limit reached. …".
 
 ## Why
 

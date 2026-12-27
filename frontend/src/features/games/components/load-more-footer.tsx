@@ -12,7 +12,14 @@ import {
 } from '@/features/games/services'
 import type { GameQuery } from '@/features/games/types'
 import { toGamesParams } from '@/features/games/utilities'
-import { Button, ErrorIcon, formatNumber, Spinner, useTryAgain } from '@/shared'
+import {
+  Button,
+  ErrorIcon,
+  formatNumber,
+  getErrorMessage,
+  Spinner,
+  useTryAgain,
+} from '@/shared'
 
 const selectShown = (
   data: InfiniteData<GamesPaginatedResponse, number>,
@@ -82,7 +89,11 @@ export function LoadMoreFooter({ gameQuery }: { gameQuery: GameQuery }) {
               className="text-warning dark:text-warning-foreground mb-2 flex items-center gap-2 text-sm"
             >
               <ErrorIcon error={error} className="size-4 shrink-0" />
-              <span>Couldn’t load more games.</span>
+              <span>
+                Couldn’t load more games.
+                {/* Without Retry, the reason is all the user has to go on */}
+                {!canRetry && ` ${getErrorMessage(error)}`}
+              </span>
             </p>
           )}
 

@@ -79,6 +79,10 @@ describe('LoadMoreFooter', () => {
       'aria-disabled',
       'true',
     )
+    // The countdown says enough: no reason next to it
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /^Couldn’t load more games\.$/,
+    )
     expect(queryFn).toHaveBeenCalledTimes(2) // page 1 + failed page 2
 
     advanceTimers(5_000)
@@ -97,7 +101,7 @@ describe('LoadMoreFooter', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/^Showing 2 of/)
   })
 
-  it('does not show a retry button for a 503 with Retry-After (cap limit)', async () => {
+  it('shows the reset time and no retry button for a 503 with Retry-After (cap limit)', async () => {
     mockGames()
       .mockResolvedValueOnce(toPaginatedResponse([portal2]))
       .mockRejectedValueOnce(createHttpError(503, { retryAfter: '43200' }))
@@ -108,7 +112,9 @@ describe('LoadMoreFooter', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
     await advanceAsyncTimers()
 
-    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Couldn’t load more games. Daily limit reached. New searches will be available tomorrow after 12:00 AM.',
+    )
     expect(
       screen.queryByRole('button', { name: /retry/i }),
     ).not.toBeInTheDocument()
