@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   code-quality:
-    uses: ./.github/workflows/ci.yml
+    uses: $/.github/workflows/ci.yml
 
   release:
     needs: [code-quality]
@@ -32,7 +32,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup environment
-        uses: ./.github/actions/setup-environment
+        uses: $/.github/actions/setup-environment
 
       - name: Capture pre-release HEAD
         id: pre-release
@@ -46,7 +46,7 @@ jobs:
 
       - name: Detect whether a release was published
         id: get-release
-        uses: ./.github/actions/get-release-tag
+        uses: $/.github/actions/get-release-tag
         with:
           before-sha: ${{ steps.pre-release.outputs.sha }}
 
@@ -62,7 +62,7 @@ jobs:
           persist-credentials: false
 
       - name: Build and push frontend image to Docker Hub
-        uses: ./.github/actions/build-push-docker
+        uses: $/.github/actions/build-push-docker
         with:
           docker-username: ${{ vars.DOCKERHUB_USERNAME }}
           docker-repository: ${{ vars.DOCKERHUB_USERNAME }}/rawg
@@ -74,7 +74,7 @@ jobs:
           revision: ${{ needs.release.outputs.sha }}
 
       - name: Build and push backend image to Docker Hub
-        uses: ./.github/actions/build-push-docker
+        uses: $/.github/actions/build-push-docker
         with:
           docker-username: ${{ vars.DOCKERHUB_USERNAME }}
           docker-repository: ${{ vars.DOCKERHUB_USERNAME }}/rawg
