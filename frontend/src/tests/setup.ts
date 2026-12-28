@@ -44,10 +44,22 @@ Object.defineProperty(CSSStyleDeclaration.prototype, 'mozTransform', {
 
 // jsdom doesn't implement ResizeObserver — mock it so Radix UI components
 // (e.g. Select, Popover) don't throw when measuring content
-window.ResizeObserver = class ResizeObserver {
+window.ResizeObserver = class implements ResizeObserver {
   observe = vi.fn()
   unobserve = vi.fn()
   disconnect = vi.fn()
+}
+
+// jsdom doesn't implement IntersectionObserver — mock it so components using it don't throw
+window.IntersectionObserver = class implements IntersectionObserver {
+  root = null
+  rootMargin = ''
+  scrollMargin = ''
+  thresholds = []
+  observe = vi.fn()
+  unobserve = vi.fn()
+  disconnect = vi.fn()
+  takeRecords = vi.fn(() => [])
 }
 
 // ---------------------------------------------------------------------------
