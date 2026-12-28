@@ -29,7 +29,8 @@ const GameSchema = z.object({
     z.transform((v) => (v === '' ? null : v)),
   ),
   metacritic: z.nullable(z.number()),
-  parent_platforms: z.nullable(z.array(z.object({ platform: PlatformSchema }))),
+  // RAWG sometimes leaves this field out of a game
+  parent_platforms: z.nullish(z.array(z.object({ platform: PlatformSchema }))),
   rating_top: z.nullish(z.number()),
 })
 

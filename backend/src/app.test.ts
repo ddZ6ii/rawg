@@ -1,9 +1,13 @@
+import type { HttpResponseResolver } from 'msw'
+import { http, HttpResponse } from 'msw/http'
 import supertest from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createApp } from './app.js'
 import { RAWG_API_URLS } from './lib/rawg-client.js'
+import { server } from './tests/msw/server.js'
 import { countRequests } from './tests/utilities/count-requests.js'
+import { createRawgGamesResponse } from './tests/utilities/fixtures.js'
 
 // supertest connects from 127.0.0.1, which plays the nginx gateway. With 2
 // trusted hops the XFF header nginx forwards is "<client>, <caddy>": the
@@ -225,5 +229,85 @@ describe('daily RAWG call limit per IP', () => {
     timestamp = Date.UTC(2026, 0, 16) // Jan 16, 00:00 UTC
 
     await getAs('10.0.0.1', '/games?page=2', testApp).expect(200)
+  })
+})
+
+describe('error handling', () => {
+  /** Calls `/games` on a new app, with RAWG answering through `resolver`. */
+  function getGamesWhenRawg(resolver: HttpResponseResolver) {
+    server.use(http.get(RAWG_API_URLS.games, resolver))
+    return supertest(createApp()).get('/games')
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it.each([401, 404, 503])(
+    'relays a RAWG %i with a generic message',
+    async (status) => {
+      const response = await getGamesWhenRawg(() =>
+        HttpResponse.json(null, { status }),
+      )
+
+      expect(response.status).toBe(status)
+      expect(response.body).toStrictEqual({
+        error: 'Upstream RAWG API request failed',
+      })
+    },
+  )
+
+  it('answers 502 when RAWG is unreachable', async () => {
+    const response = await getGamesWhenRawg(() => HttpResponse.error())
+
+    expect(response.status).toBe(502)
+    expect(response.body).toStrictEqual({
+      error: 'Upstream RAWG API request failed',
+    })
+  })
+
+  it('answers 502 when the RAWG response fails validation', async () => {
+    const response = await getGamesWhenRawg(() =>
+      HttpResponse.json({ count: 'x' }),
+    )
+
+    expect(response.status).toBe(502)
+    expect(response.body).toStrictEqual({
+      error: 'Upstream RAWG API response failed validation',
+    })
+  })
+
+  it.each(['next', 'previous'])(
+    'answers 502 for a malformed %s URL',
+    async (field) => {
+      const response = await getGamesWhenRawg(() =>
+        HttpResponse.json(createRawgGamesResponse({ [field]: 'garbage' })),
+      )
+
+      expect(response.status).toBe(502)
+      expect(response.body).toStrictEqual({
+        error: 'Upstream RAWG API response failed validation',
+      })
+    },
+  )
+
+  it('logs an unknown error and answers 500 without its details', async () => {
+    const error = new Error('boom')
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined)
+    const testApp = createApp({
+      now: () => {
+        throw error
+      },
+    })
+
+    const response = await supertest(testApp).get('/games')
+
+    expect(response.status).toBe(500)
+    expect(response.body).toStrictEqual({
+      error: 'Internal server error',
+    })
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(error)
   })
 })
