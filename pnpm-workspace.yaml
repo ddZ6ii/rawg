@@ -8,6 +8,7 @@ packages:
 # and nothing is hoisted, but the version is set only here, so the packages
 # can't drift apart.
 catalog:
+  axios: ^1.23.0
   vitest: ^4.1.12
   '@vitest/coverage-v8': ^4.1.12
   msw: ^3.0.10
