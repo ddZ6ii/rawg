@@ -52,7 +52,7 @@ function createRawgGenresResponse(
       {
         id: 1,
         name: 'Genre',
-        image_background: null,
+        image_background: '',
         slug: 'genre',
       },
     ],

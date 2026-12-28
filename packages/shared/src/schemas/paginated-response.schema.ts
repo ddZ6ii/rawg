@@ -5,8 +5,8 @@ const PaginatedResponseSchema = <TSchema extends z.core.SomeType>(
 ) =>
   z.object({
     count: z.number(),
-    previous: z.nullable(z.string()),
-    next: z.nullable(z.string()),
+    previous: z.nullable(z.url()),
+    next: z.nullable(z.url()),
     results: z.array(resultSchema),
   })
 
