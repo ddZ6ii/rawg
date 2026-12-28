@@ -79,9 +79,9 @@ audit-actions:
         persist-credentials: false
 
     - name: Audit GitHub Actions security
-      uses: zizmorcore/zizmor-action@v0.6.2
+      uses: zizmorcore/zizmor-action@v0.9.2
       with:
-        version: 1.29.0 # pin the analyzer explicitly — the action's `version` input defaults to `latest`, which would let an upstream zizmor release silently turn a green branch red
+        version: 1.33.1 # pin the analyzer explicitly — the action's `version` input defaults to `latest`, which would let an upstream zizmor release silently turn a green branch red
         config: zizmor.yml
         advanced-security: false # output to CI logs only
         annotations: true # surface findings as PR annotations, not just raw job-log text
@@ -169,6 +169,10 @@ The inline comment is preferred over a per-finding `rules.artipacked.ignore: [re
 All `actions/checkout` steps that do not require subsequent `git push` / `git fetch` set `persist-credentials: false`. This prevents the GitHub token from being stored in `.git/config` after checkout, so no subsequent step (including third-party actions) can access it
 
 **Accepted exception:** the `sync-dev` job in `release.yml` omits this, since that job runs `git push` after rebasing `dev` onto `main` (see the `artipacked` exception above)
+
+### Self-repository references
+
+Workflows call this repo's own actions and reusable workflows with `uses: $/.github/...`, not `./.github/...`. `$/` resolves to this repo at the running commit, so a step that changes the workspace can't swap the code that runs. zizmor's `self-repository` rule (v1.30.0+) fails CI on `./`.
 
 ### Explicit permissions
 
