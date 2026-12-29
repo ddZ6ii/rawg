@@ -9,7 +9,7 @@ import { server } from '@/tests/msw/server'
 import {
   createGames,
   gameItems,
-  loadMoreButton,
+  mockIntersectionObserver,
   renderWithRouter,
   settle,
   trackGamesRequests,
@@ -39,15 +39,15 @@ function mockPagedGamesByGenre() {
 describe('/', () => {
   setupIndexRoute()
 
-  describe('load more', () => {
-    it('requests the next page on click, without changing the address', async () => {
+  describe('infinite scroll', () => {
+    it('requests the next page on scroll, without changing the address', async () => {
       mockPagedGamesByGenre()
+      const { setInRange } = mockIntersectionObserver()
       const requests = trackGamesRequests()
-      const user = userEvent.setup()
       const { router } = renderWithRouter('/')
       await screen.findByRole('heading', { name: 'Celeste 1' })
 
-      await user.click(loadMoreButton())
+      setInRange(true)
       await screen.findByRole('heading', { name: LAST_CELESTE })
       await settle()
 
@@ -58,9 +58,12 @@ describe('/', () => {
     it('starts again at the first page when the Game query changes', async () => {
       mockPagedGamesByGenre()
       const user = userEvent.setup()
+      const { setInRange } = mockIntersectionObserver()
       renderWithRouter('/')
       await screen.findByRole('heading', { name: 'Celeste 1' })
-      await user.click(loadMoreButton())
+
+      setInRange(true)
+      setInRange(false)
       await screen.findByRole('heading', { name: LAST_CELESTE })
       const requests = trackGamesRequests()
 
@@ -77,9 +80,12 @@ describe('/', () => {
     it('restores every loaded page from the cache on Back', async () => {
       mockPagedGamesByGenre()
       const user = userEvent.setup()
+      const { setInRange } = mockIntersectionObserver()
       const { router } = renderWithRouter('/')
+
       await screen.findByRole('heading', { name: 'Celeste 1' })
-      await user.click(loadMoreButton())
+      setInRange(true)
+      setInRange(false)
       await screen.findByRole('heading', { name: LAST_CELESTE })
       await user.click(genreButton('Action'))
       await screen.findByRole('heading', { name: 'Doom 1' })

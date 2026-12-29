@@ -3,7 +3,7 @@ import {
   useSuspenseInfiniteQuery,
 } from '@tanstack/react-query'
 import { RefreshCcw, WifiOff } from 'lucide-react'
-import { useRef } from 'react'
+import { type Ref, useRef } from 'react'
 
 import type { GamesPaginatedResponse } from '@rawg/shared'
 
@@ -31,14 +31,18 @@ const selectShown = (
 })
 
 function GamesShownCount({
+  ref,
   current,
   total,
 }: {
+  ref: Ref<HTMLParagraphElement>
   current: number
   total: number
 }) {
   return (
     <p
+      ref={ref}
+      tabIndex={-1}
       role="status"
       aria-atomic="true"
       className="text-muted-foreground text-center text-sm"
@@ -123,6 +127,7 @@ export function InfiniteScrollFooter({
   gameQuery: GameQuery
   isPending: boolean
 }) {
+  const countRef = useRef<HTMLParagraphElement>(null)
   const footerRef = useRef<HTMLDivElement>(null)
   const {
     data: { current, total },
@@ -144,6 +149,11 @@ export function InfiniteScrollFooter({
   // of this query runs, so a refetch can't race the next Page
   const loadMore = () => void fetchNextPage({ cancelRefetch: false })
 
+  const retry = () => {
+    countRef.current?.focus({ preventScroll: true })
+    loadMore()
+  }
+
   useOnIntersect(footerRef, {
     enabled: hasNextPage && !isFetching && !isFetchNextPageError && !isPending,
     onIntersect: loadMore,
@@ -152,13 +162,13 @@ export function InfiniteScrollFooter({
 
   return (
     <div ref={footerRef} className="mt-6 space-y-3 text-center">
-      <GamesShownCount current={current} total={total} />
+      <GamesShownCount ref={countRef} current={current} total={total} />
 
       <FooterStatus
         isPaused={isPaused}
         isLoading={isFetchingNextPage}
         error={isFetchNextPageError ? error : null}
-        onRetry={loadMore}
+        onRetry={retry}
       />
     </div>
   )
