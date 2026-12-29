@@ -29,7 +29,7 @@ A call is counted right before it is sent and never given back, even if it fails
 
 ## The daily per-IP limit
 
-Without it, one client at the per-minute limit could spend the whole daily cap in 10 minutes. At 100 calls a day, spending the 600 takes at least 6 addresses. It can't be much lower: each uncached filter change, "Load more" or pause while typing costs a call, and people behind one public address share the limit.
+Without it, one client at the per-minute limit could spend the whole daily cap in 10 minutes. At 100 calls a day, spending the 600 takes at least 6 addresses. It can't be much lower: each uncached filter change, Page loaded by scrolling or pause while typing costs a call, and people behind one public address share the limit. Scrolling spends calls faster than clicking a button would, so the next Page is requested only shortly before the end of the list (see [0003](0003-infinite-scroll-pagination.md)).
 
 - It is checked before the cap, in the same synchronous step (`createDailyQuota`). A refused call counts against neither limit.
 - Both per-IP limits identify a client the same way (`ipKeyGenerator` from `express-rate-limit`): by address in IPv4, by /56 subnet in IPv6, where one client can own many addresses.

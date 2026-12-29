@@ -1,6 +1,6 @@
 # Retry rules for failed requests
 
-A failed request raises two questions. Should TanStack Query send it again on its own (auto-retry: up to 3 more attempts, with its backoff)? Can the user send it again from the Retry button (games error panel, Load more, inline errors, platform select), and from when? One rule used to answer both (`isRetryableError`). The backend's rate limits ([0005](0005-rate-limiting.md)) made the answers differ: some errors mean "not before this time", and some cost a RAWG call on every attempt. `shouldAutoRetry` and `getTryAgain` (`shared/utilities/error.ts`) answer them separately, following the table below; the buttons read the second through `useTryAgain` (`shared/hooks`). Where the error is shown is decided in [0002](0002-single-error-location-on-the-games-page.md).
+A failed request raises two questions. Should TanStack Query send it again on its own (auto-retry: up to 3 more attempts, with its backoff)? Can the user send it again from the Retry button (games error panel, infinite scroll footer, inline errors, platform select), and from when? One rule used to answer both (`isRetryableError`). The backend's rate limits ([0005](0005-rate-limiting.md)) made the answers differ: some errors mean "not before this time", and some cost a RAWG call on every attempt. `shouldAutoRetry` and `getTryAgain` (`shared/utilities/error.ts`) answer them separately, following the table below; the buttons read the second through `useTryAgain` (`shared/hooks`). Where the error is shown is decided in [0002](0002-single-error-location-on-the-games-page.md).
 
 ## Errors and what happens
 
@@ -21,9 +21,9 @@ A failed request raises two questions. Should TanStack Query send it again on it
 | 504                                                   | RAWG's full answer takes over 10 s (`RAWG_TIMEOUT_MS`)                                                                                                     | No         | Now                                | The server is having issues. Please try again shortly.                                                  |
 | Anything else                                         | Not a request error (a render bug, for example)                                                                                                            | No         | None                               | An unexpected error occurred.                                                                           |
 
-Load more shows its own message ("Couldn’t load more games.", see [0003](0003-load-more-pagination.md#a-next-page-error-is-shown-inline)) but follows the same retry rules. Without a Retry button, it adds the message from the table: "Couldn’t load more games. Daily limit reached. …".
+The infinite scroll footer shows its own message ("Couldn’t load more games.", see [0003](0003-infinite-scroll-pagination.md#a-next-page-error-is-shown-inline)) but follows the same retry rules. Without a Retry button, it adds the message from the table: "Couldn’t load more games. Daily limit reached. …".
 
-Inline errors ("Couldn’t load {resource}.") and the platform select ("Unavailable") follow the retry rules too, but never show the message from the table, so a daily limit there hides Retry without giving the reset time. Both are small, secondary controls; the games error panel and Load more give the reset time.
+Inline errors ("Couldn’t load {resource}.") and the platform select ("Unavailable") follow the retry rules too, but never show the message from the table, so a daily limit there hides Retry without giving the reset time. Both are small, secondary controls; the games error panel and the infinite scroll footer give the reset time.
 
 ## Why
 
