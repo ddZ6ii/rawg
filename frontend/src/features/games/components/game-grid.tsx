@@ -11,7 +11,7 @@ import { GAMES_PAGE_SIZE, toGamesParams } from '@/features/games/utilities'
 import { cn } from '@/shared'
 
 import { GameCard, GameCardSkeleton } from './game-card'
-import { LoadMoreFooter } from './load-more-footer'
+import { InfiniteScrollFooter } from './infinite-scroll-footer'
 
 const selectGames = (
   data: InfiniteData<GamesPaginatedResponse, number>,
@@ -59,7 +59,7 @@ function GameGrid({
             ))}
           </GameGridContainer>
 
-          <LoadMoreFooter gameQuery={gameQuery} />
+          <InfiniteScrollFooter gameQuery={gameQuery} isPending={isPending} />
         </>
       )}
     </div>
