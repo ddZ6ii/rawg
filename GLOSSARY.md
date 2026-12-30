@@ -23,7 +23,7 @@ A run of typing in the search box that the browser history records as a single e
 _Avoid_: Search session
 
 **Page**:
-A batch of the games listed for a **Game query**, always the same size; "Load more" adds the next one below the games already shown. Not part of the **Game query**: reloading or sharing a view starts again at the first Page.
+A batch of the games listed for a **Game query**, always the same size; scrolling near the end of the list adds the next one below the games already shown. Not part of the **Game query**: reloading or sharing a view starts again at the first Page.
 _Avoid_: Batch, chunk, offset
 
 **Sort order**:

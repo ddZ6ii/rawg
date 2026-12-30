@@ -5,18 +5,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GamesPaginatedResponse } from '@rawg/shared'
 
 import { createGamesInfiniteQueryOptions } from '@/features/games/services'
-import type { GameQuery } from '@/features/games/types'
 import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import {
   advanceAsyncTimers,
   advanceTimers,
   createGame,
   createHttpError,
+  mockIntersectionObserver,
   RenderWithProvider,
   toPaginatedResponse,
 } from '@/tests/utilities'
 
-import { LoadMoreFooter } from './load-more-footer'
+import { InfiniteScrollFooter } from './infinite-scroll-footer'
 
 vi.mock('@/features/games/services', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/games/services')>()),
@@ -43,13 +43,18 @@ function mockGames() {
   return queryFn
 }
 
-function renderLoadMoreFooter(gameQuery: GameQuery) {
-  return render(<LoadMoreFooter gameQuery={gameQuery} />, {
-    wrapper: RenderWithProvider,
-  })
+function setup() {
+  const { setInRange } = mockIntersectionObserver()
+  const view = render(
+    <InfiniteScrollFooter gameQuery={EMPTY_GAME_QUERY} isPending={false} />,
+    {
+      wrapper: RenderWithProvider,
+    },
+  )
+  return { ...view, setInRange }
 }
 
-describe('LoadMoreFooter', () => {
+describe('InfiniteScrollFooter', () => {
   const NOW = Date.UTC(2026, 11, 25, 12) // Dec 25, 12:00 UTC
 
   beforeEach(() => {
@@ -60,21 +65,30 @@ describe('LoadMoreFooter', () => {
     vi.useRealTimers()
   })
 
+  it('observes the footer from 600px before the end of the grid', async () => {
+    mockGames().mockResolvedValueOnce(toPaginatedResponse([portal2]))
+
+    setup()
+    await advanceAsyncTimers()
+
+    expect(window.IntersectionObserver).toHaveBeenCalledWith(
+      expect.any(Function),
+      { rootMargin: '0px 0px 600px 0px' },
+    )
+  })
+
   it('shows a retry button with a 30s delay on a 429 with Retry-After', async () => {
     const queryFn = mockGames()
       .mockResolvedValueOnce(toPaginatedResponse([portal2]))
       .mockRejectedValueOnce(createHttpError(429, { retryAfter: '30' }))
       .mockResolvedValueOnce(toPaginatedResponse([halfLife]))
 
-    renderLoadMoreFooter(EMPTY_GAME_QUERY)
+    const { setInRange } = setup()
     await advanceAsyncTimers()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
+    setInRange(true)
     await advanceAsyncTimers()
 
-    expect(
-      screen.queryByRole('button', { name: 'Load more' }),
-    ).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Retry (30s)' })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -93,6 +107,7 @@ describe('LoadMoreFooter', () => {
 
     advanceTimers(25_000)
 
+    setInRange(false)
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     await advanceAsyncTimers()
 
@@ -106,10 +121,10 @@ describe('LoadMoreFooter', () => {
       .mockResolvedValueOnce(toPaginatedResponse([portal2]))
       .mockRejectedValueOnce(createHttpError(503, { retryAfter: '43200' }))
 
-    renderLoadMoreFooter(EMPTY_GAME_QUERY)
+    const { setInRange } = setup()
     await advanceAsyncTimers()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
+    setInRange(true)
     await advanceAsyncTimers()
 
     expect(screen.getByRole('alert')).toHaveTextContent(
