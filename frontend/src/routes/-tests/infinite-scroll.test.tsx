@@ -11,6 +11,7 @@ import {
   gameItems,
   mockIntersectionObserver,
   renderWithRouter,
+  requestedPages,
   settle,
   trackGamesRequests,
 } from '@/tests/utilities'
@@ -51,7 +52,7 @@ describe('/', () => {
       await screen.findByRole('heading', { name: LAST_CELESTE })
       await settle()
 
-      expect(requests.map((params) => params.get('page'))).toEqual(['1', '2'])
+      expect(requestedPages(requests)).toEqual(['1', '2'])
       expect(router.state.location.href).toBe('/')
     })
 

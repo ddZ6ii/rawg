@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GamesPaginatedResponse } from '@rawg/shared'
 
 import { createGamesInfiniteQueryOptions } from '@/features/games/services'
-import type { GameQuery } from '@/features/games/types'
 import { EMPTY_GAME_QUERY } from '@/features/games/utilities'
 import {
   advanceAsyncTimers,
@@ -44,10 +43,10 @@ function mockGames() {
   return queryFn
 }
 
-function setup(gameQuery: GameQuery, isPending = false) {
+function setup() {
   const { setInRange } = mockIntersectionObserver()
   const view = render(
-    <InfiniteScrollFooter gameQuery={gameQuery} isPending={isPending} />,
+    <InfiniteScrollFooter gameQuery={EMPTY_GAME_QUERY} isPending={false} />,
     {
       wrapper: RenderWithProvider,
     },
@@ -66,13 +65,25 @@ describe('InfiniteScrollFooter', () => {
     vi.useRealTimers()
   })
 
+  it('observes the footer from 600px before the end of the grid', async () => {
+    mockGames().mockResolvedValueOnce(toPaginatedResponse([portal2]))
+
+    setup()
+    await advanceAsyncTimers()
+
+    expect(window.IntersectionObserver).toHaveBeenCalledWith(
+      expect.any(Function),
+      { rootMargin: '0px 0px 600px 0px' },
+    )
+  })
+
   it('shows a retry button with a 30s delay on a 429 with Retry-After', async () => {
     const queryFn = mockGames()
       .mockResolvedValueOnce(toPaginatedResponse([portal2]))
       .mockRejectedValueOnce(createHttpError(429, { retryAfter: '30' }))
       .mockResolvedValueOnce(toPaginatedResponse([halfLife]))
 
-    const { setInRange } = setup(EMPTY_GAME_QUERY)
+    const { setInRange } = setup()
     await advanceAsyncTimers()
 
     setInRange(true)
@@ -110,7 +121,7 @@ describe('InfiniteScrollFooter', () => {
       .mockResolvedValueOnce(toPaginatedResponse([portal2]))
       .mockRejectedValueOnce(createHttpError(503, { retryAfter: '43200' }))
 
-    const { setInRange } = setup(EMPTY_GAME_QUERY)
+    const { setInRange } = setup()
     await advanceAsyncTimers()
 
     setInRange(true)

@@ -28,6 +28,7 @@ import {
   gamesRegion,
   mockIntersectionObserver,
   RenderWithProvider,
+  requestedPages,
   settle,
   silenceConsoleErrors,
   trackGamesRequests,
@@ -376,7 +377,7 @@ describe('Infinite scroll', () => {
 
     await settle()
 
-    expect(requests.map((params) => params.get('page'))).toEqual(['1'])
+    expect(requestedPages(requests)).toEqual(['1'])
   })
 
   it('appends the next page when the footer comes into range', async () => {
@@ -404,7 +405,7 @@ describe('Infinite scroll', () => {
     setInRange(true)
     await settle()
 
-    expect(requests.map((params) => params.get('page'))).toEqual(['1'])
+    expect(requestedPages(requests)).toEqual(['1'])
   })
 
   it('keeps the results count, and updates how many are shown', async () => {
@@ -452,7 +453,7 @@ describe('Infinite scroll', () => {
     gate.release()
 
     await screen.findByText(LAST_GAME)
-    expect(requests.map((params) => params.get('page'))).toEqual(['1', '2'])
+    expect(requestedPages(requests)).toEqual(['1', '2'])
   })
 
   it('leaves the games undimmed while the next page loads', async () => {
@@ -540,11 +541,7 @@ describe('Infinite scroll', () => {
 
     expect(await screen.findByText(`Game ${String(count)}`)).toBeInTheDocument()
     await settle()
-    expect(requests.map((params) => params.get('page'))).toEqual([
-      '1',
-      '2',
-      '3',
-    ])
+    expect(requestedPages(requests)).toEqual(['1', '2', '3'])
   })
 
   it('requests nothing after an error while the footer stays in range', async () => {
@@ -560,7 +557,7 @@ describe('Infinite scroll', () => {
     await screen.findByRole('alert')
     await settle(150)
 
-    expect(requests.map((params) => params.get('page'))).toEqual(['1', '2'])
+    expect(requestedPages(requests)).toEqual(['1', '2'])
   })
 
   it('requests nothing while a new Game query loads', async () => {
@@ -574,7 +571,7 @@ describe('Infinite scroll', () => {
     setInRange(true)
     await settle()
 
-    expect(requests.map((params) => params.get('page'))).toEqual(['1'])
+    expect(requestedPages(requests)).toEqual(['1'])
   })
 
   it('says the next page is waiting while offline, then loads it once back online', async () => {
@@ -593,12 +590,47 @@ describe('Infinite scroll', () => {
         'You’re offline. More games will load when you’re back online.',
       ),
     ).toBeInTheDocument()
-    expect(requests.map((params) => params.get('page'))).toEqual(['1'])
+    expect(requestedPages(requests)).toEqual(['1'])
 
     setOnline(true)
 
     expect(await screen.findByText(LAST_GAME)).toBeInTheDocument()
-    expect(requests.map((params) => params.get('page'))).toEqual(['1', '2'])
+    expect(requestedPages(requests)).toEqual(['1', '2'])
+  })
+
+  it('says the next page is waiting when retried offline, instead of the earlier error', async () => {
+    let page2Requests = 0
+    mockPage2(() => {
+      page2Requests++
+      return Promise.resolve(
+        page2Requests === 1
+          ? new HttpResponse(null, { status: 500 })
+          : undefined,
+      )
+    })
+    const user = userEvent.setup()
+    const requests = trackGamesRequests()
+    const { setInRange } = renderPagedResults()
+    await screen.findByText('Game 1')
+    setInRange(true)
+    const retryButton = await screen.findByRole('button', { name: 'Retry' })
+
+    setOnline(false)
+    await user.click(retryButton)
+
+    // The error stays set until the retry settles: the offline message must win
+    expect(
+      await screen.findByText(
+        'You’re offline. More games will load when you’re back online.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(requestedPages(requests)).toEqual(['1', '2'])
+
+    setOnline(true)
+
+    expect(await screen.findByText(LAST_GAME)).toBeInTheDocument()
+    expect(requestedPages(requests)).toEqual(['1', '2', '2'])
   })
 
   it('moves focus to the count on Retry', async () => {
