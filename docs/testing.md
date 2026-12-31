@@ -2,6 +2,22 @@
 
 Vitest in `frontend` and `backend` (`@rawg/shared` has no tests of its own: the backend tests cover its schemas); the frontend runs in jsdom, the backend in Node. Tests sit next to the code as `*.test.ts(x)`. Build `@rawg/shared` before running them (`pnpm --filter @rawg/shared run build`).
 
+## Coverage
+
+`pnpm run test:coverage` at the root builds `@rawg/shared`, then measures the backend and the frontend one at a time, so they don't compete for CPU. Each package prints a summary and writes a report to its `coverage/` folder (ignored by Git).
+
+The scope is fixed by `test.coverage` in `frontend/vite.config.ts` and `backend/vitest.config.ts`, so results stay comparable over time:
+
+|          | Included            | Excluded                                                                                                                |
+| -------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Frontend | `src/**/*.{ts,tsx}` | tests, `src/tests/`, `src/routes/-tests/`, `src/shared/components/ui/` (shadcn), `src/routeTree.gen.ts`, `src/main.tsx` |
+| Backend  | `src/**/*.ts`       | tests, `src/tests/`, `src/index.ts`                                                                                     |
+
+- A source file that no test imports shows up at 0%. Without `include`, Vitest would leave it out of the report.
+- `main.tsx` and `index.ts` only start the app.
+- `@rawg/shared` is not measured: both apps import its compiled `dist/`.
+- There is no threshold: coverage is reported, not a target. It is not part of `pnpm run check` or CI.
+
 ## Frontend
 
 ### Test helpers
