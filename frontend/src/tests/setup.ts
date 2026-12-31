@@ -66,14 +66,14 @@ window.IntersectionObserver = class implements IntersectionObserver {
 // API mocking (MSW)
 // ---------------------------------------------------------------------------
 
-// MSW's 'error' strategy only errors the request, and the app catches failed
+// Throwing in `onUnhandledFrame` blocks the request, but the app catches failed
 // requests (query error state, error boundaries), so the test would still
-// pass. Record each unhandled request and fail the test in afterEach instead.
+// pass. Record each unhandled request and fail the test in `afterEach` instead.
 // A request can fire after its test ended (e.g. a late refetch) and then fails
 // the next test, so each record names the test that was running when it fired.
 const unhandledRequests: Promise<string>[] = []
 
-// Throw if any unhandled request was recorded since the last check.
+/** Throws if any unhandled request was recorded since the last check. */
 async function assertNoUnhandledRequests() {
   const messages = await Promise.all(unhandledRequests.splice(0))
   if (messages.length > 0) {
@@ -95,6 +95,8 @@ beforeAll(() => {
           .then((message) => `${message}\n  (fired during: ${testName})`),
       )
       defaults.error()
+      // `defaults.error()` only prints: without a throw, MSW lets the request through
+      throw new Error('Blocked: no MSW handler for this request')
     },
   })
 })

@@ -7,9 +7,13 @@ import { server } from './msw/server.js'
 // API mocking (MSW)
 // ---------------------------------------------------------------------------
 
-// An unhandled RAWG request errors, and errorHandler turns that into a 5xx, so
-// a test expecting an error status would still pass. Record each unhandled
-// request and fail the test in afterEach instead, naming the test it fired in.
+// Throwing in `onUnhandledFrame` blocks unhandled RAWG requests, but the app
+// catches failed requests (`errorHandler`) and turns them into a 5xx, so a test
+// expecting an error status would still pass. Record each unhandled request and
+// fail the test in `afterEach` instead.
+// A request can fire after its test ended (e.g. one the test didn't await) and
+// then fails the next test, so each record names the test that was running when
+// it fired.
 const unhandledRequests: Promise<string>[] = []
 
 /** Throws if any unhandled request was recorded since the last check. */
@@ -34,6 +38,8 @@ beforeAll(() => {
           .then((message) => `${message}\n  (fired during: ${testName})`),
       )
       defaults.error()
+      // `defaults.error()` only prints: without a throw, MSW lets the request through
+      throw new Error('Blocked: no MSW handler for this request')
     },
   })
 })
