@@ -55,5 +55,17 @@ export default defineConfig({
       TZ: 'UTC',
       LC_ALL: 'en_US.UTF-8',
     },
+    // Without include, a file no test imports is left out instead of showing at 0%
+    coverage: {
+      include: ['src/**/*.{ts,tsx}'],
+      // main.tsx only starts the app; the Playwright tests will run it
+      exclude: [
+        'src/tests/**',
+        'src/routes/-tests',
+        'src/shared/components/ui/',
+        'src/routeTree.gen.ts',
+        'src/main.tsx',
+      ],
+    },
   },
 })

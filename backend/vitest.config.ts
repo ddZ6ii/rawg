@@ -9,5 +9,11 @@ export default defineConfig({
     exclude: ['**/node_modules/**', '**/dist/**'],
     env: { RAWG_API_KEY: 'test-key' },
     setupFiles: './src/tests/setup.ts',
+    // Without include, a file no test imports is left out instead of showing at 0%
+    coverage: {
+      include: ['src/**/*.ts'],
+      // index.ts only starts the app; the Playwright tests will run it
+      exclude: ['src/tests/**', 'src/index.ts'],
+    },
   },
 })
