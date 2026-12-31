@@ -12,6 +12,8 @@ catalog:
   vitest: ^4.1.12
   '@vitest/coverage-v8': ^4.1.12
   msw: ^3.0.10
+  '@stryker-mutator/core': ^10.3.0
+  '@stryker-mutator/vitest-runner': ^10.3.0
 
 # Mitigate supply chain attacks
 minimumReleaseAge: '4320' # 3 days (in minutes)

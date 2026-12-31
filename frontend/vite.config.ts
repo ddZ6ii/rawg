@@ -1,9 +1,9 @@
-/// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { defineConfig } from 'vite'
+import { configDefaults } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -45,6 +45,8 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    // An interrupted Stryker run leaves copies of the tests behind
+    exclude: [...configDefaults.exclude, '**/.stryker-tmp/**'],
     environment: 'jsdom',
     setupFiles: './src/tests/setup.ts',
     // Node ≥25 ships a global localStorage that replaces jsdom's (undefined without --localstorage-file)

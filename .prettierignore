@@ -1,9 +1,12 @@
+coverage
 dist
 node_modules
 public/*
 !public/styles
 !public/scripts
+reports
 screenshots
+.stryker-tmp
 .vscode
 pnpm-lock.yaml
 CHANGELOG.md

@@ -6,7 +6,8 @@ export default defineConfig({
     // Explicit, rather than relying on vitest's default excludes — the
     // compiled `tsc -b` output previously leaked a duplicate `dist/**`
     // copy of every test file into the discovered set.
-    exclude: ['**/node_modules/**', '**/dist/**'],
+    // An interrupted Stryker run also leaves copies of the tests behind.
+    exclude: ['**/node_modules/**', '**/dist/**', '**/.stryker-tmp/**'],
     env: { RAWG_API_KEY: 'test-key' },
     setupFiles: './src/tests/setup.ts',
     // Without include, a file no test imports is left out instead of showing at 0%

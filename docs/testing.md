@@ -18,6 +18,25 @@ The scope is fixed by `test.coverage` in `frontend/vite.config.ts` and `backend/
 - `@rawg/shared` is not measured: both apps import its compiled `dist/`.
 - There is no threshold: coverage is reported, not a target. It is not part of `pnpm run check` or CI.
 
+## Mutation testing
+
+Coverage shows which lines ran; the mutation score shows whether a test notices when the code is wrong. [Stryker](https://stryker-mutator.io/docs/stryker-js/introduction/) injects small bugs (mutants) and counts how many the tests catch.
+
+`pnpm run test:mutation` at the root builds `@rawg/shared`, then tests the backend and the frontend one at a time. It is slow, so run it on demand: it is not part of `pnpm run check` or CI, and there is no threshold.
+
+| Command                                                          | Use                                      |
+| ---------------------------------------------------------------- | ---------------------------------------- |
+| `pnpm run test:mutation`                                         | both packages, only what changed         |
+| `pnpm run test:mutation --force`                                 | both packages, every mutant              |
+| `pnpm --filter backend run test:mutation`                        | one package (build `@rawg/shared` first) |
+| `pnpm --filter backend run test:mutation --mutate src/config.ts` | one file                                 |
+
+- **Scope:** `mutate` in each package's `stryker.config.js`, the same files as [coverage](#coverage). Change both together. Unlike Vitest, Stryker needs the test files excluded explicitly.
+- **Incremental:** results are saved in `reports/stryker-incremental.json` and reused by the next run. Stryker only detects changes in mutated files and test files. Use `--force` after changing anything else (test helpers, dependencies, config), and for any score or duration you record.
+- **Reports:** each package writes `reports/mutation/mutation.html` and `mutation.json` (ignored by Git).
+- **Concurrency** is pinned to 4 workers, so results stay comparable. A timeout counts as a caught mutant, so an overloaded machine inflates the score: record scores on an idle one.
+- An interrupted run can leave a `.stryker-tmp/` folder behind. Vitest, ESLint, Prettier and Git ignore it, and it is safe to delete when Stryker isn't running.
+
 ## Frontend
 
 ### Test helpers

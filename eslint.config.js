@@ -36,7 +36,13 @@ const inlineAmongMany = {
 }
 
 export default defineConfig([
-  globalIgnores(['**/dist', '**/coverage', 'frontend/src/routeTree.gen.ts']),
+  globalIgnores([
+    '**/dist',
+    '**/coverage',
+    '**/reports',
+    '**/.stryker-tmp',
+    'frontend/src/routeTree.gen.ts',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
