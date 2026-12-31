@@ -9,6 +9,7 @@
     "start": "node dist/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:mutation": "stryker run",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
@@ -20,6 +21,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "catalog:",
+    "@stryker-mutator/vitest-runner": "catalog:",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
     "@types/supertest": "^7.2.1",

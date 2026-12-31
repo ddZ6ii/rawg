@@ -11,8 +11,10 @@ node_modules
 coverage
 dist
 dist-ssr
+reports
 *.local
 .env
+.stryker-tmp
 
 # Editor directories and files
 .vscode/*
